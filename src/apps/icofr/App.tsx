@@ -22,7 +22,7 @@ import { LhaDetail, LhaList } from './pages/Lha'
 import { AuditTrail, Catalog, Dashboards, Itgc, Playground, Trace } from './pages/Library'
 import { MapaDetail, MapaList } from './pages/mapa'
 import { MasterData, MasterRecord } from './pages/MasterData'
-import { MeetingDetail, MeetingList } from './pages/Meeting'
+import { MapaMeetingPage, MeetingDetail, MeetingList } from './pages/Meeting'
 import { PatDetail, PatList } from './pages/Pat'
 import { Projects } from './pages/Projects'
 import { KesiapanList } from './pages/Kesiapan'
@@ -98,6 +98,7 @@ export function App() {
           <Route path="exit-meeting" element={<ExitMeetingList />} />
           <Route path="exit-meeting/:id" element={<ExitMeetingDetail />} />
           <Route path="meeting" element={<MeetingList />} />
+          <Route path="meeting/mapa/:mapaId" element={<MapaMeetingPage />} />
           <Route path="meeting/:id" element={<MeetingDetail />} />
           <Route path="rpm" element={<RpmList />} />
           <Route path="rpm/rek/:id" element={<RekDetail />} />

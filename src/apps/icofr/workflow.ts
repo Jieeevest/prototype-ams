@@ -11,11 +11,13 @@ import {
   type WfRecord,
 } from '../../lib/workflow'
 import type { Data } from './data'
-import type { Kkpa, Mapa } from './data/types'
+import type { Kkpa, Mapa, Seleksi } from './data/types'
+import { generateToeFrom, canGenerateToe, syncWorkingPapers } from './kke'
 import { syncLetters } from './letters'
+import { createSelection, needsSelection, selectionRows, seleksiOf, testedControls } from './seleksi'
 
 export function syncKkpa(d: Data, mapa: Mapa) {
-  const inScope = mapa.controls.filter((c) => (c.scope ?? 'In Scope') === 'In Scope').map((c) => c.ctl)
+  const inScope = testedControls(d, mapa)
   let kkpa = d.kkpa.find((k) => k.mapa === mapa.id)
   if (!kkpa) {
     const project = d.projects.find((p) => p.id === mapa.project)
@@ -24,7 +26,7 @@ export function syncKkpa(d: Data, mapa: Mapa) {
       nomor: mapa.nomor.replace(/^MAPA\//, 'KKPA/'),
       mapa: mapa.id,
       name: `KKPA ${project?.name ?? mapa.nomor}`,
-      uraian: `Pengujian ${mapa.tipePengujian === 'DCP' ? 'DCP' : 'ToD dan ToE'} atas seluruh kontrol In Scope ${mapa.nomor}.`,
+      uraian: `Pengujian ${mapa.tipePengujian === 'DCP' ? 'DCP atas seluruh kontrol In Scope' : 'ToD dan ToE atas kontrol yang dipilih untuk diuji Lini 3'} ${mapa.nomor}.`,
       kta: mapa.kta,
       ata: mapa.team?.find((u) => u !== mapa.kta && u !== mapa.ma) ?? '',
       tipePengujian: String(mapa.tipePengujian ?? 'Non-DCP'),
@@ -45,7 +47,8 @@ export function syncKkpa(d: Data, mapa: Mapa) {
     kkpa.ctlStatus[c] = kkpa.ctlStatus[c] ?? 'New'
   })
   if (added.length && kkpa.history.length > 1) pushHistory(d, kkpa, 'Kontrol ditambahkan dari MAPA', added.join(', '))
-  return { kkpa, added }
+  const papers = syncWorkingPapers(d, kkpa)
+  return { kkpa, added, papers }
 }
 
 export const DONE_REMEDIATION = 'Remediasi Telah Selesai Dilakukan'
@@ -66,6 +69,7 @@ export const DOC_ICONS: Record<string, string> = {
   ptd: 'nv-gauge',
   kkpe: 'nv-gauge',
   exitMeeting: 'users',
+  seleksi: 'nv-gauge',
   lha: 'nv-report',
   ap: 'nv-action',
   verif: 'nv-action',
@@ -122,6 +126,19 @@ registerSideEffects(
       const ctl = String(rec.ctl)
       if (rec.kind === 'ToE') kkpa.ctlStatus[ctl] = 'ToE Approved'
       else if (kkpa.ctlStatus[ctl] !== 'ToE Approved') kkpa.ctlStatus[ctl] = 'ToD Approved'
+      const tod = (base as Data).kke.find((k) => k.id === rec.id)
+      if (tod && canGenerateToe(tod)) return `ToE subform ${generateToeFrom(base as Data, tod.id)} opened in the same working paper`
+    },
+    seleksi(base, action, rec) {
+      if (!approved(action, rec)) return
+      const d = base as Data
+      const mapa = d.mapa.find((m) => m.id === rec.mapa)
+      if (!mapa) return
+      const picked = selectionRows(d, mapa, rec as unknown as Seleksi).filter((r) => r.uji).map((r) => r.ctl)
+      rec.approved = picked
+      if (!['Approved', 'Closed'].includes(mapa.status)) return `${picked.length} controls selected; working papers open once the MAPA is Approved`
+      const synced = syncKkpa(d, mapa)
+      return `${picked.length} controls selected for Lini 3 testing; ${synced.papers.length} working papers opened in ${synced.kkpa.nomor}`
     },
     rmvMapa(base, action, rec) {
       if (!approved(action, rec)) return
@@ -162,6 +179,7 @@ registerSideEffects(
         )
       const isNew = !d.kkpa.some((k) => k.mapa === mapa.id)
       const synced = syncKkpa(d, mapa)
+      const selDraft = needsSelection(mapa) && !seleksiOf(d, mapa.id) ? createSelection(d, mapa) : undefined
       const letters = syncLetters(d, mapa)
       const kkpas = d.kkpa.filter((k) => k.mapa === mapa.id && (k.kta !== mapa.kta || (k as { ma?: string }).ma !== mapa.ma))
       kkpas.forEach((k) => {
@@ -176,6 +194,7 @@ registerSideEffects(
           kkpas.length && `${kkpas.length} KKPA updated to the MAPA's KTA and MA`,
           isNew ? `${synced.kkpa.nomor} created with ${synced.kkpa.controls.length} controls` : synced.added.length && `${synced.added.length} controls added to ${synced.kkpa.nomor}`,
           letters.length && `${letters.map((l) => l.jenis).join(' and ')} drafted in Letters`,
+          selDraft && `${selDraft.nomor} drafted: select the controls Lini 3 retests in Kesiapan Uji`,
         ]
           .filter(Boolean)
           .join('; ') || undefined

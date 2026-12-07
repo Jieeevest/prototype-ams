@@ -441,6 +441,7 @@ export interface Project {
   name: string
   dari?: string
   dasar?: ProjectDasar
+  scoping?: string
 }
 
 export interface MapaControlPlan {
@@ -534,6 +535,7 @@ export interface MapaManningInput {
 export interface MapaDocsValue {
   bpm: string
   rcm: string
+  files?: Array<{ kind: string; name: string; sizeMb: number; at: string; by: string }>
 }
 
 export interface MapaAppVersions {
@@ -598,8 +600,8 @@ export interface Mapa {
   briefing?: MapaBriefing
   masukan?: MapaMasukan[]
   project: string
-  carriedFindings?: string[]
   ktas?: string[]
+  carriedFindings?: string[]
   ata?: string
   adendumTable?: Array<{ item: string; sebelum: string; usulan: string; alasan: string }>
   versions?: Array<{ version: number; kind: string; status: string; at: string }>
@@ -749,11 +751,11 @@ export interface Kke {
   populasiRows?: KkePopulasiRow[]
   samples?: KkeSample[]
   interval?: number
+  dcp?: { laporan: Array<{ id: string; nama: string; pjd: string }>; cells: Record<string, string>; kontributor: Array<{ unit: string; checklist: string; subsertifikasi: string }> }
   uraianPopulasi?: string
   dokumenPendukung?: string
   rem?: { kkpt: string | undefined; observasi: string; rekomendasi: string; status: string; bukti: string; kesimpulan: string }
   ck?: Record<string, string>
-  dcp?: { laporan: Array<{ id: string; nama: string; pjd: string }>; cells: Record<string, string>; kontributor: Array<{ unit: string; checklist: string; subsertifikasi: string }> }
   skenario?: Array<{ desc: string; hasil: string }>
   extraAttrs?: Array<{ id: string; desc: string }>
   alokasi?: Array<{ app: string; jenis: string; populasi: number }>
@@ -801,6 +803,10 @@ export interface Kke {
   homog3?: string
   homog4?: string
   homog5?: string
+  homog6?: string
+  homogKonfirmasi?: string
+  spesialis?: string
+  pihakKetiga?: string
 }
 
 export interface KkptPenyebab {
@@ -1051,6 +1057,7 @@ export interface Ptd {
   status: string
   step: number
   history?: HistoryEntry[]
+  koordinasi?: Array<{ tanggal: string; lini1: string; lini2: string; lini3: string; kesepakatan: string; catatan: string }>
   fsliKkptd?: Array<{ key: string; no: string; at: string }>
   fsliEval?: Record<string, Partial<KkpeKotak>>
 }
@@ -1143,6 +1150,9 @@ export interface Kkpe {
   status: string
   step: number
   history: HistoryEntry[]
+  faktorLain?: Record<string, { ans: string; note: string }>
+  siber?: { ada: string; uraian: string; sistem: string; dampak: string }
+  itgcEval?: string
   kkptdRemoved?: boolean
   itac?: string[]
   attachments?: Array<{ name: string; sizeMb: number; by: string; at: string }>
@@ -1345,6 +1355,32 @@ export interface ExitMeeting {
   history: HistoryEntry[]
 }
 
+export interface Seleksi {
+  id: string
+  nomor: string
+  mapa: string
+  project: string
+  acakPct: number
+  rotasiTahun: number
+  pilih?: Record<string, { uji: string; alasan: string }>
+  approved: string[]
+  status: string
+  step: number
+  history: HistoryEntry[]
+}
+
+export interface LiniUpload {
+  id: string
+  mapa: string
+  jenis: string
+  file: string
+  by: string
+  at: string
+  rows: number
+  ok: number
+  gagal: number
+}
+
 export interface SeedData {
   roles: Role[]
   users: User[]
@@ -1392,4 +1428,6 @@ export interface SeedData {
   lov: Lov
   letters: Letter[]
   exitMeetings: ExitMeeting[]
+  seleksi: Seleksi[]
+  liniUploads: LiniUpload[]
 }

@@ -20,7 +20,8 @@ import { currentRole } from '../../../lib/store'
 import { store, useData, type Data } from '../data'
 import type { Meeting } from '../data/types'
 import { PROTOTYPE_DATE, names } from '../lookups'
-import { useProjectFilter } from '../project'
+import { mapaOfProject, useProjectFilter } from '../project'
+import { MapaMeetings } from './mapa/Meetings'
 
 interface MeetingRow {
   id: string
@@ -65,7 +66,7 @@ function meetingRows(d: Data): MeetingRow[] {
           tanggal: source.tanggal,
           hadir: source.hadir,
           notulen: source.notulensi,
-          href: `/icofr/mapa/${mapa.id}`,
+          href: `/icofr/meeting/mapa/${mapa.id}`,
         })
     }
   }
@@ -89,12 +90,13 @@ export function MeetingList() {
   const { project, inProject } = useProjectFilter()
   const [creating, setCreating] = useState(false)
   const allowed = ['ATA', 'KTA'].includes(currentRole(d))
+  const mapa = mapaOfProject(d, project?.id)
   return (
-    <div>
+    <div className="flex flex-col gap-6">
       <PageHeader
-        kicker={`2 · Fieldwork · ${project?.name ?? 'Semua project'}`}
+        kicker={`Supporting Modules · ${project?.name ?? 'Semua project'}`}
         title="Meetings"
-        sub="Attendance and minutes of meetings during the engagement. MAPA briefing and entrance meetings and the Exit Meeting module show here too."
+        sub="Attendance and minutes of meetings during the engagement: the briefing and entrance meeting of the project's MAPA, other meetings, and the Exit Meeting module."
         actions={
           <Button
             icon={<Icon name="plus" size={20} />}
@@ -108,6 +110,7 @@ export function MeetingList() {
           </Button>
         }
       />
+      {mapa && mapa.status !== 'New' && <MapaMeetings m={mapa} />}
       <ListView
         id="meeting"
         rows={meetingRows(d).filter(inProject)}
@@ -230,6 +233,22 @@ function MeetingDialog({ onClose }: { onClose: () => void }) {
       <TextField label="Notulen" rows={4} value={form.notulen} onChange={set('notulen')} />
       <TextField label="Tindak lanjut" rows={2} value={form.tindak} onChange={set('tindak')} />
     </Dialog>
+  )
+}
+
+export function MapaMeetingPage() {
+  const { mapaId } = useParams()
+  const d = useData()
+  const mapa = d.mapa.find((m) => m.id === mapaId)
+  if (!mapa) return <NotFound what="MAPA" back="/icofr/meeting" />
+  return (
+    <DetailPage
+      kicker={`Meetings · ${mapa.nomor}`}
+      title="Briefing and Entrance Meeting"
+      meta={<DocLink href={`/icofr/mapa/${mapa.id}`}>{mapa.name}</DocLink>}
+    >
+      <MapaMeetings m={mapa} />
+    </DetailPage>
   )
 }
 

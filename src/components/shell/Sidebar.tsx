@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode, type Ref } from 're
 import { Button as AriaButton, Disclosure, DisclosurePanel, Link } from 'react-aria-components'
 import { cx } from '../../lib/cx'
 import { Icon } from '../ui/Icon'
-import { navTarget, type NavSection } from './nav'
+import { flatItems, navTarget, type NavItem, type NavSection } from './nav'
 
 interface SidebarProps {
   brand: { mark: string; title: string; sub?: string; href: string }
@@ -80,6 +80,59 @@ export function Sidebar({
   const setSection = (title: string, expanded: boolean) =>
     onClosedSectionsChange(expanded ? closedSections.filter((t) => t !== title) : [...closedSections, title])
 
+  const renderItem = (item: NavItem, nested = false): ReactNode => {
+    const on = item.href === active
+    const link = (
+      <Link
+        key={item.href}
+        href={item.href}
+        aria-current={on ? 'page' : undefined}
+        aria-label={collapsed ? [item.label, item.full, item.meaning].filter(Boolean).join(', ') : undefined}
+        className={({ isHovered, isFocusVisible }) =>
+          cx(
+            'relative z-1 flex items-center gap-3 rounded-lg text-ink no-underline outline-none transition-[background-color,color] duration-120',
+            collapsed ? 'justify-center w-8 min-h-8 my-0 mx-auto p-0' : nested ? 'min-h-10 py-1 pl-2 pr-2 gap-2.5' : 'min-h-10 py-1 px-2',
+            isHovered && !on && 'bg-canvas',
+            isFocusVisible && 'shadow-focus',
+          )
+        }
+      >
+        <span
+          title={
+            collapsed
+              ? [item.full ? `${item.label} (${item.full})` : item.label, item.meaning].filter(Boolean).join(': ')
+              : item.meaning
+          }
+          className={cx('relative shrink-0 grid place-items-center text-brand-600', nested && !collapsed ? 'w-4 h-4' : 'w-5 h-5')}
+        >
+          <Icon name={item.icon} size={nested && !collapsed ? 16 : 18} />
+        </span>
+        {!collapsed && (
+          <span title={[item.full, item.meaning].filter(Boolean).join(' · ')} className="flex-1 min-w-0 flex flex-col items-start">
+            <b className={cx('text-14 leading-[20px] text-inherit', on ? 'font-semibold' : 'font-normal')}>{item.label}</b>
+            <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-12 leading-[18px] text-gray-700">
+              {item.full ?? item.meaning}
+            </span>
+          </span>
+        )}
+      </Link>
+    )
+    if (!item.children?.length && !item.picker) return link
+    return (
+      <div key={item.href} className="flex flex-col gap-0.5">
+        {link}
+        <div
+          role="group"
+          aria-label={`${item.label} sub-menu`}
+          className={cx('flex flex-col gap-0.5', collapsed ? 'pt-1 mt-1 border-t border-t-line' : 'ml-4.5 pl-2 border-l border-l-line')}
+        >
+          {!collapsed && item.picker && <div className="pt-1">{item.picker}</div>}
+          {(item.children ?? []).map((child) => renderItem(child, true))}
+        </div>
+      </div>
+    )
+  }
+
   return (
     <>
       <aside
@@ -149,7 +202,7 @@ export function Sidebar({
               className="absolute left-0 top-0 z-0 opacity-0 rounded-lg bg-line pointer-events-none transition-[transform,height,width,opacity] [transition-duration:380ms,.3s,.3s,.2s] motion-reduce:duration-0 ease-emph"
             />
             {sections.map((section, i) => {
-              const holdsActive = section.items.some((item) => item.href === active)
+              const holdsActive = flatItems(section.items).some((item) => item.href === active)
               const expanded = collapsed || holdsActive || !closedSections.includes(section.title)
               return (
                 <Disclosure
@@ -172,7 +225,7 @@ export function Sidebar({
                     {({ isHovered, isFocusVisible }) => (
                       <>
                         {collapsed && i > 0 && <span aria-hidden className="block w-8 h-px bg-line" />}
-                        {!collapsed && <span className="text-12 leading-[18px] font-normal text-gray-700">{section.title}</span>}
+                        {!collapsed && <span className="text-12 leading-[18px] font-medium tracking-[.04em] uppercase text-gray-700">{section.title}</span>}
                         {!collapsed && (
                           <span
                             className={cx(
@@ -189,46 +242,7 @@ export function Sidebar({
                   </AriaButton>
                   <DisclosurePanel className="flex flex-col gap-0.5">
                     {!collapsed && section.picker}
-                    {section.items.map((item) => {
-                      const on = item.href === active
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          aria-current={on ? 'page' : undefined}
-                          aria-label={collapsed ? [item.label, item.full, item.meaning].filter(Boolean).join(', ') : undefined}
-                          className={({ isHovered, isFocusVisible }) =>
-                            cx(
-                              'relative z-1 flex items-center gap-3 min-h-8 rounded-lg text-ink no-underline outline-none transition-[background-color,color] duration-120',
-                              collapsed ? 'justify-center w-8 my-0 mx-auto p-0' : 'py-0.5 px-2',
-                              isHovered && !on && 'bg-canvas',
-                              isFocusVisible && 'shadow-focus',
-                            )
-                          }
-                        >
-                          <span
-                            title={
-                              collapsed
-                                ? [item.full ? `${item.label} (${item.full})` : item.label, item.meaning].filter(Boolean).join(': ')
-                                : item.meaning
-                            }
-                            className="relative shrink-0 grid place-items-center w-5 h-5 text-brand-600"
-                          >
-                            <Icon name={item.icon} size={18} />
-                          </span>
-                          {!collapsed && (
-                            <span title={item.meaning} className="flex-1 min-w-0 flex flex-col items-start">
-                              <b className={cx('text-12 leading-[18px] text-inherit', on ? 'font-semibold' : 'font-normal')}>{item.label}</b>
-                              {item.full && (
-                                <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-10 leading-[16px] text-gray-700">
-                                  {item.full}
-                                </span>
-                              )}
-                            </span>
-                          )}
-                        </Link>
-                      )
-                    })}
+                    {section.items.map((item) => renderItem(item))}
                   </DisclosurePanel>
                 </Disclosure>
               )

@@ -833,8 +833,8 @@ export function PatDetail() {
   const mapaSteps = d.workflows.mapa.steps.length
   const canCreateProject = !(pat.status === 'New' || pat.status === 'Rejected' || (pat.status === 'In Review' && pat.step === 0))
   const createProject = () => {
-    if (currentRole(d) !== 'HOA') {
-      toast({ tone: 'err', message: 'The KTA/Admin of the HOA division creates projects. Switch role in the top bar.' })
+    if (!['HOA', 'KTA'].includes(currentRole(d))) {
+      toast({ tone: 'err', message: 'HOA or the KTA creates projects. Switch role in the top bar.' })
       return
     }
     setOpen('proj')

@@ -1,10 +1,11 @@
 import { useState, type ReactNode } from 'react'
+import { Link } from 'react-aria-components'
 import { useNavigate, useParams } from 'react-router'
-import { store, useData } from '../data'
+import { useData } from '../data'
 import type { Kke } from '../data/types'
 import { fail, keyLabel, lockNote, SubHeading } from '../fieldwork'
-import { canGenerateToe, controlOf, generateToeFrom, isTester, TESTER_ONLY } from '../kke'
-import { isBlocked, kesiapan, liniDisagreement, todGateMessage } from '../kesiapan'
+import { controlOf, isEffective, isTester, TESTER_ONLY, workingPaperOf } from '../kke'
+import { isBlocked, kesiapan, liniDisagreement, todGateMessage, toeBlockReason } from '../kesiapan'
 import { controlLineage, names } from '../lookups'
 import { Gap, ProposalNote } from '../../../components/review/Annotations'
 import { Button } from '../../../components/ui/Button'
@@ -16,18 +17,17 @@ import { Icon } from '../../../components/ui/Icon'
 import { ChipList, InfoGroup, InfoNote, InfoPair, InfoTile, InfoTiles, PeopleList } from '../../../components/ui/Info'
 import { Callout, Section } from '../../../components/ui/Panels'
 import { StatusPill } from '../../../components/ui/StatusPill'
-import { SteppedPage, type PageStep } from '../../../components/ui/Steps'
+import { SteppedPage, type PageStep, type StepMark } from '../../../components/ui/Steps'
 import { TabPanel, Tabs } from '../../../components/ui/Tabs'
-import { simulated, toast } from '../../../components/ui/Toast'
+import { simulated } from '../../../components/ui/Toast'
 import { WorkflowPanel } from '../../../components/workflow/WorkflowPanel'
 import { saveDraft, useDraft } from '../../../lib/draft'
 import { collection } from '../../../lib/store'
 import { canSubmit, missingFields, type WfRecord } from '../../../lib/workflow'
-import { ASSERTION_LABELS, KEY_OPTIONS, NATURE_LABELS, TYPE_LABELS, applyDraft, attributesOf, coverageWarnings, frequencyLabel, gateChecks, isAutomated, locationOptions, needsValidation, nodinBlock, periodResult, reuseTodSamples, samplePlan, sampleStats, sampleTotals, sopLabel, testerOptions } from './kke/calc'
+import { ASSERTION_LABELS, HOMOGENEITY_ITEMS, KEY_OPTIONS, NATURE_LABELS, TYPE_LABELS, applyDraft, attributesOf, coverageWarnings, frequencyLabel, gateChecks, isAutomated, locationOptions, needsValidation, nodinBlock, periodResult, reuseTodSamples, samplePlan, sampleStats, sampleTotals, sopLabel, testerOptions } from './kke/calc'
 import type { Ctl, KkeCtx, SelectOptions } from './kke/calc'
-import { PartsTabs, type Part } from './kke/parts'
 import { AddAttributeDialog, CancelDialog, CreateKkptDialog, RegisterLocationDialog } from './kke/dialogs'
-import { AllocationPanel, DcpPanel, DesignChecks, FollowUpPanel, LiniPanel, LocationResults, PopulationKpis, PopulationPanel, PreparationPanel, RcmComparison, RemediationPanel, ReviewPanel, SampleCountPanel, SampleTable, ScenarioPanel, TestOfOnePanel, UploadedPopulation } from './kke/panels'
+import { AllocationPanel, Collapsible, DcpPanel, DesignChecks, FollowUpPanel, LiniPanel, LocationResults, PopulationKpis, PopulationPanel, PreparationPanel, RcmComparison, RemediationPanel, ReviewPanel, SampleCountPanel, SampleTable, ScenarioPanel, TestOfOnePanel, UploadedPopulation } from './kke/panels'
 
 export function KkeDetail() {
   const { id } = useParams()
@@ -47,7 +47,10 @@ export function KkeDetail() {
   const h = r.kind.toUpperCase()
   const g = t.lov
   const v = t.kkpt.filter((e) => e.kke === r.id)
+  const wp = u ? workingPaperOf(t, u, r.ctl) : undefined
+  const reviewed = !!u?.ktaReview
   const y = () => isTester(t) ? true : (fail(TESTER_ONLY), false)
+  const canTest = y
   const mapaId = u?.mapa ?? ''
   const x = (e: string, t?: string | number) => i.get(e, t)
   const S = (e: string, t: string, n: { rows?: number; type?: string } = {}) => (
@@ -208,7 +211,7 @@ export function KkeDetail() {
     return gateChecks({
       kind: r.kind,
       md: a,
-      gate: r.status === 'Approved' ? undefined : todGateMessage(t, mapaId, r.ctl),
+      gate: r.status === 'Approved' ? undefined : !reviewed ? 'The KTA has not finished the opening review of the KKPA.' : m ? todGateMessage(t, mapaId, r.ctl) : undefined,
       notulenMissing: m && !!liniDisagreement(t, mapaId, r.ctl, r.hasil) && !String(r.notulen ?? '').trim(),
       rencana: samplePlan(t, r).rencana,
       diuji: l.sampel,
@@ -388,65 +391,141 @@ export function KkeDetail() {
             {h}
           </>
         )
+    const rcm = e.filter((x) => ![ie.divisi.label, ie.nama.label, ie.email.label].includes(x.label))
+    const gate = r.status === 'Approved' ? undefined : !reviewed ? 'The KTA has not finished the opening review of the KKPA.' : todGateMessage(t, mapaId, r.ctl)
+    const prepMiss = [!r.walkthrough && 'Dokumentasi walkthrough', !r.keyControl && 'Hasil key control'].filter(Boolean) as string[]
+    const pointsMiss = t.todPoints.filter((_, k) => !(r.points?.[k] ?? '')).length
+    const sampleMiss = r.rem
+      ? missingFields(r, [['rem.status', 'Status remediasi'], ['rem.bukti', 'Bukti remediasi'], ['rem.kesimpulan', 'Kesimpulan pengujian remediasi']])
+      : (r.samples ?? []).some((x) => x.scope === 'tod') ? [] : ['Data sampel ToD']
+    const conclMiss = [
+      r.hasil === 'Belum Diuji' && !m && 'Kesimpulan ToD (dari poin penilaian dan sampel)',
+      !!liniDisagreement(t, mapaId, r.ctl, r.hasil) && !String(r.notulen ?? '').trim() && 'Notulen kesepakatan dengan Lini 2 (langkah Persiapan)',
+      r.hasil === 'Tidak Efektif' && !v.length && 'Matriks Defisiensi',
+    ].filter(Boolean) as string[]
     return [
       {
-        id: 'ctl',
-        label: 'Kontrol',
-        sub: r.ctl,
-        content: <Section title="General Information">{p ? <FieldGrid fields={e} /> : le}</Section>,
-      },
-      {
-        id: 'walk',
-        label: 'Walkthrough',
-        sub: r.keyControl ? keyLabel(r.keyControl) : 'Belum diisi',
-        state: r.walkthrough ? 'done' : undefined,
-        content: (
-          <Section title="Walkthrough">
-            <FieldGrid
-              fields={[
-                {
-                  label: 'Dokumentasi Walkthrough',
-                  full: true,
-                  value: S('walkthrough', 'Dokumentasi Walkthrough', { rows: 5 }),
-                },
-                {
-                  label: 'Hasil Key Control?',
-                  full: true,
-                  value: (
-                    <EditSelect
-                      edit={p}
-                      label="Hasil Key Control"
-                      value={x('keyControl')}
-                      options={KEY_OPTIONS}
-                      onChange={(e) => i.set('keyControl', e)}
-                      view={keyLabel(r.keyControl)}
-                    />
-                  ),
-                },
-              ]}
-            />
-            <RcmComparison ctx={w} mapaId={u?.mapa} />
-          </Section>
-        ),
-      },
-      {
-        id: 'test',
-        label: r.rem ? 'Pengujian Remediasi' : 'Pengujian ToD',
-        sub: r.hasil || 'Belum diuji',
-        state: r.hasil === 'Efektif' || r.hasil === 'Remediated'
-          ? 'done'
-          : r.hasil === 'Tidak Efektif' ? 'warn' : undefined,
+        id: 'prep',
+        label: 'Persiapan',
+        ...markOf(prepMiss, !!gate),
         content: (
           <>
+            {gate && <Callout tone="warn">{gate}</Callout>}
+            <Missing items={prepMiss} />
+            <Section title="Kontrol yang diuji">
+              {ce(p ? <FieldGrid fields={[ie.divisi, ie.nama, ie.email]} /> : undefined)}
+              <Collapsible title="Detail lengkap kontrol" hint="Atribut RCM">
+                <FieldGrid fields={rcm} />
+              </Collapsible>
+            </Section>
             <Section title="Status Lini 1 / Lini 2"><LiniPanel ctx={w} mapaId={mapaId} /></Section>
-            <Section
-              title={r.rem ? 'Pengujian Hasil Remediasi (ToD)' : 'Pengujian Efektivitas Rancangan Pengendalian (TOD)'}
-            >
-              {_}
+            <Section title="Walkthrough">
+              <FieldGrid
+                fields={[
+                  { label: 'Dokumentasi Walkthrough', full: true, value: S('walkthrough', 'Dokumentasi Walkthrough', { rows: 5 }) },
+                  {
+                    label: 'Hasil Key Control?',
+                    full: true,
+                    value: (
+                      <EditSelect
+                        edit={p}
+                        label="Hasil Key Control"
+                        value={x('keyControl')}
+                        options={KEY_OPTIONS}
+                        onChange={(e) => i.set('keyControl', e)}
+                        view={keyLabel(r.keyControl)}
+                      />
+                    ),
+                  },
+                ]}
+              />
+              <RcmComparison ctx={w} mapaId={u?.mapa} />
             </Section>
           </>
         ),
       },
+      ...(m || r.rem
+        ? []
+        : [
+          {
+            id: 'design',
+            label: 'Rancangan',
+            ...markOf(pointsMiss ? [`${pointsMiss} poin penilaian`] : []),
+            content: (
+              <>
+                <Missing items={pointsMiss ? [`${pointsMiss} poin penilaian belum dijawab`] : []} />
+                <Section title="Poin penilaian rancangan"><FieldGrid fields={o} /></Section>
+                <Section title="Evaluasi menurut jenis pengendalian"><DesignChecks ctx={w} /></Section>
+                {isAutomated(f) && <Section title="Skenario pengendalian otomatis"><ScenarioPanel ctx={w} /></Section>}
+              </>
+            ),
+          },
+        ]),
+      ...(m
+        ? []
+        : [
+          {
+            id: 'sample',
+            label: r.rem ? 'Remediasi dan sampel' : 'Sampel',
+            short: 'Sampel',
+            ...markOf(sampleMiss),
+            content: (
+              <>
+                <Missing items={sampleMiss} />
+                {r.rem
+                  ? (
+                    <Section title="Pengujian hasil remediasi">
+                      <RemediationPanel ctx={w} />
+                      <SubHeading>Sampel setelah remediasi (1 sampai 2)</SubHeading>
+                      <UploadedPopulation ctx={w} />
+                      <SampleTable ctx={w} scope="tod" apps={M} />
+                      {h}
+                    </Section>
+                  )
+                  : (
+                    <Section
+                      title="Populasi dan sampel ToD"
+                      actions={p && (
+                        <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onPress={() => c('attr')}>
+                          Add Atribut Kontrol
+                        </Button>
+                      )}
+                    >
+                      <FieldGrid fields={a} />
+                      <UploadedPopulation ctx={w} />
+                      <SampleTable ctx={w} scope="tod" apps={M} />
+                      {h}
+                    </Section>
+                  )}
+              </>
+            ),
+          },
+        ]),
+      {
+        id: 'concl',
+        label: 'Kesimpulan',
+        sub: r.hasil || 'Belum diuji',
+        state: conclMiss.length ? (r.hasil === 'Tidak Efektif' ? 'warn' : undefined) : r.hasil && r.hasil !== 'Belum Diuji' || m ? 'done' : undefined,
+        content: (
+          <>
+            <Missing items={conclMiss} />
+            <Section
+              title={r.rem ? 'Kesimpulan pengujian remediasi' : 'Kesimpulan ToD'}
+              actions={p && r.hasil === 'Tidak Efektif' && (
+                <Button size="sm" variant="secondary" icon={<Icon name="flag" size={16} />} onPress={() => canTest() && c('kkpt')}>
+                  Create Matriks Defisiensi
+                </Button>
+              )}
+            >
+              {m && _}
+              <FieldGrid fields={d} />
+              <FollowUpPanel ctx={w} apps={M} />
+            </Section>
+            {pe}
+          </>
+        ),
+      },
+      me,
     ]
   }
   const fe = (): PageStep[] => {
@@ -609,93 +688,74 @@ export function KkeDetail() {
         ]}
       />
     )
-    const E = r.populasiRows ?? []
-    const D = E.filter((e) => (r.samples ?? []).some((t) => t.ref === e.ref)).length
-    const O = [0, 1, 2, 3, 4, 5].every((e) => !!r[`homog${e}`])
+    const O = HOMOGENEITY_ITEMS.every((_, e) => !!r[`homog${e}`]) && !!r.homogKonfirmasi
     const k = (r.nodin ?? []).length
     const A = coverageWarnings(f.frequency, (r.samples ?? []).map((e) => e.tanggal ?? '').filter(Boolean))
-    const j: Part[] = [
-      {
-        id: 'kontrol',
-        label: 'Kontrol yang diuji',
-        icon: 'shield',
-        summary: `${r.ctl} · ${frequencyLabel(f.frequency)}`,
-        state: r.namaPelaksana && r.divisiPelaksana ? 'done' : 'open',
-        content: <Section title="Kontrol yang diuji">{p ? ce(T) : le}</Section>,
-      },
-      {
-        id: 'persiapan',
-        label: 'Persiapan Pengujian',
-        icon: 'send',
-        summary: r.reviewDesain ? `Direviu · ${k} dari 2 nota dinas` : 'Belum direviu KTA',
-        state: r.reviewDesain && k >= 2 ? 'done' : 'open',
-        content: <Section title="Persiapan Pengujian"><PreparationPanel ctx={w} /></Section>,
-      },
-      {
-        id: 'populasi',
-        label: 'Populasi dan Sampel',
-        icon: 'users',
-        summary: `${r.populasi ?? '-'} populasi · ${r.teknikSampling
-          ? String(r.teknikSampling).replace(/ \(.*\)$/, '')
-          : 'teknik belum dipilih'}`,
-        state: r.sumberPopulasi && r.teknikSampling && O ? 'done' : 'open',
-        content: <Section title="Populasi dan Sampel"><PopulationKpis ctx={w} /><PopulationPanel ctx={w} population={v} adjust={y} /></Section>,
-      },
-      {
-        id: 'unggah',
-        label: 'Populasi diunggah',
-        icon: 'upload',
-        summary: E.length ? `${E.length} baris · ${D} terpilih` : 'Belum diunggah',
-        state: E.length && D ? 'done' : 'open',
-        content: <Section title="Populasi yang diunggah"><UploadedPopulation ctx={w} blocked={nodinBlock(r)} /></Section>,
-      },
-      {
-        id: 'jumlah',
-        label: 'Jumlah Sampel',
-        icon: 'chart',
-        summary: `${n.diambil} dari ${e.rencana} sampel diambil`,
-        state: A.length ? 'warn' : n.diambil >= e.rencana ? 'done' : 'open',
-        content: (
-          <>
-            <Section title="Jumlah Sampel (SOP Modul 4)"><SampleCountPanel ctx={w} /></Section>
-            {re && <Section title="Alokasi Sampel ITGC"><AllocationPanel ctx={w} apps={M} /></Section>}
-          </>
-        ),
-      },
-    ]
-    const ee = {
-      id: 'ctl',
-      label: 'Kontrol dan Populasi',
-      sub: r.ctl,
-      content: r.dcp
-        ? <Section title="General Information">{p ? <FieldGrid fields={s} /> : u}</Section>
-        : <PartsTabs label="Kontrol dan Populasi" parts={j} />,
-    }
     const te = {
       id: 'rev',
       label: 'Reviu',
       sub: `${(r.catatanReviu ?? []).length} catatan`,
       content: <Section title="Status Reviu dan Catatan Reviu"><ReviewPanel ctx={w} /></Section>,
     }
+    const conclusion = (miss: string[], body: ReactNode) => ({
+      id: 'concl',
+      label: 'Kesimpulan',
+      sub: r.hasil || 'Belum diuji',
+      state: (r.hasil === 'Tidak Efektif' ? 'warn' : r.hasil && r.hasil !== 'Belum Diuji' && !miss.length ? 'done' : undefined) as StepMark | undefined,
+      content: (
+        <>
+          <Missing items={miss} />
+          <Section
+            title="Kesimpulan ToE"
+            actions={p && r.hasil === 'Tidak Efektif' && (
+              <Button size="sm" variant="secondary" icon={<Icon name="flag" size={16} />} onPress={() => canTest() && c('kkpt')}>
+                Create Matriks Defisiensi
+              </Button>
+            )}
+          >
+            {body}
+            <FollowUpPanel ctx={w} apps={M} />
+          </Section>
+          {pe}
+        </>
+      ),
+    })
+    const conclMiss = [
+      r.hasil === 'Belum Diuji' && 'Kesimpulan ToE',
+      r.hasil === 'Tidak Efektif' && !v.length && 'Matriks Defisiensi',
+    ].filter(Boolean) as string[]
     if (r.dcp)
       return [
-        ee,
+        {
+          id: 'prep',
+          label: 'Persiapan',
+          sub: r.ctl,
+          content: <Section title="Kontrol yang diuji">{p ? <FieldGrid fields={s} /> : u}</Section>,
+        },
         {
           id: 'dcp',
           label: 'Kertas Kerja DCP',
-          sub: r.hasil || 'Belum diuji',
-          state: r.hasil === 'Efektif' ? 'done' : r.hasil === 'Tidak Efektif' ? 'warn' : undefined,
-          content: (
-            <Section title="Pengujian Disclosure Control and Procedure">
-              <DcpPanel ctx={w} />
-              <SubHeading>Kesimpulan</SubHeading>
-              <StatusPill label={r.hasil ?? 'Belum Diuji'} />
-              <FollowUpPanel ctx={w} apps={M} />
-            </Section>
-          ),
+          short: 'DCP',
+          sub: `${(r.dcp.laporan ?? []).length} laporan`,
+          content: <Section title="Pengujian Disclosure Control and Procedure"><DcpPanel ctx={w} /></Section>,
         },
+        conclusion(conclMiss, <StatusPill label={r.hasil ?? 'Belum Diuji'} />),
         te,
       ]
+    const prepMiss = [
+      !r.divisiPelaksana && 'Divisi pelaksana kontrol',
+      !r.namaPelaksana && 'Nama pelaksana kontrol',
+      !r.reviewDesain && 'Reviu desain pengujian oleh KTA',
+      k < 2 && `Nota dinas (${k} dari 2)`,
+    ].filter(Boolean) as string[]
+    const popMiss = [
+      !r.sumberPopulasi && 'Sumber populasi',
+      !r.teknikSampling && 'Teknik sampling',
+      !O && 'Homogenitas populasi dan konfirmasi pemilik proses',
+      n.diambil < e.rencana && `Sampel diambil ${n.diambil} dari ${e.rencana}`,
+      !(r.lokasi ?? []).length && 'Lokasi pengambilan sampel',
+    ].filter(Boolean) as string[]
+    const testMiss = n.sampel < e.rencana ? [`Sampel diuji ${n.sampel} dari ${e.rencana}`] : []
     const oe = (r.lokasi ?? []).map((e) => e.divisi).filter((e, t, n) => n.indexOf(e) === t)
     const se = (e: string) => (r.samples ?? []).some((t) => t.scope === e && !oe.includes(t.lokasi ?? ''))
     const ue = (e: 'int' | 'ye') => {
@@ -722,7 +782,6 @@ export function KkeDetail() {
               <SampleTable ctx={w} scope={e} lokasi="" apps={M} />
             </div>
           )}
-          <SubHeading>Kesimpulan</SubHeading>
           <FieldGrid
             fields={[
               { label: `Kesimpulan Pengujian ${n}`, full: true, value: <StatusPill label={periodResult(r, e, f)} /> },
@@ -745,56 +804,63 @@ export function KkeDetail() {
       )
     }
     return [
-      ee,
       {
-        id: 'loc',
-        label: 'Lokasi Sampel',
-        sub: `${(r.lokasi ?? []).length} divisi/wilayah`,
-        state: (r.lokasi ?? []).length ? 'done' : undefined,
+        id: 'prep',
+        label: 'Persiapan',
+        ...markOf(prepMiss),
         content: (
-          <Section
-            title="Divisi/Wilayah Pengambilan Sampel"
-            actions={<>
-              {p && (
-                <>
-                  <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onPress={() => c('loc')}>
-                    Register Divisi/Wilayah Pengambilan Sampel
-                  </Button>
-                  <Button size="sm" onPress={() => o('int')}>Generate Kertas Kerja Pengujian ToE</Button>
-                </>
+          <>
+            <Missing items={prepMiss} />
+            <Section title="Kontrol yang diuji">{p ? ce(T) : le}</Section>
+            <Section title="Status Lini 1 / Lini 2"><LiniPanel ctx={w} mapaId={mapaId} /></Section>
+            <Section title="Persiapan pengujian"><PreparationPanel ctx={w} /></Section>
+          </>
+        ),
+      },
+      {
+        id: 'pop',
+        label: 'Populasi dan sampel',
+        short: 'Populasi',
+        ...markOf(popMiss, A.length > 0),
+        content: (
+          <>
+            <Missing items={popMiss} />
+            {A.length > 0 && <Callout tone="warn">{A.join(' ')}</Callout>}
+            <Section title="Populasi"><PopulationKpis ctx={w} /><PopulationPanel ctx={w} population={v} adjust={y} /></Section>
+            <Section title="Populasi yang diunggah"><UploadedPopulation ctx={w} blocked={nodinBlock(r)} /></Section>
+            <Section title="Jumlah sampel (SOP Modul 4)"><SampleCountPanel ctx={w} /></Section>
+            {re && <Section title="Alokasi sampel ITGC"><AllocationPanel ctx={w} apps={M} /></Section>}
+            <Section
+              title="Lokasi pengambilan sampel"
+              actions={p && (
+                <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onPress={() => c('loc')}>
+                  Register Divisi/Wilayah
+                </Button>
               )}
-            </>}
-          >
-            <LinkList
-              empty="No division or region yet."
-              rows={(r.lokasi ?? []).map((e, t) => ({
-                key: String(t),
-                icon: 'globe',
-                title: e.divisi,
-                meta: [
-                  e.pic ? `PIC ${e.pic}` : 'No PIC yet',
-                  ne.includes(e.divisi) ? '' : 'Tidak terpetakan ke control owner',
-                ],
-                side: <b>{e.sampel} sampel</b>,
-              }))}
-            />
-            <SubHeading>Hasil per lokasi (Interim dan Year-End)</SubHeading>
-            <LocationResults ctx={w} />
-          </Section>
+            >
+              <LinkList
+                empty="No division or region yet."
+                rows={(r.lokasi ?? []).map((e, t) => ({
+                  key: String(t),
+                  icon: 'globe',
+                  title: e.divisi,
+                  meta: [e.pic ? `PIC ${e.pic}` : 'No PIC yet', ne.includes(e.divisi) ? '' : 'Tidak terpetakan ke control owner'],
+                  side: <b>{e.sampel} sampel</b>,
+                }))}
+              />
+            </Section>
+          </>
         ),
       },
       {
         id: 'test',
-        label: 'Pengujian ToE',
-        sub: r.hasil || 'Belum diuji',
-        state: r.hasil === 'Efektif' || r.hasil === 'Efektif, tidak ada populasi'
-          ? 'done'
-          : r.hasil === 'Tidak Efektif' ? 'warn' : undefined,
+        label: 'Pengujian',
+        ...markOf(testMiss),
         content: (
           <>
-            <Section title="Status Lini 1 / Lini 2"><LiniPanel ctx={w} mapaId={mapaId} /></Section>
+            <Missing items={testMiss} />
             <Section
-              title="Sub-Sheet Pengujian Efektivitas Operasi Pengendalian (TOE)"
+              title="Pengujian efektivitas operasi (ToE)"
               actions={p && (
                 <>
                   <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onPress={() => c('attr')}>
@@ -817,30 +883,32 @@ export function KkeDetail() {
                 <TabPanel id="int">{ue('int')}</TabPanel>
                 <TabPanel id="ye">{ue('ye')}</TabPanel>
               </Tabs>
-              <SubHeading>Kesimpulan ToE (Interim dan Year-End)</SubHeading>
-              <FieldGrid
-                fields={[
-                  { label: 'Kesimpulan ToE', value: <StatusPill label={r.hasil ?? 'Belum Diuji'} /> },
-                  {
-                    label: 'Tidak ada populasi pada periode pengujian',
-                    value: (
-                      <>
-                        {C('tanpaPopulasi', 'Tidak ada populasi', ['Ya', 'Tidak'], 'Tidak')}
-                        {' '}
-                        <Gap
-                          ids="M4-27"
-                          note="'Efektif, tidak ada populasi' is practice in the LHA, not an SOP value: BRI to confirm."
-                        />
-                      </>
-                    ),
-                  },
-                ]}
-              />
-              <FollowUpPanel ctx={w} apps={M} />
             </Section>
           </>
         ),
       },
+      conclusion(
+        conclMiss,
+        <>
+          <SubHeading>Hasil per lokasi (Interim dan Year-End)</SubHeading>
+          <LocationResults ctx={w} />
+          <FieldGrid
+            fields={[
+              { label: 'Kesimpulan ToE', value: <StatusPill label={r.hasil ?? 'Belum Diuji'} /> },
+              {
+                label: 'Tidak ada populasi pada periode pengujian',
+                value: (
+                  <>
+                    {C('tanpaPopulasi', 'Tidak ada populasi', ['Ya', 'Tidak'], 'Tidak')}
+                    {' '}
+                    <Gap ids="M4-27" note="'Efektif, tidak ada populasi' is practice in the LHA, not an SOP value: BRI to confirm." />
+                  </>
+                ),
+              },
+            ]}
+          />
+        </>,
+      ),
       te,
     ]
   }
@@ -869,8 +937,8 @@ export function KkeDetail() {
   }
   return (
     <DetailPage
-      kicker={`KKE ${r.kind} · ${u?.nomor ?? r.kkpa}`}
-      title={`Kertas Kerja Elektronik ${h} ${r.id}`}
+      kicker={`Working paper · ${wp?.no ?? r.kkpa}`}
+      title={`${r.ctl} · ${h}`}
       statuses={[
         r.status,
         r.hasil ?? 'Belum Diuji',
@@ -889,33 +957,17 @@ export function KkeDetail() {
             Create Matriks Defisiensi
           </Button>
         )}
-        {canGenerateToe(r) && (
-          <Button
-            variant="secondary"
-            onPress={() => {
-              if (!y()) return
-              let e = ''
-              store.update((t) => {
-                e = generateToeFrom(t, r.id)!
-              })
-              toast({ tone: 'ok', message: `ToE KKE ${e} created.` })
-              navigate(`/icofr/kke/${e}`)
-            }}
-          >
-            Generate WP ToE
-          </Button>
-        )}
         {p && <SaveDraftButton dirty={i.dirty} onSave={T} />}
       </>}
     >
+      {wp && <StageSwitch wp={wp} current={r.kind} dcp={u?.tipePengujian === 'DCP'} />}
       <SteppedPage
         key={r.id}
         label="KKE steps"
         lock={p ? undefined : lockNote(t, 'kke', r, `KKE ${r.kind}`)}
         approval={<WorkflowPanel coll="kke" rec={r} title={r.kind} checks={ue} />}
         steps={[
-          ...(m ? [...de(), me] : fe()),
-          { id: 'kkpt', label: 'Temuan', sub: `${v.length} Matriks Defisiensi`, state: v.length ? 'done' : undefined, content: pe },
+          ...(m ? de() : fe()),
         ]}
       />
       {s === 'attr' && <AddAttributeDialog kke={r} onClose={() => c(null)} />}
@@ -926,3 +978,60 @@ export function KkeDetail() {
   )
 }
 
+
+function StageSwitch({ wp, current, dcp }: { wp: ReturnType<typeof workingPaperOf>; current: string; dcp: boolean }) {
+  const stages: Array<{ kind: string; kke?: Kke; locked: string }> = [
+    ...(dcp ? [] : [{ kind: 'ToD', kke: wp.tod, locked: 'Tidak perlu: siklus baru dengan TOD Lini 2 efektif.' }]),
+    {
+      kind: 'ToE',
+      kke: wp.toe,
+      locked: wp.tod && toeBlockReason(wp.tod) ? toeBlockReason(wp.tod) ?? '' : 'Terbuka otomatis setelah ToD disetujui dan efektif.',
+    },
+  ]
+  return (
+    <nav aria-label={`Working paper ${wp.no}`} className="flex flex-wrap items-stretch gap-2 mb-4 font-sans">
+      {stages.map(({ kind, kke, locked }, i) => {
+        const here = kind === current
+        const body = (
+          <>
+            <span className="text-12 leading-[18px] text-gray-700">
+              {i + 1}. {kind === 'ToD' ? 'Test of Design' : 'Test of Effectiveness'}
+            </span>
+            <span className="flex items-center gap-2">
+              <b className="text-14 leading-[20px] font-semibold text-ink">{kind}</b>
+              {kke ? (
+                <StatusPill
+                  label={kke.status === 'Approved' ? kke.hasil ?? 'Approved' : kke.status}
+                  tone={kke.status === 'Approved' ? (isEffective(kke.hasil) ? 'ok' : 'bad') : undefined}
+                  size="sm"
+                />
+              ) : (
+                <StatusPill label="Terkunci" tone="closed" size="sm" />
+              )}
+            </span>
+            {!kke && <span className="text-12 leading-[18px] text-gray-700">{locked}</span>}
+            {!kke && kind === 'ToE' && wp.tod?.status === 'Approved' && !isEffective(wp.tod.hasil) && <Gap ids="BRD-KKPA-28b" />}
+          </>
+        )
+        const box = `flex flex-col gap-1 min-w-55 py-2.5 px-3.5 rounded-xl border no-underline ${here ? 'border-brand-600 bg-white shadow-card' : 'border-line bg-canvas'}`
+        return kke && !here ? (
+          <Link key={kind} href={`/icofr/kke/${kke.id}`} className={`${box} text-ink outline-none hover:border-brand-300 focus-visible:shadow-focus`}>
+            {body}
+          </Link>
+        ) : (
+          <div key={kind} className={box} aria-current={here ? 'page' : undefined}>
+            {body}
+          </div>
+        )
+      })}
+    </nav>
+  )
+}
+
+function markOf(missing: string[], warn = false): { sub: string; state?: StepMark } {
+  return { sub: missing.length ? `${missing.length} belum lengkap` : 'Lengkap', state: warn ? 'warn' : missing.length ? undefined : 'done' }
+}
+
+function Missing({ items }: { items: string[] }) {
+  return items.length ? <Callout tone="warn">Belum lengkap: {items.join('; ')}.</Callout> : null
+}

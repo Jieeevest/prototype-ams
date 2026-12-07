@@ -2,6 +2,10 @@ import { useSyncExternalStore } from 'react'
 import { Button as AriaButton, Header, Menu, MenuItem, MenuSection, MenuTrigger, Popover } from 'react-aria-components'
 import { useLocation, useNavigate } from 'react-router'
 import { Icon } from '../../components/ui/Icon'
+import { DocLink } from '../../components/ui/Detail'
+import { Callout } from '../../components/ui/Panels'
+import { formatDate, rupiah } from '../../lib/format'
+import { scopingStale } from './pages/pat/shared'
 import { cx } from '../../lib/cx'
 import { storedValue } from '../../lib/prefs'
 import { useData, type Data } from './data'
@@ -62,6 +66,8 @@ function mapaOfPath(d: Data, path: string) {
       return byId(d.exitMeetings)?.mapa
   }
 }
+
+export const setActiveProject = (id: string) => active.set(id)
 
 export function followProjectOf(d: Data, path: string) {
   const project = projectOfMapa(d, mapaOfPath(d, path))
@@ -202,5 +208,50 @@ export function ProjectPicker() {
         </Menu>
       </Popover>
     </MenuTrigger>
+  )
+}
+
+export const defaultScoping = (d: Data, tahun: string) =>
+  d.pat.find((p) => p.periode === tahun && p.scoping)?.scoping ??
+  d.scoping
+    .filter((s) => s.status === 'Approved' && s.tahun <= tahun)
+    .sort((a, b) => b.tanggalData.localeCompare(a.tanggalData))[0]?.id ??
+  ''
+
+export function scopingOfProject(d: Data, project?: Project) {
+  const id = project?.pat ? d.pat.find((p) => p.id === project.pat)?.scoping : project?.scoping
+  const erl = d.scoping.find((s) => s.id === id)
+  return {
+    erl,
+    stale: !!erl && !!project && scopingStale(project.tahun, erl.tahun),
+    newer: erl ? d.scoping.filter((s) => s.id !== erl.id && s.tahun === erl.tahun && s.tanggalData > erl.tanggalData) : [],
+  }
+}
+
+export const materialityOf = (d: Data, mapaId?: string) => {
+  const { erl } = scopingOfProject(d, projectOfMapa(d, mapaId))
+  return erl ? { erl, om: erl.materialitas.omL2, pm: erl.materialitas.pmL2 } : undefined
+}
+
+export function ProjectScoping({ project }: { project?: Project }) {
+  const d = useData()
+  const { erl, stale, newer } = scopingOfProject(d, project)
+  if (!project) return null
+  if (!erl)
+    return <Callout tone="warn">No Scoping Evaluation is referenced{project.pat ? ' by the PAT' : ''}. KKPE and PTD have no materiality reference.</Callout>
+  return (
+    <div className="flex flex-col gap-2 font-sans text-14 leading-[20px] text-ink">
+      <span>
+        Evaluasi Ruang Lingkup <DocLink href={`/icofr/scoping/${erl.id}`}>{erl.nomor}</DocLink> · tahun buku {erl.tahun} · data per {formatDate(erl.tanggalData)}
+        {project.pat ? ' · melalui PAT' : ' · dipilih saat project dibuat'} · OM {rupiah(erl.materialitas.omL2)} · PM {rupiah(erl.materialitas.pmL2)}
+      </span>
+      {stale && <Callout tone="warn">The ERL is for {erl.tahun}, more than one fiscal year before the project ({project.tahun}).</Callout>}
+      {newer.map((s) => (
+        <Callout key={s.id} tone={s.status === 'Approved' ? 'warn' : 'info'}>
+          {s.nomor} ({s.status}) is a newer review of this scoping, data per {formatDate(s.tanggalData)}. Materiality may change
+          {project.kind === 'Year-End' ? '; recheck OM/PM in the PTD before it is finalised.' : '.'}
+        </Callout>
+      ))}
+    </div>
   )
 }

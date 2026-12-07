@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react'
-import { Button as AriaButton, Dialog as AriaDialog, DialogTrigger, Popover } from 'react-aria-components'
+import { Button as AriaButton, Dialog as AriaDialog, DialogTrigger, Popover, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { cx } from '../../lib/cx'
 import { formatStamp, MONTHS, relativeTime } from '../../lib/format'
 import { Avatar } from '../ui/Avatar'
@@ -19,6 +19,7 @@ export interface WaitingItem {
   from?: string
   at?: string
   href: string
+  app?: string
 }
 
 export interface ActivityItem {
@@ -31,6 +32,7 @@ export interface ActivityItem {
   at: string
   href: string
   unread: boolean
+  app?: string
 }
 
 const KIND_BG = { submit: 'bg-brand-500', approve: 'bg-green-600', reject: 'bg-red-700', reset: 'bg-gray-700' }
@@ -67,16 +69,20 @@ export function NotificationsMenu({
   onMarkAllRead,
   approvalsHref,
   emptyText,
+  apps,
 }: {
   roleName: string
   waiting: WaitingItem[]
   activity: ActivityItem[]
   onOpen: (href: string, id: string) => void
-  onMarkAllRead: () => void
+  onMarkAllRead: (app?: string) => void
   approvalsHref: string
   emptyText?: string
+  apps?: Array<{ id: string; label: string }>
 }) {
   const [tab, setTab] = useState<string>('you')
+  const [scope, setScope] = useState('all')
+  const inScope = (item: { app?: string }) => scope === 'all' || item.app === scope
   const [ringing, setRinging] = useState(false)
   const lastCount = useRef(waiting.length)
 
@@ -90,7 +96,13 @@ export function NotificationsMenu({
     lastCount.current = waiting.length
   }, [waiting.length])
 
-  const unread = activity.filter((a) => a.unread).length
+  const unreadAll = activity.filter((a) => a.unread).length
+  const shownWaiting = waiting.filter(inScope)
+  const shownActivity = activity.filter(inScope)
+  const unread = shownActivity.filter((a) => a.unread).length
+  const scopes = apps && apps.length > 1 ? [{ id: 'all', label: 'All' }, ...apps] : []
+  const countOf = (id: string) =>
+    waiting.filter((w) => id === 'all' || w.app === id).length + activity.filter((a) => a.unread && (id === 'all' || a.app === id)).length
 
   return (
     <DialogTrigger>
@@ -122,7 +134,7 @@ export function NotificationsMenu({
             {waiting.length}
           </b>
         ) : (
-          unread > 0 && (
+          unreadAll > 0 && (
             <i className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-sky-300 shadow-[0_0_0_2px_var(--color-white)]" />
           )
         )}
@@ -156,7 +168,7 @@ export function NotificationsMenu({
                   </div>
                   <AriaButton
                     isDisabled={!unread}
-                    onPress={onMarkAllRead}
+                    onPress={() => onMarkAllRead(scope === 'all' ? undefined : scope)}
                     className={({ isHovered, isDisabled }) =>
                       cx(
                         'inline-flex items-center gap-2 h-7 px-3 border-0 rounded-lg font-sans text-12 font-medium',
@@ -170,6 +182,33 @@ export function NotificationsMenu({
                     Mark all read
                   </AriaButton>
                 </header>
+                {scopes.length > 0 && (
+                  <ToggleButtonGroup
+                    aria-label="Filter notifications by application"
+                    selectionMode="single"
+                    disallowEmptySelection
+                    selectedKeys={[scope]}
+                    onSelectionChange={(keys) => setScope(String([...keys][0]))}
+                    className="flex gap-0.5 mx-4 mb-2 p-0.5 rounded-lg bg-canvas"
+                  >
+                    {scopes.map((s) => (
+                      <ToggleButton
+                        key={s.id}
+                        id={s.id}
+                        className={({ isSelected, isHovered, isFocusVisible }) =>
+                          cx(
+                            'flex-1 inline-flex items-center justify-center gap-1.5 h-7 px-2.5 border-0 rounded-md font-sans text-12 font-medium cursor-pointer outline-none',
+                            isSelected ? 'bg-white text-ink shadow-card' : cx('bg-transparent', isHovered ? 'text-ink' : 'text-gray-700'),
+                            isFocusVisible && 'shadow-focus',
+                          )
+                        }
+                      >
+                        {s.label}
+                        <span className="tabular-nums text-gray-700">{countOf(s.id)}</span>
+                      </ToggleButton>
+                    ))}
+                  </ToggleButtonGroup>
+                )}
                 <div className="flex-1 min-h-0 overflow-y-auto px-4 overscroll-contain">
                   <Tabs
                     label="Notification views"
@@ -177,16 +216,16 @@ export function NotificationsMenu({
                     selectedKey={tab}
                     onSelectionChange={(key) => setTab(String(key))}
                     items={[
-                      { id: 'you', label: 'For you', count: waiting.length || undefined },
+                      { id: 'you', label: 'For you', count: shownWaiting.length || undefined },
                       { id: 'activity', label: 'Activity', count: unread || undefined },
                     ]}
                   >
                     <TabPanel id="you">
                       <ul className="list-none my-2 -mx-2 p-0">
-                        {waiting.length === 0 && (
+                        {shownWaiting.length === 0 && (
                           <EmptyItem icon="okc" title="You're all caught up" text={emptyText ?? `Nothing waits on ${roleName}.`} />
                         )}
-                        {waiting.map((w, i) => (
+                        {shownWaiting.map((w, i) => (
                           <li key={w.id} style={{ animationDelay: `${60 + i * 28}ms` }} className={cx(RISE, i > 0 && DIVIDER)}>
                             <a
                               href={w.href}
@@ -236,13 +275,13 @@ export function NotificationsMenu({
                     </TabPanel>
                     <TabPanel id="activity">
                       <ul className="list-none my-2 -mx-2 p-0">
-                        {activity.length === 0 && (
+                        {shownActivity.length === 0 && (
                           <EmptyItem icon="clock" title="No activity yet" text="Submissions and approvals will show up here." />
                         )}
-                        {activity.map((a, i) => {
+                        {shownActivity.map((a, i) => {
                           const kind = actionKind(a.action)
                           const month = monthOf(a.at)
-                          const newMonth = i === 0 || month !== monthOf(activity[i - 1].at)
+                          const newMonth = i === 0 || month !== monthOf(shownActivity[i - 1].at)
                           return (
                             <Fragment key={a.id}>
                               {newMonth && (

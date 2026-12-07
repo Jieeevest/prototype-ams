@@ -8,6 +8,7 @@ import { Dialog } from '../../../components/ui/Dialog'
 import { EditSelect, EditText, SaveDraftButton, editLock } from '../../../components/ui/Editable'
 import { FieldGrid } from '../../../components/ui/FieldGrid'
 import { Icon } from '../../../components/ui/Icon'
+import { InfoPopover } from '../../../components/ui/InfoPopover'
 import { ListPage } from '../../../components/ui/PageHeader'
 import { Callout, Section } from '../../../components/ui/Panels'
 import { Select } from '../../../components/ui/Select'
@@ -244,6 +245,30 @@ export function ScopingDetail() {
       )}
     </Section>
   )
+  const count = (list: ScopingOb[], section: string, column: string, tone?: 'amber' | 'red') =>
+    !list.length ? (
+      <span className="text-gray-400" aria-label="0">–</span>
+    ) : (
+      <InfoPopover
+        label={`${list.length} ${column.toLowerCase()} di ${section}: lihat rincian`}
+        title={`${section} · ${column}`}
+        placement="bottom end"
+        trigger={tone ? <StatusPill label={String(list.length)} tone={tone} size="sm" /> : <span className="font-semibold text-brand-700 tabular-nums">{list.length}</span>}
+      >
+        <ul className="m-0 p-0 list-none flex flex-col gap-3">
+          {list.map((o) => (
+            <li key={o.id} className="flex flex-col gap-1 text-12 leading-[18px]">
+              <b className="text-14 leading-[20px] font-semibold">{o.id}</b>
+              <span className="text-ink">{o.hasil || o.kriteria}</span>
+              <span className="text-gray-700">
+                {o.berulang === 'Ya' ? 'Berulang dari tahun lalu · ' : ''}
+                {o.tanggapan ? `Tanggapan Lini 2: ${o.akomodasi || 'belum dinilai'}` : 'Belum ditanggapi Lini 2'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </InfoPopover>
+    )
   const summary = (
     <Section title="Ringkasan per bagian">
       <DataTable
@@ -254,28 +279,30 @@ export function ScopingDetail() {
           return {
             id: s.id,
             label: s.label,
-            n: obs.length,
-            rep: obs.filter((o) => o.berulang === 'Ya').length,
-            open: obs.filter((o) => o.akomodasi === 'Tidak diakomodasi').length,
-            wait: obs.filter((o) => !o.tanggapan).length,
+            n: obs,
+            rep: obs.filter((o) => o.berulang === 'Ya'),
+            open: obs.filter((o) => o.akomodasi === 'Tidak diakomodasi'),
+            wait: obs.filter((o) => !o.tanggapan),
           }
         })}
         columns={[
-          { id: 'sec', header: 'Bagian', cell: (r) => <b>{r.label}</b> },
-          { id: 'n', header: 'Observasi', align: 'end', cell: (r) => r.n },
-          { id: 'rep', header: 'Berulang', align: 'end', cell: (r) => r.rep },
-          { id: 'wait', header: 'Menunggu tanggapan Lini 2', align: 'end', cell: (r) => r.wait },
-          {
-            id: 'open',
-            header: 'Tidak diakomodasi',
-            align: 'end',
-            cell: (r) => (r.open ? <StatusPill label={`${r.open}`} tone="amber" size="sm" /> : 0),
-          },
+          { id: 'sec', header: 'Bagian', isRowHeader: true, cell: (r) => <b>{r.label}</b> },
+          { id: 'n', header: 'Observasi', align: 'end', cell: (r) => count(r.n, r.label, 'Observasi') },
+          { id: 'rep', header: 'Berulang', align: 'end', cell: (r) => count(r.rep, r.label, 'Berulang') },
+          { id: 'wait', header: 'Menunggu tanggapan Lini 2', align: 'end', cell: (r) => count(r.wait, r.label, 'Menunggu tanggapan Lini 2', 'amber') },
+          { id: 'open', header: 'Tidak diakomodasi', align: 'end', cell: (r) => count(r.open, r.label, 'Tidak diakomodasi', 'red') },
         ]}
       />
-      <p className="mt-3 mx-0 mb-0 text-12 text-gray-700">
-        SOP Modul 4: a recommendation Lini 2 does not accommodate is assessed for significance and enters the scope of the Test of Design.
-      </p>
+      <dl className="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-1 mt-3 mb-0 text-12 leading-[18px] text-gray-700">
+        <dt className="font-medium text-ink">Observasi</dt>
+        <dd className="m-0">Catatan SKAI atas kertas kerja ruang lingkup Lini 2 di bagian itu.</dd>
+        <dt className="font-medium text-ink">Berulang</dt>
+        <dd className="m-0">Observasi yang sama sudah muncul tahun lalu.</dd>
+        <dt className="font-medium text-ink">Menunggu tanggapan</dt>
+        <dd className="m-0">Department ICOFR (Lini 2) belum menanggapi.</dd>
+        <dt className="font-medium text-ink">Tidak diakomodasi</dt>
+        <dd className="m-0">Lini 2 menolak rekomendasi; dinilai signifikansinya dan masuk ruang lingkup ToD (SOP Modul 4).</dd>
+      </dl>
     </Section>
   )
   const matRows = [
@@ -746,7 +773,6 @@ export function ScopingList() {
           code: r.nomor,
           title: r.name,
           sub: r.kkL2,
-          icon: 'scale',
           status: ['status'],
           tags: ['tahun'],
           facts: [

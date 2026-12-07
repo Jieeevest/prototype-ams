@@ -23,7 +23,7 @@ import { canSubmit, type WfRecord } from '../../../lib/workflow'
 import { store, useData } from '../data'
 import type { ExitMeeting } from '../data/types'
 import { EXIT_AUDIENCES, EXIT_RESPONSES, exitOfMapa, scheduleExitMeeting } from '../exitMeeting'
-import { names } from '../lookups'
+import { ktaNames, ktasOf, names } from '../lookups'
 import { mapaOfProject, projectOfMapa, useProjectFilter } from '../project'
 
 const MAKERS = ['KTA', 'ATA']
@@ -66,7 +66,7 @@ export function ExitMeetingDetail() {
   const project = projectOfMapa(d, e.mapa)
   const lha = d.lha.find((l) => l.mapa === e.mapa)
   const edit = canSubmit(d, 'exitMeeting', e)
-  const team = [...new Set([mapa?.kta, ...(mapa?.team ?? [])])].filter((u): u is string => !!u).map((u): [string, string] => [u, n.user(u)])
+  const team = [...new Set([...ktasOf(mapa), ...(mapa?.team ?? [])])].filter((u): u is string => !!u).map((u): [string, string] => [u, n.user(u)])
   const text = (key: keyof ExitMeeting, label: string, rows?: number) =>
     edit ? (
       <TextField label={label} labelHidden rows={rows} size={rows ? undefined : 'md'} value={dr.get(key)} onChange={(v) => dr.set(key, v)} />
@@ -120,7 +120,7 @@ export function ExitMeetingDetail() {
                     <LockedValue label="Project">{project?.name ?? '-'}</LockedValue>
                     <LockedValue label="MAPA">{mapa ? <DocLink href={`/icofr/mapa/${mapa.id}`}>{mapa.nomor}</DocLink> : e.mapa}</LockedValue>
                     <LockedValue label="LHA">{lha ? <DocLink href={`/icofr/lha/${lha.id}`}>{lha.nomor}</DocLink> : 'Not created yet'}</LockedValue>
-                    <LockedValue label="Ketua Tim Audit">{n.user(mapa?.kta)}</LockedValue>
+                    <LockedValue label="Ketua Tim Audit">{ktaNames(d, mapa)}</LockedValue>
                   </FormGrid>
                 </FormSection>
                 <FormSection title="Jadwal" description="Default dari milestone Exit Meeting pada MAPA.">
@@ -294,7 +294,7 @@ export function ExitMeetingList() {
   }
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'No project'}`}
+      kicker={`Supporting Modules · ${project?.name ?? 'No project'}`}
       title="Exit Meeting"
       sub="Each project has one exit meeting: attendance, minutes, follow-up agreed with the auditee and the berita acara the Manajer Audit approves. The LHA reads its date and minutes."
       actions={

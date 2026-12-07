@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Button, Input, Label, Text, TextField, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { useNavigate } from 'react-router'
 import { Icon } from '../components/ui/Icon'
@@ -7,37 +7,14 @@ import { cx } from '../lib/cx'
 import { signIn } from '../lib/store'
 
 const PHASES = [
-  {
-    n: 1,
-    name: 'Planning',
-    desc: 'Audit Universe and the annual audit plan.',
-    docs: [
-      ['Audit Universe', 'Auditable business cycles'],
-      ['PAT', 'Annual Audit Plan'],
-    ],
-  },
-  {
-    n: 2,
-    name: 'Fieldwork',
-    desc: 'The electronic working papers, in one flow.',
-    docs: [
-      ['MAPA', 'Audit Planning Memo'],
-      ['KKPA', 'Audit Working Paper'],
-      ['KKPT', 'Finding Development Paper'],
-      ['PTD', 'Deficiency Severity Assessment'],
-      ['LHA', 'Audit Report'],
-    ],
-  },
-  {
-    n: 3,
-    name: 'Follow-up',
-    desc: 'Recommendations, action plans, monitoring.',
-    docs: [
-      ['Recommendations', 'Recommendations to management'],
-      ['Action plans', 'Client remediation plans'],
-      ['Monitoring', 'Remediation progress'],
-    ],
-  },
+  { n: 1, name: 'Planning', docs: 'Audit Universe · PAT' },
+  { n: 2, name: 'Fieldwork', docs: 'MAPA · KKPA · KKPT · PTD · LHA' },
+  { n: 3, name: 'Follow-up', docs: 'Recommendations · Action plans' },
+]
+
+const MODULES = [
+  { icon: 'shield', name: 'AMS ICoFR', framework: 'COSO', desc: 'Controls over financial reporting' },
+  { icon: 'db', name: 'AMS IT', framework: 'COBIT', desc: 'IT governance and general controls' },
 ]
 
 const OUTLINE_CHIP =
@@ -52,15 +29,6 @@ const MFA_METHODS = [
 const RESEND_SECONDS = 30
 const COPY_IN = '[animation:ams-copy-in_.5s_cubic-bezier(.215,.61,.355,1)_both] motion-reduce:[animation:none]'
 const COPY_IN_LATE = '[animation:ams-copy-in_.5s_cubic-bezier(.215,.61,.355,1)_.08s_both] motion-reduce:[animation:none]'
-
-function Standard({ icon, children }: { icon: string; children: ReactNode }) {
-  return (
-    <span className={cx(OUTLINE_CHIP, 'font-medium')}>
-      <Icon name={icon} size={16} />
-      {children}
-    </span>
-  )
-}
 
 function PreparingScreen({ title, detail }: { title: string; detail?: string }) {
   return (
@@ -101,7 +69,6 @@ function PreparingScreen({ title, detail }: { title: string; detail?: string }) 
 
 export function Login() {
   const navigate = useNavigate()
-  const [phase, setPhase] = useState(2)
   const [showPassword, setShowPassword] = useState(false)
   const [pn, setPn] = useState('00012345')
   const [password, setPassword] = useState('prototype')
@@ -111,7 +78,6 @@ export function Login() {
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState('')
   const [resendIn, setResendIn] = useState(0)
-  const current = PHASES[phase - 1]
   const mfa = MFA_METHODS.find((m) => m.id === method) ?? MFA_METHODS[0]
 
   useEffect(() => {
@@ -134,82 +100,68 @@ export function Login() {
     <div className="grid grid-cols-[minmax(0,_1.4fr)_minmax(0,_1fr)] max-[900px]:grid-cols-[minmax(0,_1fr)] min-h-screen bg-white font-sans text-ink">
       <section
         aria-label="About AMS"
-        className="flex flex-col justify-between gap-10 p-12 max-[900px]:py-8 max-[900px]:px-4 bg-brand-900 text-white"
+        className="relative isolate overflow-hidden flex flex-col gap-12 p-12 max-[900px]:gap-8 max-[900px]:py-8 max-[900px]:px-4 bg-brand-900 text-white"
       >
-        <div className="flex items-center flex-wrap gap-3">
-          <span className="grid place-items-center w-10 h-10 rounded-lg bg-white text-brand-900 text-14 font-medium">AMS</span>
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-1 [background-image:radial-gradient(#71c5eb24_1px,_#0000_1.2px)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom,#000,#0000_85%)]"
+        />
+        <span aria-hidden className="absolute -top-40 -right-40 -z-1 w-130 h-130 rounded-full bg-[radial-gradient(closest-side,#0857c399,#0000)]" />
+
+        <header className="flex items-center gap-3">
+          <span className="grid place-items-center w-10 h-10 rounded-lg bg-white text-brand-900 text-14 font-semibold">AMS</span>
           <span className="flex flex-col mr-auto">
             <b className="text-14 leading-[20px] font-semibold">Audit Management System</b>
-            <span className="text-12 leading-[18px] text-brand-100">Satuan Kerja Audit Intern BRI</span>
+            <span className="text-12 leading-[18px] text-brand-100">Satuan Kerja Audit Intern</span>
           </span>
-          <span className={cx(OUTLINE_CHIP, 'font-semibold')}>Prototype · fictitious data</span>
+          <span className={cx(OUTLINE_CHIP, 'font-medium')}>Prototype · fictitious data</span>
+        </header>
+
+        <div className="flex flex-col gap-8 my-auto max-w-150">
+          <div className="flex flex-col gap-4">
+            <h1 className="m-0 text-48 leading-[56px] max-[900px]:text-32 max-[900px]:leading-[40px] font-semibold tracking-[-.025em] text-balance">
+              Calm audits, complete evidence.
+            </h1>
+            <p className="m-0 text-16 leading-[24px] text-brand-100 text-pretty">
+              One place to plan, test and follow up on internal controls.
+            </p>
+          </div>
+
+          <ul aria-label="Applications" className="m-0 p-0 list-none grid grid-cols-2 gap-3 max-[900px]:hidden">
+            {MODULES.map((m) => (
+              <li key={m.name} className="flex flex-col gap-3 p-4 rounded-xl border border-white/12 bg-white/6 backdrop-blur-sm">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="grid place-items-center w-9 h-9 rounded-lg bg-white/10 text-sky-200">
+                    <Icon name={m.icon} size={20} />
+                  </span>
+                  <span className="text-12 leading-[18px] font-medium tracking-[.04em] text-sky-200">{m.framework}</span>
+                </span>
+                <span className="flex flex-col gap-0.5">
+                  <b className="text-16 leading-[24px] font-semibold">{m.name}</b>
+                  <span className="text-14 leading-[20px] text-brand-100">{m.desc}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="flex flex-col gap-5 max-w-160">
-          <h1 className="m-0 text-40 leading-[50px] font-semibold tracking-[-.02em]">Calm audits, complete evidence.</h1>
-          <p className="m-0 text-14 leading-[20px] text-brand-100">
-            One system for testing controls over financial reporting and IT governance, from planning through to follow-up on
-            remediation.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <Standard icon="shield">COSO · ICoFR</Standard>
-            <Standard icon="db">COBIT · IT</Standard>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <span className="text-14 leading-[20px] font-medium text-sky-200">How an audit moves · pick a phase</span>
-          <ToggleButtonGroup
-            aria-label="Audit phase"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[String(phase)]}
-            onSelectionChange={(keys) => setPhase(Number([...keys][0]))}
-            className="grid grid-cols-[repeat(3,_minmax(0,_1fr))] max-[900px]:grid-cols-[minmax(0,_1fr)] gap-2"
-          >
-            {PHASES.map((p) => (
-              <ToggleButton
-                key={p.n}
-                id={String(p.n)}
-                className={({ isSelected, isHovered, isFocusVisible }) =>
-                  cx(
-                    'flex flex-col items-start gap-3 p-4 rounded-lg border font-sans text-start cursor-pointer outline-none',
-                    isSelected
-                      ? 'bg-white border-white text-ink'
-                      : cx('bg-brand-800 text-white', isHovered ? 'border-sky-200' : 'border-brand-700'),
-                    isFocusVisible && 'shadow-focus',
-                  )
-                }
-              >
-                {({ isSelected }) => (
-                  <>
-                    <span className="flex items-center gap-3">
-                      <span
-                        className={cx(
-                          'grid place-items-center w-7 h-7 rounded-full border text-12 font-medium',
-                          isSelected ? 'bg-brand-600 border-brand-600 text-white' : 'border-white',
-                        )}
-                      >
-                        {p.n}
-                      </span>
-                      <b className="text-16 leading-[24px] font-semibold">{p.name}</b>
-                    </span>
-                    <span className={cx('text-12 leading-[18px]', isSelected ? 'text-gray-700' : 'text-brand-100')}>
-                      {p.desc}
-                    </span>
-                  </>
-                )}
-              </ToggleButton>
+        <div className="flex flex-col gap-4 max-[900px]:hidden">
+          <span className="text-12 leading-[18px] font-medium tracking-[.06em] uppercase text-sky-200">How an audit moves</span>
+          <ol aria-label="Audit phases" className="m-0 p-0 list-none grid grid-cols-3 gap-4">
+            {PHASES.map((p, i) => (
+              <li key={p.n} className="flex flex-col gap-2 min-w-0">
+                <span className="flex items-center gap-3">
+                  <span className="shrink-0 grid place-items-center w-7 h-7 rounded-full border border-sky-200/60 text-12 font-semibold tabular-nums text-sky-200">
+                    {p.n}
+                  </span>
+                  {i < PHASES.length - 1 && <span aria-hidden className="flex-1 h-px bg-[linear-gradient(to_right,#a9dcf366,#a9dcf31a)]" />}
+                </span>
+                <b className="text-14 leading-[20px] font-semibold">{p.name}</b>
+                <span className="text-12 leading-[18px] text-brand-100">{p.docs}</span>
+              </li>
             ))}
-          </ToggleButtonGroup>
-          <div className="flex flex-wrap items-center gap-2 text-12 leading-[18px] text-brand-100">
-            <span>Documents in this phase:</span>
-            {current.docs.map(([label, title]) => (
-              <span key={label} title={title} className={cx(OUTLINE_CHIP, 'font-medium')}>
-                {label}
-              </span>
-            ))}
-          </div>
+          </ol>
+          <p className="m-0 pt-4 border-t border-white/10 text-12 leading-[18px] text-brand-100">© 2026 · Fictitious data for prototype use only</p>
         </div>
       </section>
 
@@ -362,7 +314,6 @@ export function Login() {
             className="flex flex-col gap-6 w-full max-w-100"
           >
             <div className="flex flex-col gap-2">
-              <span className="text-14 leading-[20px] font-medium text-brand-600">Step 1 of 2 · Sign in with BRISTARS</span>
               <h2 className="m-0 text-32 leading-[40px] font-semibold tracking-[-.02em]">Welcome back.</h2>
               <p className="m-0 text-14 leading-[20px] text-gray-700">Use your Personal Number and password.</p>
             </div>

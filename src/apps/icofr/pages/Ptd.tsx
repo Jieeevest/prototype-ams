@@ -5,6 +5,7 @@ import { Button } from '../../../components/ui/Button'
 import { Checkbox } from '../../../components/ui/Checkbox'
 import { DataTable } from '../../../components/ui/DataTable'
 import { DetailPage, DocLink, LinkList, MultiLine, MutedText, NotFound } from '../../../components/ui/Detail'
+import { DateField } from '../../../components/ui/DateRangeField'
 import { Dialog } from '../../../components/ui/Dialog'
 import { EditSelect, EditText, SaveDraftButton } from '../../../components/ui/Editable'
 import { FieldGrid } from '../../../components/ui/FieldGrid'
@@ -21,17 +22,18 @@ import { toast } from '../../../components/ui/Toast'
 import { WorkflowPanel } from '../../../components/workflow/WorkflowPanel'
 import { cx } from '../../../lib/cx'
 import { saveDraft, useDraft } from '../../../lib/draft'
-import { rupiah } from '../../../lib/format'
+import { formatDate, rupiah } from '../../../lib/format'
 import { collection, currentRole } from '../../../lib/store'
 import type { Tone } from '../../../lib/tones'
 import { canSubmit, listWorkflow, pushHistory, type WfRecord } from '../../../lib/workflow'
 import { store, useData, type Data } from '../data'
 import type { Kkpe, KkpeKotak, Kkpt, Ptd } from '../data/types'
 import { InnerLink, LevelPill, SubHeading, fail, lockNote, pickColumn } from '../fieldwork'
-import { PROTOTYPE_DATE, names } from '../lookups'
-import { useProjectFilter } from '../project'
+import { PROTOTYPE_DATE, ktaNames, ktasOf, names } from '../lookups'
+import { materialityOf, useProjectFilter } from '../project'
 import { deficiencyLevel, kkpeLevel, kkpeVerdict, type DeficiencyLevel } from '../ptd'
 import { DONE_REMEDIATION } from '../workflow'
+import { Gap } from '../../../components/review/Annotations'
 
 type Box = keyof KkpeKotak | 'k7'
 type KotakAnswers = Partial<Record<Box, { ans?: string; just?: string }>>
@@ -228,8 +230,10 @@ function kkpeRemoveBlock(id: string, status: KkptdStatus) {
   return status === 'New' || status === 'Proceed' ? `${id} still has KKPTD - ${id}. Remove the KKPTD Level KKPE first.` : undefined
 }
 
-function ptdChecks(kkpes: KkpeSummary[], fsli: FsliSummary[]): Required<Check> {
+function ptdChecks(kkpes: KkpeSummary[], fsli: FsliSummary[], koordinasi: Ptd['koordinasi'] = []): Required<Check> {
   const errors: string[] = []
+  if (!koordinasi.some((k) => k.lini1.trim() && k.lini2.trim() && k.lini3.trim()))
+    errors.push('Belum ada koordinasi DoD yang melibatkan Lini 1, Lini 2, dan Lini 3.')
   if (!kkpes.length) errors.push('Belum ada KKPE.')
   const pending = kkpes.filter((k) => k.status !== 'Approved').map((k) => k.id)
   if (pending.length) errors.push(`KKPE ${pending.join(', ')} belum Approved.`)
@@ -388,7 +392,7 @@ function outstandingKkpts(d: Data, mapaId: string): Kkpt[] {
     !taken.includes(k.id))
 }
 
-type PtdDialog = 'gen' | 'rm' | 'rmTd' | 'rmFsli' | 'lini2'
+type PtdDialog = 'gen' | 'rm' | 'rmTd' | 'rmFsli' | 'lini2' | 'koord'
 
 export function PtdDetail() {
   const { id } = useParams()
@@ -422,6 +426,8 @@ export function PtdDetail() {
     return grouped ? [{ ...e, g: grouped }] : []
   })
   const S = x.find((e) => e.key === a)
+  const sdmw = significantRows(t, p, x, r)
+  const mat = materialityOf(t, d)
   const C = Number(i.get('om')) || 0
   const w = Number(i.get('pm')) || 0
   const T = r.lini2 ?? []
@@ -482,6 +488,7 @@ export function PtdDetail() {
             level: n ? fsliLevel(r, e.key) : null,
           }
         }),
+        r.koordinasi,
       )
   const M = u
     ? (
@@ -502,7 +509,7 @@ export function PtdDetail() {
           },
           { label: 'Status', value: <StatusPill label={r.status} /> },
           { label: 'Nama MAPA', full: true, value: f?.name ?? '-' },
-          { label: 'Ketua Tim Audit', full: true, value: f ? nm.user(f.kta) : '-' },
+          { label: 'Ketua Tim Audit', full: true, value: ktaNames(t, f) },
           { label: 'Manajer Audit', full: true, value: f ? nm.user(f.ma) : '-' },
           {
             label: 'Deskripsi PTD',
@@ -547,14 +554,14 @@ export function PtdDetail() {
             icon="chart"
             label="OM / PM"
             value={C ? `${rupiah(C)}` : '-'}
-            sub={w ? `PM ${rupiah(w)}` : 'From scoping'}
+            sub={w ? `PM ${rupiah(w)}` : mat ? `ERL PM ${rupiah(mat.pm)}` : 'No ERL'}
           />
         </InfoTiles>
         <InfoPair>
           <InfoGroup label="Penanggung jawab">
             <PeopleList
               list={f
-                ? [{ name: nm.user(f.kta), role: 'Ketua Tim Audit' }, { name: nm.user(f.ma), role: 'Manajer Audit' }]
+                ? [...ktasOf(f).map((u) => ({ name: nm.user(u), role: 'Ketua Tim Audit' })), { name: nm.user(f.ma), role: 'Manajer Audit' }]
                 : []}
             />
           </InfoGroup>
@@ -577,6 +584,19 @@ export function PtdDetail() {
   )
   const ie = (
     <Section title="Materialitas dan Agregasi">
+      {mat ? (
+        <Callout tone={C && C !== mat.om ? 'warn' : undefined}>
+          Acuan {mat.erl.nomor}: OM {rupiah(mat.om)}, PM {rupiah(mat.pm)}.
+          {C && C !== mat.om ? ' The OM used here differs from the ERL; explain the recalculation in the description.' : ''}{' '}
+          {u && (
+            <Button size="sm" variant="secondary" onPress={() => { i.set('om', mat.om); i.set('pm', mat.pm) }}>
+              Use ERL values
+            </Button>
+          )}
+        </Callout>
+      ) : (
+        <Callout tone="warn">The project has no Scoping Evaluation, so OM and PM have no reference.</Callout>
+      )}
       <FieldGrid
         fields={[
           { label: 'Overall Materiality (OM)', value: re('om', 'Overall Materiality') },
@@ -921,6 +941,71 @@ export function PtdDetail() {
               </>
             ),
           },
+          {
+            id: 'koord',
+            label: 'Koordinasi DoD',
+            short: 'Koordinasi',
+            sub: `${(r.koordinasi ?? []).length} pertemuan`,
+            state: (r.koordinasi ?? []).some((k) => k.lini1.trim()) ? 'done' : undefined,
+            content: (
+              <Section
+                title="Koordinasi penentuan tingkat defisiensi"
+                actions={u && (
+                  <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onPress={() => c('koord')}>
+                    Add Coordination
+                  </Button>
+                )}
+              >
+                <Note>Konklusi DoD dikoordinasikan antara Lini 3, Lini 1 (pemilik proses), dan Lini 2 sebelum PTD diajukan.</Note>
+                <DataTable
+                  label="Koordinasi DoD"
+                  rowKey={(e) => e.i}
+                  rows={(r.koordinasi ?? []).map((e, i) => ({ ...e, i }))}
+                  empty="No coordination recorded yet."
+                  columns={[
+                    { id: 'tgl', header: 'Tanggal', nowrap: true, cell: (e) => formatDate(e.tanggal) },
+                    { id: 'l1', header: 'Lini 1', cell: (e) => e.lini1 || <MutedText>-</MutedText> },
+                    { id: 'l2', header: 'Lini 2', cell: (e) => e.lini2 || <MutedText>-</MutedText> },
+                    { id: 'l3', header: 'Lini 3', cell: (e) => e.lini3 || <MutedText>-</MutedText> },
+                    { id: 'hasil', header: 'Kesepakatan', cell: (e) => <><StatusPill label={e.kesepakatan} tone={e.kesepakatan === 'Sepakat' ? 'green' : 'amber'} size="sm" />{e.catatan && <> <MultiLine>{e.catatan}</MultiLine></>}</> },
+                  ]}
+                />
+              </Section>
+            ),
+          },
+          {
+            id: 'sdmw',
+            label: 'Lampiran 2 SD/MW',
+            short: 'SD/MW',
+            sub: `${sdmw.length} defisiensi`,
+            content: (
+              <Section
+                title="Daftar Significant Deficiency dan Material Weakness"
+                actions={
+                  <Button size="sm" variant="secondary" icon={<Icon name="download" size={16} />} isDisabled={!sdmw.length} onPress={() => exportSdmw(r.nomor, sdmw)}>
+                    Export CSV
+                  </Button>
+                }
+              >
+                <Note>SR 500 Lampiran 2: tabel tersendiri untuk setiap SD dan MW, disusun dari KKPTD Level KKPE dan Level FSLI.</Note>
+                <DataTable
+                  label="Daftar SD dan MW"
+                  rowKey={(e) => e.key}
+                  rows={sdmw}
+                  empty="No SD or MW in this PTD."
+                  columns={[
+                    { id: 'desc', header: 'Deskripsi defisiensi', isRowHeader: true, cell: (e) => <>{e.desc}{e.href && <>{' '}<DocLink href={e.href}>{e.ref}</DocLink></>}</> },
+                    { id: 'fsli', header: 'FSLI terkait', cell: (e) => e.fsli || '-' },
+                    { id: 'by', header: 'Ditemukan oleh', nowrap: true, cell: (e) => e.by },
+                    { id: 'lvl', header: 'Jenis', cell: (e) => <LevelPill level={e.level} size="sm" /> },
+                    { id: 'plan', header: 'Rencana remediasi', cell: (e) => e.plan || <MutedText>Belum ada rekomendasi</MutedText> },
+                    { id: 'target', header: 'Target', nowrap: true, cell: (e) => e.target || <MutedText>-</MutedText> },
+                  ]}
+                />
+                <Gap ids="SR500-L2" note="Rekomendasi has no target date field yet; the Target column reads the remediation status." />
+              </Section>
+            ),
+          },
         ]}
       />
       {s === 'gen' && <GenerateKkpeDialog d={t} p={r} onClose={() => c(null)} onDone={(e) => navigate(`/icofr/kkpe/${e}`)} />}
@@ -928,8 +1013,71 @@ export function PtdDetail() {
       {s === 'rmTd' && <RemoveKkptdDialog p={r} kkpes={y} proceedOf={g} onClose={() => c(null)} />}
       {s === 'rmFsli' && <RemoveFsliDialog d={t} p={r} formed={x} onClose={() => c(null)} />}
       {s === 'lini2' && <Lini2Dialog d={t} p={r} onClose={() => c(null)} />}
+      {s === 'koord' && <CoordinationDialog p={r} onClose={() => c(null)} />}
     </DetailPage>
   )
+}
+
+interface SdmwRow {
+  key: string
+  ref: string
+  href?: string
+  desc: string
+  fsli: string
+  by: string
+  level: DeficiencyLevel
+  plan: string
+  target: string
+}
+
+function significantRows(d: Data, kkpes: Kkpe[], formed: Formed[], ptd: Ptd): SdmwRow[] {
+  const plans = (kkptIds: string[]) => {
+    const recs = d.rekomendasi.filter((x) => kkptIds.includes(x.kkpt))
+    return {
+      plan: recs.map((x) => `${x.judul}${x.tanggapan ? ` (${x.tanggapan})` : ''}`).join('; '),
+      target: [...new Set(recs.map((x) => x.remediasi).filter(Boolean))].join(', '),
+    }
+  }
+  const byKkpe = kkpes.flatMap((e): SdmwRow[] => {
+    const level = kkpeVerdict(d, e).level
+    if (level !== 'SD' && level !== 'MW') return []
+    return [{
+      key: e.id,
+      ref: e.id,
+      href: `/icofr/kkpe/${e.id}`,
+      desc: e.judul,
+      fsli: [...new Set((e.fin ?? []).map((f) => fsliName(d, f.fsli)))].join(', '),
+      by: 'Lini 3 (SKAI)',
+      level,
+      ...plans(e.kkpts),
+    }]
+  })
+  const byFsli = formed.flatMap((e): SdmwRow[] => {
+    const level = fsliLevel(ptd, e.key)
+    if (level !== 'SD' && level !== 'MW') return []
+    const members = e.g.items.map((i) => i.kkpe)
+    return [{
+      key: e.key,
+      ref: e.no,
+      desc: `Agregasi defisiensi ${fsliName(d, e.g.fsli)} ${e.g.dir}: ${members.map((m) => m.id).join(', ')}`,
+      fsli: fsliName(d, e.g.fsli),
+      by: 'Lini 3 (SKAI)',
+      level,
+      ...plans(members.flatMap((m) => m.kkpts)),
+    }]
+  })
+  return [...byKkpe, ...byFsli]
+}
+
+function exportSdmw(nomor: string, rows: SdmwRow[]) {
+  const head = ['Deskripsi defisiensi', 'FSLI terkait', 'Ditemukan oleh', 'Jenis', 'Rencana remediasi', 'Target']
+  const cell = (v: string) => `"${v.replace(/"/g, '""')}"`
+  const csv = [head, ...rows.map((r) => [`${r.ref} ${r.desc}`, r.fsli, r.by, r.level, r.plan, r.target])].map((r) => r.map(cell).join(',')).join('\n')
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+  a.download = `Lampiran2-SDMW-${nomor.replace(/\//g, '-')}.csv`
+  a.click()
+  URL.revokeObjectURL(a.href)
 }
 
 function GenerateKkpeDialog({
@@ -1189,6 +1337,48 @@ function RemoveFsliDialog({ d, p, formed, onClose }: { d: Data; p: Ptd; formed: 
   )
 }
 
+function CoordinationDialog({ p, onClose }: { p: Ptd; onClose: () => void }) {
+  const [tanggal, setTanggal] = useState('')
+  const [lini1, setLini1] = useState('')
+  const [lini2, setLini2] = useState('')
+  const [lini3, setLini3] = useState('')
+  const [kesepakatan, setKesepakatan] = useState('Sepakat')
+  const [catatan, setCatatan] = useState('')
+  const add = (close: () => void) => {
+    if (!tanggal || !lini1.trim() || !lini2.trim() || !lini3.trim()) return fail('Tanggal and the attendees of Lini 1, Lini 2 and Lini 3 are required.')
+    store.update((e) => {
+      const ptd = e.ptd.find((x) => x.id === p.id)
+      if (!ptd) return
+      ptd.koordinasi = [...ptd.koordinasi ?? [], { tanggal, lini1: lini1.trim(), lini2: lini2.trim(), lini3: lini3.trim(), kesepakatan, catatan: catatan.trim() }]
+      pushHistory(e, ptd, 'Koordinasi DoD', `${tanggal} · ${kesepakatan}`)
+    })
+    close()
+  }
+  return (
+    <Dialog
+      isOpen
+      onOpenChange={(open) => !open && onClose()}
+      title="Add Coordination"
+      footer={(close) => (
+        <><Button variant="secondary" onPress={close}>Cancel</Button><Button onPress={() => add(close)}>Add</Button></>
+      )}
+    >
+      <DateField label="Tanggal" isRequired size="md" value={tanggal} onChange={setTanggal} />
+      <TextField label="Peserta Lini 1 (pemilik proses)" isRequired size="md" value={lini1} onChange={setLini1} />
+      <TextField label="Peserta Lini 2" isRequired size="md" value={lini2} onChange={setLini2} />
+      <TextField label="Peserta Lini 3" isRequired size="md" value={lini3} onChange={setLini3} />
+      <Select
+        label="Kesepakatan"
+        size="md"
+        items={[{ id: 'Sepakat', label: 'Sepakat' }, { id: 'Tidak sepakat', label: 'Tidak sepakat' }]}
+        value={kesepakatan}
+        onChange={(v) => setKesepakatan(String(v ?? 'Sepakat'))}
+      />
+      <TextField label="Catatan kesepakatan" rows={3} size="md" value={catatan} onChange={setCatatan} />
+    </Dialog>
+  )
+}
+
 function Lini2Dialog({ d, p, onClose }: { d: Data; p: Ptd; onClose: () => void }) {
   const [scenario, setScenario] = useState('')
   const [fsli, setFsli] = useState('')
@@ -1305,7 +1495,7 @@ export function PtdList() {
     kkpesOf(ptd).map(kkpeLevel).filter((l): l is DeficiencyLevel => !!l).sort((a, b) => LEVEL_RANK[b] - LEVEL_RANK[a])[0] ?? null
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'Semua project'}`}
+      kicker={`${project?.name ?? 'Semua project'}`}
       title="Deficiency Severity Assessment (PTD)"
       sub="Exposure quantification (KKPE) and the CD / SD / MW severity conclusion per scenario and per FSLI."
       actions={project?.kind === 'Year-End' && <CreatePtdButton />}

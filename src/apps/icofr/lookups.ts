@@ -9,6 +9,17 @@ export const isKeyControl = (key?: string | null) => key === 'Ya' || key === 'Ke
 
 export const nextNo = (list: unknown[], prefix: string, width = 3) => prefix + String(list.length + 1).padStart(width, '0')
 
+type KtaHolder = { kta?: string | null; ktas?: string[]; ktaInisiator?: string | null }
+
+export const ktasOf = (m?: KtaHolder | null) => (m ? (m.ktas?.length ? m.ktas : [m.kta].filter((u): u is string => !!u)) : [])
+
+export const needsInisiator = (m: KtaHolder) => ktasOf(m).length > 1 && !ktasOf(m).includes(m.ktaInisiator ?? '')
+
+export const ktaNames = (d: Data, m?: KtaHolder | null) =>
+  ktasOf(m)
+    .map((u) => `${names(d).user(u)}${ktasOf(m).length > 1 && u === m?.ktaInisiator ? ' (Inisiator)' : ''}`)
+    .join(', ') || '-'
+
 export const names = (d: Data) => ({
   user: (id?: string | null) => d.users.find((u) => u.id === id)?.name ?? id ?? '-',
   bc: (id: string) => d.businessCycles.find((b) => b.id === id)?.name ?? id,

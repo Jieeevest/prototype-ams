@@ -23,7 +23,7 @@ import { canSubmit, listWorkflow, pushHistory, type WfRecord } from '../../../li
 import { store, useData, type Data } from '../data'
 import type { Letter } from '../data/types'
 import { LETTER_KINDS, addLetter, letterText, lettersOf } from '../letters'
-import { PROTOTYPE_DATE, names } from '../lookups'
+import { PROTOTYPE_DATE, ktaNames, names } from '../lookups'
 import { mapaOfProject, useProjectFilter } from '../project'
 
 const MAKERS = ['KTA', 'HOA']
@@ -66,7 +66,6 @@ export function LetterDetail() {
   const l = collection<Letter & WfRecord>(d, 'letters').find((x) => x.id === id)
   const dr = useDraft(l)
   if (!l) return <NotFound what="Letter" back="/icofr/letters" />
-  const nm = names(d)
   const mapa = d.mapa.find((m) => m.id === l.mapa)
   const edit = canSubmit(d, 'letter', l)
   const kind = LETTER_KINDS[l.jenis] ?? { title: l.jenis, heading: l.jenis.toUpperCase() }
@@ -165,7 +164,7 @@ export function LetterDetail() {
                 ) : (
                   l.status !== 'Approved' && <Callout>The letter can be sent once the Manajer Audit approves it.</Callout>
                 )}
-                {mapa && <MutedText>Ketua Tim Audit: {nm.user(mapa.kta)}</MutedText>}
+                {mapa && <MutedText>Ketua Tim Audit: {ktaNames(d, mapa)}</MutedText>}
               </Section>
             ),
           },
@@ -229,7 +228,7 @@ export function LetterList() {
   }
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'Semua project'}`}
+      kicker={`Supporting Modules · ${project?.name ?? 'Semua project'}`}
       title="Letters (Surat Penugasan)"
       sub="Surat Perintah Audit, Surat Pemberitahuan Pelaksanaan Audit and Daftar Permintaan Data. SPA and SPPA are drafted when the MAPA is Approved; the Manajer Audit approves each letter before it goes to DiO."
       actions={

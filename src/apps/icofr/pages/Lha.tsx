@@ -101,7 +101,7 @@ export function LhaList() {
   const initial = params.get('mapa') ? { mapa: params.get('mapa') ?? undefined, tipe: params.get('tipe') ?? undefined } : undefined
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'Semua project'}`}
+      kicker={`${project?.name ?? 'Semua project'}`}
       title="Audit Reports (LHA)"
       sub={
         <>

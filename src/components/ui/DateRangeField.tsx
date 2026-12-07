@@ -127,6 +127,9 @@ const monthLabel = (date: { year: number; month: number }, locale: string, style
 
 type Picker = ReturnType<typeof usePicker>
 
+// A modal marks everything outside it inert and traps focus inside its dialog, so the calendar portals into that dialog.
+const portalOf = (el: HTMLElement | null) => el?.closest('[role="dialog"],[role="alertdialog"]') ?? undefined
+
 function usePicker(locked: boolean) {
   const box = useRef<HTMLDivElement>(null)
   const pop = useRef<HTMLDivElement>(null)
@@ -602,6 +605,7 @@ export function DateField({
         isOpen={picker.open}
         onOpenChange={(open) => open && picker.setOpen(true)}
         isNonModal
+        UNSTABLE_portalContainer={portalOf(picker.box.current)}
         offset={4}
         placement="bottom start"
         className={({ isEntering }) => cx(POP, isEntering && POP_IN)}
@@ -742,6 +746,7 @@ export function DateRangeField({
         isOpen={picker.open}
         onOpenChange={(open) => open && picker.setOpen(true)}
         isNonModal
+        UNSTABLE_portalContainer={portalOf(picker.box.current)}
         offset={4}
         placement="bottom start"
         className={({ isEntering }) => cx(POP, isEntering && POP_IN)}

@@ -6,7 +6,7 @@ import type { SeedData } from './types'
 export type Data = SeedData & { session?: Session }
 
 configureStore({
-  key: 'ams-icofr-proto-v12',
+  key: 'ams-icofr-proto-v19',
   seed: seedJson as unknown as BaseData,
   config: ['roles', 'users', 'workflows', 'wfCollections', 'lov', 'milestoneNames', 'todPoints'],
   defaultRole: 'ATA',

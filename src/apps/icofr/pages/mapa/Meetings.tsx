@@ -17,7 +17,7 @@ import { currentRole } from '../../../../lib/store'
 import { pushHistory } from '../../../../lib/workflow'
 import { useData } from '../../data'
 import type { Mapa } from '../../data/types'
-import { names } from '../../lookups'
+import { ktaNames, names } from '../../lookups'
 import { StepDialog, reject, updateMapa } from './common'
 
 type MeetingKind = 'briefing' | 'entrance'
@@ -72,10 +72,11 @@ function setMeeting(m: Mapa, kind: MeetingKind, value: Meeting) {
   else held.entrance = value
 }
 
-export function MapaMeetings({ m, canEnt }: { m: Mapa; canEnt?: boolean }) {
+export function MapaMeetings({ m }: { m: Mapa }) {
   const d = useData()
   const n = names(d)
   const role = currentRole(d)
+  const canEnt = m.status === 'Approved' && ['KTA', 'ATA'].includes(role) && !m.entrance
   const [recording, setRecording] = useState<MeetingKind>()
   const [qr, setQr] = useState<MeetingKind>()
   const [approving, setApproving] = useState<MeetingKind>()
@@ -92,7 +93,7 @@ export function MapaMeetings({ m, canEnt }: { m: Mapa; canEnt?: boolean }) {
         held={!!meeting}
         people={[
           ['ATA PJ Notulensi', meeting?.ataPj ? n.user(meeting.ataPj) : undefined],
-          ['Ketua Tim Audit', n.user(m.kta)],
+          ['Ketua Tim Audit', ktaNames(d, m)],
           ...(kind === 'briefing'
             ? []
             : [
@@ -144,7 +145,7 @@ export function MapaMeetings({ m, canEnt }: { m: Mapa; canEnt?: boolean }) {
   }
   const qrMeeting = qr && meetingOf(m, qr)
   return (
-    <Section title="Meeting">
+    <Section title={`Briefing and entrance meeting · ${m.nomor}`}>
       <div className="grid grid-cols-[repeat(auto-fit,_minmax(300px,_1fr))] gap-4 font-sans">
         {card('briefing')}
         {card('entrance', milestoneStart(m, 'Entrance Meeting'))}
@@ -292,7 +293,7 @@ function MeetingForm({ m, kind, onDone }: { m: Mapa; kind: MeetingKind; onDone: 
             <EditSelect edit label="ATA Penanggung Jawab" value={form.ataPj} options={teamOptions} onChange={field('ataPj')} />
           </FormField>
           <LockedValue label="Ketua Tim Audit" reason="Dari susunan tim MAPA.">
-            {n.user(m.kta)}
+            {ktaNames(d, m)}
           </LockedValue>
         </FormGrid>
       </FormSection>

@@ -1751,6 +1751,30 @@
    "impl": "Pakai dua status chip.",
    "sev": "Tinggi",
    "src": "see K-15, R-17"
+  },
+  "SR500-L2": {
+   "desc": "SR 500 Lampiran 2 asks for a target date per SD/MW remediation plan; Rekomendasi stores only the remediation status and the management response text.",
+   "impl": "Add a target date to Rekomendasi (or the Matriks Defisiensi) and feed it into the Lampiran 2 table.",
+   "sev": "Sedang",
+   "src": "SR 500 Lampiran 2"
+  },
+  "BRD-KKPA-28b": {
+   "desc": "BRD 04 no. 28b lets the ATA still create a ToE after a ToD concluded Tidak Efektif. The prototype follows SR 500 and the ICoFR flow instead: ToE opens only for a ToD that is Approved and Efektif.",
+   "impl": "Deviation agreed with the user; BRI to confirm before the BRD is updated.",
+   "sev": "Sedang",
+   "src": "04_KKPA #28b; SR 500"
+  },
+  "SEL-1": {
+   "desc": "BRD 04 and SR 500 do not define which Lini 2-tested controls Lini 3 must retest. The prototype assumes: mandatory for high-risk key controls, new or changed controls, open gaps or remediation, fraud risk, ineffective Lini 1/2 results and missing Lini data; the rest are covered by a random/rotation sample (default 10%, 2-year rotation) and otherwise rely on Lini 2.",
+   "impl": "BRI to confirm the mandatory criteria, the sample percentage and rotation period, and whether reliance on Lini 2 needs a separate sign-off in the LHA.",
+   "sev": "Tinggi",
+   "src": "Assumption (user request 2026-12-07)"
+  },
+  "NP-ERL": {
+   "desc": "The BRD has no Non-PAT project. The prototype makes every project reference one Scoping Evaluation (ERL): PAT projects through their PAT, Non-PAT projects through an ERL picked at creation (default: the ERL used by the PAT of the same fiscal year, else the latest Approved one). OM/PM from that ERL is the reference for KKPE and PTD.",
+   "impl": "BRI to confirm that Non-PAT assignments rely on the annual ERL, and whether OM/PM in the PTD must equal the ERL figures or may be recalculated.",
+   "sev": "Sedang",
+   "src": "Assumption (user request 2026-12-07)"
   }
  },
  "sources": [

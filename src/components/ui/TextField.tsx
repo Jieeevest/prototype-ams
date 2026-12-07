@@ -23,6 +23,13 @@ interface TextFieldProps extends Omit<AriaTextFieldProps, 'className' | 'childre
   labelHidden?: boolean
 }
 
+export function placeholderFor(label: ReactNode, verb: string) {
+  if (typeof label !== 'string') return undefined
+  const text = label.replace(/\s*\([^)]*\)\s*$/, '').trim()
+  if (!text) return undefined
+  return `${verb} ${/^[A-Z][a-z]/.test(text) ? text[0].toLowerCase() + text.slice(1) : text}`
+}
+
 const CONTROL =
   'w-full [box-sizing:border-box] px-3 border-0 rounded-lg font-sans text-14 leading-[20px] text-ink outline-none placeholder:text-gray-500'
 
@@ -52,6 +59,7 @@ export function TextField({
   labelHidden = false,
   ...rest
 }: TextFieldProps) {
+  const hint = placeholder ?? (rest.type === 'number' ? '0' : placeholderFor(label, rows ? 'Tulis' : 'Isi'))
   if (rest.type === 'date')
     return (
       <DateField
@@ -84,9 +92,9 @@ export function TextField({
         )}
       </Label>
       {rows ? (
-        <TextArea rows={rows} placeholder={placeholder} className={(s) => cx(CONTROL, 'h-auto py-2 resize-y', controlState(s, rest.isReadOnly))} />
+        <TextArea rows={rows} placeholder={hint} className={(s) => cx(CONTROL, 'h-auto py-2 resize-y', controlState(s, rest.isReadOnly))} />
       ) : (
-        <Input placeholder={placeholder} className={(s) => cx(CONTROL, size === 'md' ? 'h-8' : 'h-9', 'py-0', controlState(s, rest.isReadOnly))} />
+        <Input placeholder={hint} className={(s) => cx(CONTROL, size === 'md' ? 'h-8' : 'h-9', 'py-0', controlState(s, rest.isReadOnly))} />
       )}
       {description && (
         <Text slot="description" className="text-12 leading-[18px] text-gray-700">

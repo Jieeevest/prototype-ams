@@ -1,13 +1,20 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Button as AriaButton, Label, Radio, RadioGroup } from 'react-aria-components'
 import { Button } from '../../../../components/ui/Button'
 import { DataTable, NameCode, PickTable } from '../../../../components/ui/DataTable'
-import { DateField, DateRangeField, type DateRangeValue } from '../../../../components/ui/DateRangeField'
+import { DateField, type DateRangeValue } from '../../../../components/ui/DateRangeField'
+import { MutedText } from '../../../../components/ui/Detail'
 import { Dialog } from '../../../../components/ui/Dialog'
+import { FormField, FormGrid, LockedValue } from '../../../../components/ui/FormSection'
 import { FileField } from '../../../../components/ui/FileField'
+import { Icon } from '../../../../components/ui/Icon'
 import { Callout } from '../../../../components/ui/Panels'
 import { Select } from '../../../../components/ui/Select'
+import { StatusPill } from '../../../../components/ui/StatusPill'
+import { Tag } from '../../../../components/ui/Tag'
 import { TextField } from '../../../../components/ui/TextField'
 import { toast } from '../../../../components/ui/Toast'
+import { cx } from '../../../../lib/cx'
 import { formatDate, nowStamp } from '../../../../lib/format'
 import { currentRole, currentUser } from '../../../../lib/store'
 import { pushHistory } from '../../../../lib/workflow'
@@ -16,9 +23,10 @@ import type { Mapa, Pat, Project, ProjectDasar } from '../../data/types'
 import type { Data } from '../../data'
 import { PROTOTYPE_DATE, names, nextNo } from '../../lookups'
 import { nextLiniId } from '../../kesiapan'
-import { NON_PAT_KIND, PROJECT_KINDS, mapaOfProject } from '../../project'
+import { NON_PAT_KIND, PROJECT_KINDS, defaultScoping, mapaOfProject } from '../../project'
 import { DONE_REMEDIATION } from '../../workflow'
 import { UploadDialog } from '../au/UploadDialog'
+import { PeoplePicker } from '../mapa/common'
 import {
   REMOVAL_KIND,
   SUBCYCLE_COLUMNS,
@@ -26,6 +34,7 @@ import {
   duplicatesInOtherPats,
   isItgcProcess,
   mapaOfOtherPats,
+  scopingStale,
   subCyclesOf,
   userOptions,
 } from './shared'
@@ -270,32 +279,134 @@ function carryFromInterim(x: Data, interimMapa: Mapa, target: Mapa) {
 
 const THIS_YEAR = Number(PROTOTYPE_DATE.slice(0, 4))
 
-export function CreateProjectDialog({ pat, onClose }: { pat?: Pat; onClose: () => void }) {
+const patOpen = (pat: Pat) => !(pat.status === 'New' || pat.status === 'Rejected' || (pat.status === 'In Review' && pat.step === 0))
+
+type StepId = 'source' | 'project' | 'team' | 'scope'
+
+const STEP_LABEL: Record<StepId, string> = { source: 'Source', project: 'Project', team: 'Team', scope: 'Scope' }
+
+const KIND_TEXT: Record<string, string> = {
+  Interim: 'ToD and ToE during the fiscal year.',
+  'Year-End': 'Roll-forward to 31 December and PTD; carries the Interim data.',
+  DCP: 'Disclosure Controls and Procedures.',
+}
+
+const radioCard = ({ isSelected, isHovered, isFocusVisible, isDisabled }: { isSelected: boolean; isHovered: boolean; isFocusVisible: boolean; isDisabled: boolean }) =>
+  cx(
+    'flex items-start gap-3 p-3 rounded-xl border font-sans outline-none transition-[border-color,background-color] duration-120',
+    isDisabled ? 'cursor-not-allowed opacity-60 border-line bg-gray-50' : 'cursor-pointer',
+    !isDisabled && (isSelected ? 'border-brand-600 bg-brand-50' : isHovered ? 'border-gray-400 bg-white' : 'border-line bg-white'),
+    isFocusVisible && 'shadow-focus',
+  )
+
+function RadioDot({ on }: { on: boolean }) {
+  return (
+    <span aria-hidden className={cx('shrink-0 mt-0.5 grid place-items-center w-4 h-4 rounded-full border', on ? 'border-brand-600' : 'border-gray-400 bg-white')}>
+      {on && <span className="w-2 h-2 rounded-full bg-brand-600" />}
+    </span>
+  )
+}
+
+function Choice({ value, title, text, isDisabled, children }: { value: string; title: ReactNode; text?: ReactNode; isDisabled?: boolean; children?: ReactNode }) {
+  return (
+    <Radio value={value} isDisabled={isDisabled} className={radioCard}>
+      {({ isSelected }) => (
+        <>
+          <RadioDot on={isSelected} />
+          <span className="flex-1 flex flex-col gap-0.5 min-w-0">
+            <b className="text-14 leading-[20px] font-semibold text-ink">{title}</b>
+            {text && <span className="text-12 leading-[18px] text-gray-700">{text}</span>}
+            {children}
+          </span>
+        </>
+      )}
+    </Radio>
+  )
+}
+
+function GroupLabel({ children }: { children: ReactNode }) {
+  return <Label className="text-14 leading-[20px] font-medium text-ink font-sans">{children}</Label>
+}
+
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h3 className="m-0 text-12 leading-[18px] font-semibold tracking-[.06em] uppercase text-gray-700">{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+function formFor(pat: Pat | undefined, taken: Set<string>) {
+  return {
+    kind: pat ? (PROJECT_KINDS.find((k) => !taken.has(k)) ?? '') : NON_PAT_KIND,
+    tahun: pat?.periode ?? String(THIS_YEAR),
+    erl: '',
+    dasar: { nomor: '', tanggal: '', pemohon: '', alasan: '' } as ProjectDasar,
+    latar: pat?.latar ?? '',
+    tujuan: pat?.latar ?? '',
+    sumber: pat ? [pat.nomor, pat.sumber].filter(Boolean).join(', ') : '',
+    period: { start: '', end: '' } as DateRangeValue,
+    ma: pat?.ma ?? '',
+    ktas: pat?.kta ? [pat.kta] : ([] as string[]),
+    inisiator: '',
+    team: [] as string[],
+    picked: pat?.scope ?? ([] as string[]),
+  }
+}
+
+type ProjectForm = ReturnType<typeof formFor>
+
+export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { pat?: Pat; chooseSource?: boolean; onClose: () => void }) {
   const d = useData()
   const n = names(d)
-  const taken = new Set(pat ? d.projects.filter((p) => p.pat === pat.id).map((p) => p.kind) : [])
-  const kinds = pat ? PROJECT_KINDS.filter((k) => !taken.has(k)) : [NON_PAT_KIND]
-  const [kind, setKind] = useState(kinds[0] ?? '')
-  const [tahun, setTahun] = useState(pat?.periode ?? String(THIS_YEAR))
-  const [dasar, setDasar] = useState<ProjectDasar>({ nomor: '', tanggal: '', pemohon: '', alasan: '' })
-  const setDasarField = (key: keyof ProjectDasar) => (value: string) => setDasar((x) => ({ ...x, [key]: value }))
-  const [latar, setLatar] = useState(pat?.latar ?? '')
-  const [tujuan, setTujuan] = useState(pat?.latar ?? '')
-  const [sumber, setSumber] = useState(pat ? [pat.nomor, pat.sumber].filter(Boolean).join(', ') : '')
-  const [period, setPeriod] = useState<DateRangeValue>({ start: '', end: '' })
-  const [ma, setMa] = useState(pat?.ma ?? '')
-  const [ktas, setKtas] = useState<string[]>(pat?.kta ? [pat.kta] : [])
-  const [team, setTeam] = useState<string[]>([])
-  const [picked, setPicked] = useState<string[]>(pat?.scope ?? [])
+  const pats = d.pat.filter(patOpen).sort((a, b) => b.periode.localeCompare(a.periode))
+  const kindsOf = (p?: Pat) => new Set(p ? d.projects.filter((x) => x.pat === p.id).map((x) => x.kind) : [])
+  const full = (p: Pat) => PROJECT_KINDS.every((k) => kindsOf(p).has(k))
+  const [source, setSource] = useState<'PAT' | 'Non-PAT'>('PAT')
+  const [patId, setPatId] = useState(fixedPat?.id ?? pats.find((p) => !full(p))?.id ?? '')
+  const pat = source === 'PAT' ? (fixedPat ?? d.pat.find((p) => p.id === patId)) : undefined
+  const taken = kindsOf(pat)
+  const [f, setF] = useState<ProjectForm>(() => formFor(pat, taken))
+  const set = <K extends keyof ProjectForm>(key: K) => (value: ProjectForm[K]) => setF((x) => ({ ...x, [key]: value }))
+  const setDasar = (key: keyof ProjectDasar) => (value: string) => setF((x) => ({ ...x, dasar: { ...x.dasar, [key]: value } }))
+  const setKtas = (ktas: string[]) => setF((x) => ({ ...x, ktas, inisiator: ktas.includes(x.inisiator) ? x.inisiator : '' }))
+  const pickSource = (src: 'PAT' | 'Non-PAT', id: string) => {
+    const next = src === 'PAT' ? d.pat.find((p) => p.id === id) : undefined
+    setSource(src)
+    setPatId(id)
+    setF(formFor(next, kindsOf(next)))
+  }
+  const steps: StepId[] = [...(chooseSource ? (['source'] as StepId[]) : []), 'project', 'team', 'scope']
+  const [at, setAt] = useState(0)
+  const step = steps[at]
+  const kind = f.kind
+  const tahun = f.tahun
+  const erl = pat ? '' : f.erl || defaultScoping(d, tahun)
   const elsewhere = pat ? mapaOfOtherPats(d, pat, kind) : new Map<string, string>()
   const interimOf = pat && d.projects.find((p) => p.pat === pat.id && p.kind === 'Interim')
   const free = subCyclesOf(d, pat ? pat.scope : auSubCycleIds(d))
-  const people = (roles: string[]) =>
-    d.users.filter((u) => roles.includes(u.role)).map((u) => ({ id: u.id, name: u.name, jabatan: u.jabatan }))
-  const past = !!period.start && period.start < PROTOTYPE_DATE
-  const dasarReady = !!pat || Object.values(dasar).every((v) => v.trim())
-  const ready = kind && picked.length && ma && ktas.length && period.start && period.end && !past && dasarReady
+  const past = !!f.period.start && f.period.start < PROTOTYPE_DATE
+  const reversed = !!f.period.start && !!f.period.end && f.period.end < f.period.start
+  const missingOf = (s: StepId): string[] =>
+    s === 'source'
+      ? source === 'PAT' && !pat ? ['PAT'] : []
+      : s === 'project'
+        ? [
+            !kind && 'jenis project',
+            !pat && !Object.values(f.dasar).every((v) => v.trim()) && 'dasar penugasan',
+            !f.period.start && 'tanggal mulai',
+            !f.period.end && 'tanggal selesai',
+            past && 'tanggal mulai sebelum hari ini',
+            reversed && 'tanggal selesai sebelum tanggal mulai',
+          ].filter((x): x is string => !!x)
+        : s === 'team'
+          ? [!f.ma && 'MA', !f.ktas.length && 'KTA', f.ktas.length > 1 && !f.inisiator && 'KTA Inisiator'].filter((x): x is string => !!x)
+          : !f.picked.length ? ['sub-cycle'] : []
+  const missing = missingOf(step)
+  const ready = steps.every((s) => !missingOf(s).length)
   const create = (close: () => void) => {
+    const { dasar, latar, tujuan, sumber, period, ma, ktas, team, picked } = f
     const clash = picked.filter((s) => elsewhere.has(s))
     if (clash.length) {
       toast({
@@ -305,6 +416,7 @@ export function CreateProjectDialog({ pat, onClose }: { pat?: Pat; onClose: () =
       })
       return
     }
+    const inisiator = ktas.length === 1 ? ktas[0] : f.inisiator
     let nomor = ''
     let carried: ReturnType<typeof carryFromInterim> | undefined
     store.update((x) => {
@@ -336,6 +448,7 @@ export function CreateProjectDialog({ pat, onClose }: { pat?: Pat; onClose: () =
           kind,
           tahun,
           name: `ICoFR ${kind} ${tahun}${seq > 1 ? ` ${code}` : ''}`,
+          ...(erl ? { scoping: erl } : {}),
         }
       }
       x.projects.push(project)
@@ -348,9 +461,9 @@ export function CreateProjectDialog({ pat, onClose }: { pat?: Pat; onClose: () =
         name: project.name,
         kind: 'MAPA Awal',
         version: 1,
-        ktaInisiator: ktas[0],
+        ktaInisiator: inisiator,
         ma,
-        kta: ktas[0],
+        kta: inisiator || ktas[0],
         ktas,
         team,
         start: period.start,
@@ -388,101 +501,162 @@ export function CreateProjectDialog({ pat, onClose }: { pat?: Pat; onClose: () =
     })
     close()
   }
-  return (
-    <Dialog
-      isOpen
-      wide
-      isDismissable={false}
-      onOpenChange={(o) => !o && onClose()}
-      title={pat ? `Create Project · ${pat.nomor}` : 'Create Project · Non-PAT'}
-      footer={(close) => (
-        <>
-          <Button variant="secondary" onPress={close}>
-            Cancel
-          </Button>
-          <Button isDisabled={!ready} onPress={() => create(close)}>
-            Create
-          </Button>
-        </>
-      )}
-    >
+  const sourceStep = (
+    <>
+      <RadioGroup value={source} onChange={(v) => pickSource(v === 'Non-PAT' ? 'Non-PAT' : 'PAT', patId)} className="flex flex-col gap-2">
+        <GroupLabel>Project source</GroupLabel>
+        <div className="grid grid-cols-2 max-[640px]:grid-cols-1 gap-2">
+          <Choice value="PAT" title="From PAT" text="Interim, Year-End or DCP from a validated annual audit plan." />
+          <Choice value="Non-PAT" title="Non-PAT" text={`${NON_PAT_KIND} outside the annual plan, based on a memo or request letter.`} />
+        </div>
+      </RadioGroup>
+      {source === 'PAT' &&
+        (pats.length ? (
+          <RadioGroup value={patId} onChange={(v) => pickSource('PAT', v)} className="flex flex-col gap-2">
+            <GroupLabel>PAT</GroupLabel>
+            {pats.map((p) => {
+              const kinds = kindsOf(p)
+              return (
+                <Choice
+                  key={p.id}
+                  value={p.id}
+                  isDisabled={full(p)}
+                  title={
+                    <span className="flex items-center justify-between gap-2">
+                      {p.nomor}
+                      <StatusPill label={p.status} size="sm" />
+                    </span>
+                  }
+                  text={`Periode ${p.periode} · ${p.scope.length} sub-cycle`}
+                >
+                  <span className="flex flex-wrap gap-1.5 pt-1">
+                    {PROJECT_KINDS.map((k) => (
+                      <Tag key={k} label={kinds.has(k) ? `${k} created` : `${k} available`} tone={kinds.has(k) ? 'grey' : 'green'} size="sm" />
+                    ))}
+                  </span>
+                </Choice>
+              )
+            })}
+            <span className="text-12 leading-[18px] text-gray-700 font-sans">Only PATs validated by the Kepala Divisi ASQ. A PAT holds one project per kind.</span>
+          </RadioGroup>
+        ) : (
+          <Callout>No PAT is validated yet. Use Non-PAT, or wait for the Kepala Divisi ASQ to validate a PAT.</Callout>
+        ))}
+    </>
+  )
+  const projectStep = (
+    <>
       {pat ? (
-        <Select
-          label="Jenis project"
-          isRequired
-          size="md"
-          items={PROJECT_KINDS.map((k) => ({ id: k, label: k, isDisabled: taken.has(k) }))}
-          value={kind || null}
-          onChange={(k) => setKind(String(k ?? ''))}
-          description="Satu PAT punya paling banyak satu project per jenis. Setiap project punya satu MAPA untuk seluruh siklus."
-        />
+        <RadioGroup value={kind} onChange={set('kind')} className="flex flex-col gap-2">
+          <GroupLabel>Project kind</GroupLabel>
+          <div className="grid grid-cols-3 max-[640px]:grid-cols-1 gap-2">
+            {PROJECT_KINDS.map((k) => (
+              <Choice key={k} value={k} isDisabled={taken.has(k)} title={k} text={taken.has(k) ? 'Already created for this PAT.' : KIND_TEXT[k]} />
+            ))}
+          </div>
+        </RadioGroup>
       ) : (
-        <>
-          <Callout>
-            Project Non-PAT adalah penugasan {NON_PAT_KIND} di luar PAT, misalnya atas permintaan Direksi atau regulator. Ruang lingkupnya dipilih langsung dari Audit Universe.
-          </Callout>
-          <Select
-            label="Tahun buku"
+        <Part title="Dasar penugasan">
+          <FormGrid>
+            <Select label="Tahun Project" isRequired size="md" placeholder="Pilih tahun project" items={[THIS_YEAR, THIS_YEAR + 1].map((y) => ({ id: String(y), label: String(y) }))} value={tahun} onChange={(k) => set('tahun')(String(k ?? THIS_YEAR))} />
+            <Select
+              label="Evaluasi Ruang Lingkup (ERL)"
+              size="md"
+              placeholder="Pilih ERL"
+              items={d.scoping.filter((s) => s.status === 'Approved').map((s) => ({ id: s.id, label: s.nomor }))}
+              value={erl || null}
+              onChange={(k) => set('erl')(String(k ?? ''))}
+              description={erl && scopingStale(tahun, d.scoping.find((s) => s.id === erl)?.tahun ?? tahun) ? 'More than one fiscal year older than the project.' : 'Materiality reference for KKPE and PTD.'}
+            />
+            <TextField label="Nomor dasar penugasan" isRequired value={f.dasar.nomor} onChange={setDasar('nomor')} placeholder="Nomor memo atau surat" />
+            <DateField label="Tanggal dasar penugasan" isRequired size="md" value={f.dasar.tanggal} onChange={setDasar('tanggal')} />
+            <div className="col-[1/-1]">
+              <TextField label="Pemohon" isRequired value={f.dasar.pemohon} onChange={setDasar('pemohon')} placeholder="Misalnya Direktur Keuangan" />
+            </div>
+            <div className="col-[1/-1]">
+              <TextField label="Alasan penugasan" isRequired rows={3} placeholder="Mengapa penugasan ini diperlukan" value={f.dasar.alasan} onChange={setDasar('alasan')} />
+            </div>
+          </FormGrid>
+        </Part>
+      )}
+      <Part title="Uraian">
+        <FormGrid>
+          <DateField
+            label="Tanggal mulai project"
             isRequired
             size="md"
-            items={[THIS_YEAR, THIS_YEAR + 1].map((y) => ({ id: String(y), label: String(y) }))}
-            value={tahun}
-            onChange={(k) => setTahun(String(k ?? THIS_YEAR))}
+            value={f.period.start}
+            onChange={(v) => set('period')({ ...f.period, start: v })}
+            errorMessage={past ? `Cannot be before today (${formatDate(PROTOTYPE_DATE)}).` : undefined}
           />
-          <TextField label="Nomor dasar penugasan" isRequired value={dasar.nomor} onChange={setDasarField('nomor')} description="Nomor memo atau surat permintaan." />
-          <DateField label="Tanggal dasar penugasan" isRequired size="md" value={dasar.tanggal} onChange={setDasarField('tanggal')} />
-          <TextField label="Pemohon" isRequired value={dasar.pemohon} onChange={setDasarField('pemohon')} description="Pihak yang meminta penugasan, misalnya Direktur Keuangan." />
-          <TextField label="Alasan penugasan" isRequired rows={2} value={dasar.alasan} onChange={setDasarField('alasan')} />
-        </>
-      )}
-      <TextField label="Latar Belakang" rows={3} value={latar} onChange={setLatar} description={pat ? 'Default dari PAT; dapat diubah.' : undefined} />
-      <TextField label="Tujuan" rows={2} value={tujuan} onChange={setTujuan} description={pat ? 'Default dari Latar Belakang dan Tujuan PAT.' : undefined} />
-      <TextField label="Sumber Informasi" rows={2} value={sumber} onChange={setSumber} />
-      <DateRangeField
-        label="Periode proyek"
-        isRequired
-        size="md"
-        value={period}
-        onChange={setPeriod}
-        errorMessage={past ? `Start date cannot be before today (${formatDate(PROTOTYPE_DATE)}).` : undefined}
-      />
-      <Select
-        label="Manajer Audit (satu)"
-        isRequired
-        size="md"
-        items={userOptions(d, ['MA']).map(([id, label]) => ({ id, label }))}
-        value={ma || null}
-        onChange={(k) => setMa(String(k ?? ''))}
-      />
-      <PickTable
-        label="Ketua Tim Audit (satu atau lebih)"
-        rows={people(['KTA'])}
-        picked={ktas}
-        onChange={setKtas}
-        columns={[{ id: 'kta', header: 'Ketua Tim Audit', cell: (u) => <b>{u.name}</b> }]}
-      />
-      <PickTable
-        label="Anggota Tim Audit"
-        rows={people(['ATA', 'ATA2'])}
-        picked={team}
-        onChange={setTeam}
-        columns={[
-          {
-            id: 'ata',
-            header: 'Anggota Tim Audit',
-            cell: (u) => (
-              <>
-                <b>{u.name}</b> <span className="m-0 text-gray-700">{u.jabatan}</span>
-              </>
-            ),
-          },
-        ]}
-      />
+          <DateField
+            label="Tanggal selesai project"
+            isRequired
+            size="md"
+            value={f.period.end}
+            onChange={(v) => set('period')({ ...f.period, end: v })}
+            errorMessage={reversed ? 'Must be after the start date.' : undefined}
+          />
+        </FormGrid>
+        <TextField label="Latar belakang" rows={3} placeholder="Konteks dan alasan audit dilakukan" value={f.latar} onChange={set('latar')} description={pat ? 'From the PAT; can be changed.' : undefined} />
+        <FormGrid>
+          <TextField label="Tujuan" rows={3} placeholder="Hasil yang ingin dicapai audit" value={f.tujuan} onChange={set('tujuan')} />
+          <TextField label="Sumber informasi" rows={3} placeholder="Dokumen atau data acuan, misalnya PAT, RCM" value={f.sumber} onChange={set('sumber')} />
+        </FormGrid>
+      </Part>
+    </>
+  )
+  const teamStep = (
+    <>
+      <FormGrid>
+        <Select label="Manajer Audit (MA)" isRequired size="md" placeholder="Pilih Manajer Audit" items={userOptions(d, ['MA']).map(([id, label]) => ({ id, label }))} value={f.ma || null} onChange={(k) => set('ma')(String(k ?? ''))} />
+        {f.ktas.length > 1 ? (
+          <Select
+            label="KTA Inisiator"
+            isRequired
+            size="md"
+            placeholder="Pilih KTA Inisiator"
+            items={f.ktas.map((id) => ({ id, label: n.user(id) }))}
+            value={f.inisiator || null}
+            onChange={(k) => set('inisiator')(String(k ?? ''))}
+            description="Drafts and submits the MAPA."
+          />
+        ) : (
+          <LockedValue label="KTA Inisiator" reason="One KTA: becomes the KTA Inisiator.">
+            {f.ktas[0] ? n.user(f.ktas[0]) : '-'}
+          </LockedValue>
+        )}
+      </FormGrid>
+      <FormField label="Ketua Tim Audit (KTA)" required hint="One or more KTAs.">
+        <PeoplePicker roles={['KTA']} noun="KTA" value={f.ktas} onChange={setKtas} badge={f.ktas.length > 1 && f.inisiator ? { id: f.inisiator, label: 'Inisiator' } : undefined} />
+      </FormField>
+      <FormField label="Anggota Tim Audit (ATA)" hint="Can also be added later in the MAPA.">
+        <PeoplePicker roles={['ATA', 'ATA2']} noun="ATA" value={f.team} onChange={set('team')} />
+      </FormField>
+    </>
+  )
+  const scopeStep = (
+    <>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3 p-3 rounded-xl bg-gray-50 border border-line text-12 leading-[18px]">
+        {(
+          [
+            ['Project', `${kind} ${tahun}${pat ? '' : ' · Non-PAT'}`],
+            ['Periode', f.period.start ? `${formatDate(f.period.start)} – ${formatDate(f.period.end)}` : '-'],
+            ['MA', f.ma ? n.user(f.ma) : '-'],
+            ['KTA', f.ktas.map((u) => n.user(u)).join(', ') || '-'],
+          ] as Array<[string, string]>
+        ).map(([k, v]) => (
+          <span key={k} className="flex flex-col min-w-0">
+            <span className="text-gray-700">{k}</span>
+            <b className="font-semibold text-ink overflow-hidden text-ellipsis">{v}</b>
+          </span>
+        ))}
+      </div>
       <PickTable
         label="Sub-Cycle"
         rows={free}
-        picked={picked}
-        onChange={setPicked}
+        picked={f.picked}
+        onChange={set('picked')}
         empty={pat ? 'PAT ini belum punya ruang lingkup sub-cycle.' : 'Belum ada Audit Universe yang Approved.'}
         columns={[
           { id: 'bc', header: 'Business Cycle', cell: (s) => n.bc(s.bc) },
@@ -495,9 +669,86 @@ export function CreateProjectDialog({ pat, onClose }: { pat?: Pat; onClose: () =
           Kontrol MAPA Interim, data Lini 1 & 2 dan temuan Matriks Defisiensi yang belum diremediasi dibawa ke MAPA Year-End ini. Klasifikasi Baru atau Berubah menjadi Tidak Berubah; KTA memverifikasi ulang datanya.
         </Callout>
       )}
-      {pat && (
-        <Callout>Default-nya seluruh ruang lingkup PAT; pembagian per siklus dilakukan di KKPA. Sub-cycle yang sudah ada di project {kind} PAT lain ditolak saat Create.</Callout>
+      {pat && <MutedText>Default: the whole PAT scope; the split per cycle happens in KKPA. A sub-cycle already in another {kind} project of another PAT is refused.</MutedText>}
+    </>
+  )
+  return (
+    <Dialog
+      isOpen
+      wide
+      isDismissable={false}
+      onOpenChange={(o) => !o && onClose()}
+      title={
+        <span className="flex flex-col">
+          Create Project
+          <span className="text-12 leading-[18px] font-normal text-gray-700">{pat ? pat.nomor : source === 'Non-PAT' ? `Non-PAT · ${NON_PAT_KIND}` : 'Choose the source'}</span>
+        </span>
+      }
+      footer={(close) => (
+        <>
+          {at > 0 ? (
+            <Button variant="secondary" onPress={() => setAt(at - 1)}>
+              Back
+            </Button>
+          ) : (
+            <Button variant="secondary" onPress={close}>
+              Cancel
+            </Button>
+          )}
+          {step === 'scope' ? (
+            <Button isDisabled={!ready} onPress={() => create(close)}>
+              Create project
+            </Button>
+          ) : (
+            <Button isDisabled={missing.length > 0} onPress={() => setAt(at + 1)}>
+              Next
+            </Button>
+          )}
+        </>
       )}
+    >
+      <ol aria-label="Steps" className="m-0 p-0 list-none flex items-center gap-3 pb-1">
+        {steps.map((s, i) => {
+          const state = i < at ? 'done' : i === at ? 'current' : 'todo'
+          const mark = (
+            <>
+              <span
+                aria-hidden
+                className={cx(
+                  'shrink-0 grid place-items-center w-7 h-7 rounded-full text-12 leading-[18px] font-semibold tabular-nums transition-colors duration-200',
+                  state === 'done' && 'bg-brand-600 text-white',
+                  state === 'current' && 'bg-brand-50 text-brand-700 shadow-[inset_0_0_0_2px_var(--color-brand-600)]',
+                  state === 'todo' && 'bg-white text-gray-500 shadow-[inset_0_0_0_1px_var(--color-gray-300)]',
+                )}
+              >
+                {state === 'done' ? <Icon name="check" size={14} /> : i + 1}
+              </span>
+              <span className={cx('text-14 leading-[20px] whitespace-nowrap', state === 'current' ? 'font-semibold text-ink' : state === 'done' ? 'text-ink' : 'text-gray-500')}>
+                {STEP_LABEL[s]}
+              </span>
+            </>
+          )
+          return (
+            <li key={s} aria-current={state === 'current' ? 'step' : undefined} className="flex items-center gap-3 min-w-0 flex-1 last:flex-none">
+              {state === 'done' ? (
+                <AriaButton
+                  aria-label={`${STEP_LABEL[s]}, done. Go back to this step`}
+                  onPress={() => setAt(i)}
+                  className={({ isHovered, isFocusVisible }) =>
+                    cx('flex items-center gap-2 m-0 p-0 border-0 bg-transparent rounded-lg font-sans cursor-pointer outline-none', isHovered && 'underline', isFocusVisible && 'shadow-focus')
+                  }
+                >
+                  {mark}
+                </AriaButton>
+              ) : (
+                <span className="flex items-center gap-2">{mark}</span>
+              )}
+              {i < steps.length - 1 && <span aria-hidden className={cx('flex-1 h-0.5 min-w-4 rounded-full', i < at ? 'bg-brand-600' : 'bg-line')} />}
+            </li>
+          )
+        })}
+      </ol>
+      {step === 'source' ? sourceStep : step === 'project' ? projectStep : step === 'team' ? teamStep : scopeStep}
     </Dialog>
   )
 }

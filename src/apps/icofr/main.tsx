@@ -46,7 +46,7 @@ registerApp({
   collIcon: DOC_ICONS,
 })
 
-registerWorkflowStatuses(['Validated by ASQ', 'Validated by HOA', 'ToD Approved', 'ToE Approved', 'WP Generated', 'Proceed'])
+registerWorkflowStatuses(['Validated by ASQ', 'Validated by HOA', 'ToD Approved', 'ToE Approved', 'In Progress', 'Proceed'])
 
 registerTones(
   {
@@ -60,7 +60,6 @@ registerTones(
     'Validated by ASQ': 'ok',
     'Validated by HOA': 'ok',
     Proceed: 'rev',
-    'WP Generated': 'rev',
     'Sedang Dalam Tahap Remediasi': 'rev',
     'Terkirim ke DiO': 'rev',
     'In Scope': 'rev',

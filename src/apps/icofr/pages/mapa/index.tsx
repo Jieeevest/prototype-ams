@@ -7,27 +7,24 @@ import { Icon } from '../../../../components/ui/Icon'
 import { ListPage } from '../../../../components/ui/PageHeader'
 import { Callout } from '../../../../components/ui/Panels'
 import { Parts } from '../../../../components/ui/Parts'
+import { toast } from '../../../../components/ui/Toast'
 import { Meta } from '../../../../components/ui/Tag'
 import { SteppedPage } from '../../../../components/ui/Steps'
 import { WorkflowPanel, type SubmitCheck } from '../../../../components/workflow/WorkflowPanel'
 import { saveDraft, useDraft } from '../../../../lib/draft'
 import { formatDate } from '../../../../lib/format'
-import { collection, currentRole } from '../../../../lib/store'
-import { canSubmit, wfKey, type WfRecord } from '../../../../lib/workflow'
+import { collection } from '../../../../lib/store'
+import { canSubmit, pushHistory, wfKey, type WfRecord } from '../../../../lib/workflow'
 import { useData, type Data } from '../../data'
 import type { Mapa } from '../../data/types'
-import { names } from '../../lookups'
+import { ktaNames, ktasOf, names, needsInisiator } from '../../lookups'
 import { mapaOfProject, useProjectFilter } from '../../project'
 import { masterOf, type MapaDialogReq } from './common'
 import { MapaControlsSection, MapaProgramSection } from './Controls'
 import { MapaDialogs } from './Dialogs'
 import { MapaFindingsSection, MapaInputsSection } from './Findings'
 import { MapaInfoSection, MapaKindSection, MapaTeamSection } from './Info'
-import { MapaLettersSection } from './Letters'
-import { lettersOf } from '../../letters'
-import { MapaLiniSection } from './LiniData'
-import { MapaMeetings } from './Meetings'
-import { MapaBudgetSection, MapaManningSection, MapaPeriodBar, MapaScheduleSection } from './Schedule'
+import { MapaBudgetSection, MapaManningSection, MapaPeriodBar, MapaScheduleSection, shiftPeriod } from './Schedule'
 import { MapaRemovalsSection, MapaScopeSection } from './Scope'
 
 export function MapaList() {
@@ -37,7 +34,7 @@ export function MapaList() {
   if (mapa) return <Navigate to={`/icofr/mapa/${mapa.id}`} replace />
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'Semua project'}`}
+      kicker={`${project?.name ?? 'Semua project'}`}
       title="Memorandum Analisis Perencanaan Audit (MAPA)"
       sub="Setiap project punya satu MAPA untuk seluruh siklus. MAPA dibuat bersama project, dari PAT atau Non-PAT."
       actions={
@@ -67,7 +64,8 @@ function submitFacts(d: Data, m: Mapa) {
   const listed = new Set(m.controls.map((c) => c.ctl))
   return {
     ma: m.ma,
-    kta: m.kta,
+    ktas: ktasOf(m),
+    inisiator: !needsInisiator(m),
     scope: m.scope,
     controls: inScope.length,
     inactive: stale,
@@ -88,12 +86,13 @@ function submitCheck(f: ReturnType<typeof submitFacts>): SubmitCheck {
   const missing = (
     [
       ['Nama MA', f.ma],
-      ['Nama KTA', f.kta],
+      ['Nama KTA', f.ktas.join(',')],
     ] as const
   )
     .filter(([, v]) => !v || !String(v).trim())
     .map(([label]) => label)
   if (missing.length) errors.push(`Required: ${missing.join(', ')}.`)
+  if (!f.inisiator) errors.push('Several KTAs: pick the KTA Inisiator first.')
   if (!f.scope.length) errors.push('The MAPA has no scope yet.')
   if (!f.controls) errors.push('The MAPA has no control yet. Run Generate Control.')
   if (f.inactive.length) errors.push(`Inactive in Master Data: ${f.inactive.join(', ')}. Remove them from the MAPA first.`)
@@ -121,17 +120,28 @@ export function MapaDetail() {
   if (!m) return <NotFound what="MAPA" back="/icofr/mapa" />
   const key = wfKey(d.wfCollections.find((c) => c.coll === 'mapa')!, m)
   const edit = canSubmit(d, key, m)
-  const role = currentRole(d)
   const n = names(d)
   const approved = m.status === 'Approved'
-  const canEnt = approved && ['KTA', 'ATA'].includes(role) && !m.entrance
   const kkpas = d.kkpa.filter((k) => k.mapa === m.id)
   const findings = d.kkpt.filter((t) => kkpas.some((k) => k.id === t.kkpa))
-  const letters = lettersOf(d, m.id)
   const doneIfApproved = approved ? 'done' : undefined
   const open = (req: MapaDialogReq) => setDialog(req)
   const save = () => {
-    saveDraft('mapa', m.id, dr.draft, undefined, 'MAPA draft saved.')
+    const period = 'start' in dr.draft || 'end' in dr.draft
+    const shifted = period ? shiftPeriod(m, dr.get('start'), dr.get('end'), d.pat.find((p) => p.id === m.pat)) : undefined
+    if (shifted?.errors.length) return toast({ tone: 'err', title: 'MAPA not saved', message: shifted.errors.join(' ') })
+    saveDraft<Mapa & WfRecord>(
+      'mapa',
+      m.id,
+      dr.draft,
+      (rec, draft) => {
+        Object.assign(rec, draft)
+        if (!shifted) return
+        rec.milestones = shifted.milestones
+        pushHistory(d, rec, 'Ubah Periode Audit', `${formatDate(m.start)} – ${formatDate(m.end)} ke ${formatDate(rec.start)} – ${formatDate(rec.end)}`)
+      },
+      'MAPA draft saved.',
+    )
     dr.clear()
   }
   const lock = edit
@@ -148,7 +158,7 @@ export function MapaDetail() {
         <>
           <Meta icon="file">{m.kind} · Versi {m.version}</Meta>
           <MutedText>
-            {formatDate(m.start)} to {formatDate(m.end)} · KTA {n.user(m.kta)} · MA {n.user(m.ma)}
+            {formatDate(m.start)} to {formatDate(m.end)} · KTA {ktaNames(d, m)} · MA {n.user(m.ma)}
           </MutedText>
         </>
       }
@@ -207,13 +217,6 @@ export function MapaDetail() {
             ),
           },
           {
-            id: 'lini',
-            label: 'Data Lini 1 & 2',
-            short: 'Data Lini',
-            sub: `${d.liniData.filter((l) => l.mapa === m.id).length} dari ${m.controls.length} kontrol`,
-            content: <MapaLiniSection m={m} />,
-          },
-          {
             id: 'jadwal',
             label: 'Jadwal dan Sumber Daya',
             short: 'Jadwal',
@@ -229,28 +232,6 @@ export function MapaDetail() {
                 </Parts>
               </>
             ),
-          },
-          {
-            id: 'surat',
-            label: 'Surat Tugas',
-            short: 'Surat',
-            sub: `${letters.length} surat`,
-            state: letters.length && letters.every((l) => l.status === 'Approved') ? 'done' : undefined,
-            content: (
-              <Parts label="Surat Tugas">
-                <MapaLettersSection m={m} />
-              </Parts>
-            ),
-          },
-          {
-            id: 'meet',
-            label: 'Meeting',
-            sub:
-              [m.briefing && 'Briefing', m.entrance && 'Entrance']
-                .filter(Boolean)
-                .join(', ') || 'No meeting yet',
-            state: m.entrance ? 'done' : undefined,
-            content: <MapaMeetings m={m} canEnt={canEnt} />,
           },
           {
             id: 'temuan',

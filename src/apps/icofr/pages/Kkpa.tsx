@@ -1,15 +1,15 @@
-import { Fragment, useId, useState, type ReactNode } from 'react'
+import { Fragment, useId, useState } from 'react'
 import { Link } from 'react-aria-components'
-import { Navigate, useNavigate, useParams } from 'react-router'
+import { Navigate, useParams } from 'react-router'
 import { store, useData, type Data } from '../data'
 import type { Kkpa, Kke } from '../data/types'
-import { SubHeading, fail, keyLabel, lockNote, pickColumn } from '../fieldwork'
-import { TESTER_ONLY, canGenerateToe, controlOf, generateToe, generateToeFrom, isTester, mapaControlOf, nextKkeId } from '../kke'
-import { todGateMessage, toeBlockReason, liniDisagreement } from '../kesiapan'
-import { controlLineage, isKeyControl, names } from '../lookups'
+import { fail, lockNote, pickColumn } from '../fieldwork'
+import { activeOnly, controlOf, isEffective, isTester, kkesOf, mapaControlOf, workingPaperOf } from '../kke'
+import { isBlocked, kesiapan, liniDisagreement, toeBlockReason } from '../kesiapan'
+import { ControlKesiapan } from '../KesiapanBadge'
+import { isKeyControl, ktaNames, ktasOf, names } from '../lookups'
 import { kkpaOfMapa, mapaOfProject, useProjectFilter } from '../project'
 import { MapaSegmentStatus } from './mapa/Kkpa'
-import { ProposalNote } from '../../../components/review/Annotations'
 import { Avatar } from '../../../components/ui/Avatar'
 import { Button, LinkButton } from '../../../components/ui/Button'
 import { DataTable } from '../../../components/ui/DataTable'
@@ -23,6 +23,7 @@ import { InfoGroup, InfoPair, InfoTile, InfoTiles, PeopleList, PeriodBar, breakS
 import { ListPage } from '../../../components/ui/PageHeader'
 import { Callout, Section } from '../../../components/ui/Panels'
 import { StatusPill } from '../../../components/ui/StatusPill'
+import { Meta, Tag } from '../../../components/ui/Tag'
 import { SteppedPage } from '../../../components/ui/Steps'
 import { TextField } from '../../../components/ui/TextField'
 import { simulated, toast } from '../../../components/ui/Toast'
@@ -90,10 +91,6 @@ function EvidenceList({ title, rows }: { title: string; rows: EvidenceRow[] }) {
   )
 }
 
-const kkesOf = (d: Data, kkpaId: string, kind?: string) => d.kke.filter((k) => k.kkpa === kkpaId && (!kind || k.kind === kind))
-
-const activeOnly = (kkes: Kke[]) => kkes.filter((k) => k.status !== 'Canceled')
-
 interface ChecklistRow {
   ctl: string
   st: string
@@ -125,91 +122,6 @@ function checklistRows(d: Data, k: Kkpa): ChecklistRow[] {
     }
     return { ctl, st, ok, why }
   })
-}
-
-function generateTodKkes(d: Data, kkpaId: string, onlyCtl?: string) {
-  const k = d.kkpa.find((x) => x.id === kkpaId)
-  const refused: string[] = []
-  if (!k || k.tipePengujian === 'DCP') return { created: [] as string[], refused }
-  const hasTod = (ctl: string) => activeOnly(kkesOf(d, k.id, 'ToD')).some((e) => e.ctl === ctl)
-  const created = (onlyCtl ? [onlyCtl] : k.controls)
-    .filter((ctl) => (k.ctlStatus[ctl] || 'New') === 'New' && !hasTod(ctl))
-    .filter((ctl) => {
-      const why = todGateMessage(d, k.mapa, ctl)
-      if (why) refused.push(why)
-      return !why
-    })
-    .map((ctl) => {
-      const id = nextKkeId(d, 'ToD')
-      const kke: Kke = {
-        id,
-        kind: 'ToD',
-        kkpa: k.id,
-        ctl,
-        ata: String(mapaControlOf(d, k, ctl).auditor || k.ata),
-        keyControl: 'Ya',
-        points: ['', '', '', '', '', ''],
-        sample: 1,
-        walkthrough: '',
-        hasil: 'Belum Diuji',
-        status: 'New',
-        step: -1,
-        history: [],
-        docs: [],
-        toeGenerated: 'Tidak',
-      }
-      if (k.tipePengujian === 'Remediasi') {
-        const kkptId = (k.remediasi as Record<string, string> | undefined)?.[ctl]
-        const kkpt = d.kkpt.find((t) => t.id === kkptId)
-        const recs = (d.rekomendasi ?? []).filter((r) => r.kkpt === kkptId)
-        kke.rem = {
-          kkpt: kkptId,
-          observasi: kkpt?.kondisi ?? '',
-          rekomendasi: recs.map((r) => r.uraian).join(' '),
-          status: '',
-          bukti: '',
-          kesimpulan: '',
-        }
-      }
-      d.kke.push(kke)
-      k.ctlStatus[ctl] = 'WP Generated'
-      return id
-    })
-  return { created, refused }
-}
-
-const dcpSeed = () => ({
-  laporan: [
-    {
-      id: 'LK-Q3',
-      nama: 'Laporan Keuangan Konsolidasian Triwulan III 2027',
-      pjd: 'Finance & Management Accounting Group',
-    },
-    { id: 'LK-FY', nama: 'Laporan Keuangan Konsolidasian Tahunan 2027', pjd: 'Finance & Management Accounting Group' },
-    { id: 'LT-FY', nama: 'Laporan Tahunan 2027', pjd: 'Corporate Secretary' },
-  ],
-  kontributor: [
-    { unit: 'Divisi Akuntansi Keuangan', checklist: '', subsertifikasi: '' },
-    { unit: 'Divisi Manajemen Risiko Kredit', checklist: '', subsertifikasi: '' },
-    { unit: 'Divisi Treasury', checklist: '', subsertifikasi: '' },
-  ],
-  cells: {},
-})
-
-function generateDcpToeKkes(d: Data, kkpaId: string): string[] {
-  const k = d.kkpa.find((x) => x.id === kkpaId)
-  if (!k || k.tipePengujian !== 'DCP') return []
-  const hasToe = (ctl: string) => activeOnly(kkesOf(d, k.id, 'ToE')).some((e) => e.ctl === ctl)
-  return k.controls
-    .filter((ctl) => (k.ctlStatus[ctl] || 'New') === 'New' && !hasToe(ctl))
-    .map((ctl) => {
-      const id = generateToe(d, k.id, ctl, String(mapaControlOf(d, k, ctl).auditor || k.ata), {
-        dcp: dcpSeed(),
-        sumberPopulasi: 'Report Sistem',
-      } as Partial<Kke>)
-      k.ctlStatus[ctl] = 'WP Generated'
-      return id
-    })
 }
 
 const toTime = (at: string) => Date.parse(at.length > 10 ? at.replace(' ', 'T') : `${at}T00:00`)
@@ -741,7 +653,6 @@ type KkpaDialog = 'submit' | 'rm'
 export function KkpaDetail() {
   const { id } = useParams()
   const d = useData()
-  const navigate = useNavigate()
   const k = collection<KkpaRecord>(d, 'kkpa').find((x) => x.id === id)
   const dr = useDraft(k)
   const [dialog, setDialog] = useState<KkpaDialog | null>(null)
@@ -754,7 +665,6 @@ export function KkpaDetail() {
   const tods = activeOnly(kkesOf(d, k.id, 'ToD'))
   const toes = activeOnly(kkesOf(d, k.id, 'ToE'))
   const countOf = (kkes: Kke[], hasil: string) => kkes.filter((e) => e.hasil === hasil).length
-  const ownerOf = (ctl: string) => controlOf(d, ctl)?.owner ?? '-'
   const stepDef = k.step >= 0 ? d.workflows.kkpa.steps[k.step] : undefined
   const submitted = (k.history ?? []).find((h) => /^Submit/.test(h.action))
   const dcp = k.tipePengujian === 'DCP'
@@ -766,46 +676,6 @@ export function KkpaDetail() {
   const save = () => {
     saveDraft('kkpa', k.id, dr.draft, undefined, 'KKPA draft saved.')
     dr.clear()
-  }
-  const generateTod = () => {
-    if (!tester) return fail(TESTER_ONLY)
-    if (dcp) return fail('A DCP KKPA has no ToD: use Generate WP TOE.')
-    if (!k.ktaReview) return fail('The KTA reviews the team and scope first (Informasi, Reviu awal KTA).')
-    let created: string[] = []
-    let refused: string[] = []
-    store.update((data) => {
-      ;({ created, refused } = generateTodKkes(data, k.id))
-    })
-    if (refused.length)
-      toast({ tone: 'err', title: `${refused.length} control tidak bisa di-generate ToD`, message: refused.join(' ') })
-    if (!created.length) return refused.length ? undefined : fail('No control with status New is without a ToD KKE.')
-    toast({ tone: 'ok', message: `ToD KKE created: ${created.join(', ')}.` })
-    if (created.length === 1) navigate(`/icofr/kke/${created[0]}`)
-  }
-  const generateToeKke = () => {
-    if (!tester) return fail(TESTER_ONLY)
-    if (dcp) {
-      if (!k.ktaReview) return fail('The KTA reviews the team and scope first (Informasi, Reviu awal KTA).')
-      let created: string[] = []
-      store.update((data) => {
-        created = generateDcpToeKkes(data, k.id)
-      })
-      if (!created.length) return fail('No control with status New is without a ToE KKE.')
-      toast({ tone: 'ok', message: `ToE KKE created: ${created.join(', ')}.` })
-      if (created.length === 1) navigate(`/icofr/kke/${created[0]}`)
-      return
-    }
-    const eligible = tods.filter((e) => canGenerateToe(e))
-    if (!eligible.length) {
-      const reasons = tods.filter((e) => e.toeGenerated !== 'Ya').map((e) => `${e.ctl}: ToE tidak dilakukan. ${toeBlockReason(e)}`)
-      return fail(reasons.length ? reasons.join(' ') : 'No approved ToD KKE qualifies for Generate WP TOE yet.')
-    }
-    let created: string[] = []
-    store.update((data) => {
-      created = eligible.map((e) => generateToeFrom(data, e.id)!)
-    })
-    toast({ tone: 'ok', message: `ToE KKE created: ${created.join(', ')}.` })
-    if (created.length === 1) navigate(`/icofr/kke/${created[0]}`)
   }
   const review = k.ktaReview
     ? <Callout tone="ok">Reviu awal KTA selesai: {k.ktaReview.by}, {k.ktaReview.at}.</Callout>
@@ -838,7 +708,7 @@ export function KkpaDetail() {
           { label: 'Nomor MAPA', value: mapa ? <DocLink href={`/icofr/mapa/${mapa.id}`}>{mapa.nomor}</DocLink> : k.mapa },
           { label: 'Status KKPA', value: <StatusPill label={k.status} /> },
           { label: 'Nomor KKPA', value: k.nomor },
-          { label: 'Nama KTA', value: n.user(k.kta) },
+          { label: 'Nama KTA', value: ktaNames(d, mapa ?? k) },
           { label: 'Manajer Audit', value: manager },
           { label: 'Anggota Tim Audit', value: members.join(', ') },
           { label: 'Tipe Pengujian', full: true, value: <>{k.tipePengujian}{' '}<MutedText>{k.periode}</MutedText></> },
@@ -883,9 +753,9 @@ export function KkpaDetail() {
           periode: k.periode,
           awal: k.periodeAwal,
           akhir: k.periodeAkhir,
-          lead: n.user(k.kta),
+          lead: ktaNames(d, mapa ?? k),
           ma: manager,
-          members: members.filter((m) => m !== n.user(k.kta)),
+          members: members.filter((m) => !ktasOf(mapa ?? k).some((u) => n.user(u) === m)),
           controls: k.controls.length,
           keys: keyCount,
           uraian: k.uraian,
@@ -893,73 +763,52 @@ export function KkpaDetail() {
       />
     )
   const remediasi = k.remediasi as Record<string, string> | undefined
-  const controlList = (
-    <LinkList
+  const papers = k.controls.map((c) => workingPaperOf(d, k, c))
+  const finished = papers.filter((wp) => nextStepOf(d, k, wp).done).length
+  const kkpts = d.kkpt.filter((t) => t.kkpa === k.id)
+  const untested = papers.filter((wp) => !(dcp ? wp.toe : wp.tod) || (dcp ? wp.toe : wp.tod)?.status !== 'Approved')
+  const paperTable = (
+    <DataTable
+      label="Working papers"
+      rowKey={(wp) => wp.ctl}
+      rows={papers}
       empty="No control in this KKPA yet."
-      rows={k.controls.map((c): LinkRow => {
-        const ctl = controlOf(d, c)
-        const lineage = controlLineage(d, c)
-        return {
-          key: c,
-          icon: 'shield',
-          id: c,
-          title: ctl?.name ?? c,
-          href: `/icofr/ref/ctl/${c}`,
-          meta: [
-            remediasi?.[c] && `Remediasi ${n.kkptNo(remediasi[c])}`,
-            lineage.sc?.name,
-            `Owner ${ownerOf(c)}`,
-            mapaControlOf(d, k, c).contributor && `Pelaksana ${mapaControlOf(d, k, c).contributor}`,
-            `Auditor ${n.user(String(mapaControlOf(d, k, c).auditor || k.ata))}`,
-          ],
-          side: (
-            <>
-              {isKeyControl(ctl?.key) && <StatusPill label="Key control" tone="grey" size="sm" />}
-              <StatusPill label={k.ctlStatus[c] || 'New'} size="sm" />
-            </>
+      columns={[
+        { id: 'no', header: 'Working paper', nowrap: true, cell: (wp) => <span className="tabular-nums">{wp.no}</span> },
+        {
+          id: 'ctl',
+          header: 'Kontrol',
+          isRowHeader: true,
+          cell: (wp) => (
+            <span className="flex flex-col gap-0.5 min-w-0">
+              <span className="flex items-center gap-2">
+                <DocLink href={`/icofr/ref/ctl/${wp.ctl}`}>{wp.ctl}</DocLink>
+                {isKeyControl(controlOf(d, wp.ctl)?.key) && <Tag label="Key" size="sm" />}
+                {remediasi?.[wp.ctl] && <Tag label="Remediasi" size="sm" />}
+              </span>
+              <MutedText>{controlOf(d, wp.ctl)?.name ?? ''}</MutedText>
+              <MutedText>Auditor {n.user(String(mapaControlOf(d, k, wp.ctl).auditor || k.ata))}</MutedText>
+            </span>
           ),
-        }
-      })}
+        },
+        ...(dcp ? [] : [{ id: 'ready', header: 'Kesiapan', cell: (wp: WorkingPaper) => <ControlKesiapan mapaId={k.mapa} ctl={wp.ctl} /> }]),
+        ...(dcp ? [] : [{ id: 'tod', header: 'ToD', cell: (wp: WorkingPaper) => <StageCell kke={wp.tod} locked={wp.toe ? 'Tidak perlu (siklus baru)' : undefined} /> }]),
+        {
+          id: 'toe',
+          header: 'ToE',
+          cell: (wp) => <StageCell kke={wp.toe} locked={dcp ? undefined : wp.tod && toeBlockReason(wp.tod) ? 'Tidak dilakukan' : 'Terkunci'} />,
+        },
+        {
+          id: 'next',
+          header: 'Langkah berikutnya',
+          cell: (wp) => {
+            const step = nextStepOf(d, k, wp)
+            return <Meta tone={step.tone}>{step.text}</Meta>
+          },
+        },
+      ]}
     />
   )
-  const hasilTone = (hasil: string) => hasil === 'Efektif' ? 'ok' : hasil === 'Tidak Efektif' ? 'bad' : undefined
-  const todList = (
-    <LinkList
-      empty="No ToD KKE yet. Use Generate Testing Working Paper."
-      rows={kkesOf(d, k.id, 'ToD').map((e): LinkRow => ({
-        key: e.id,
-        icon: 'nv-test',
-        id: `${e.id} · ${e.ctl}`,
-        title: controlOf(d, e.ctl)?.name ?? e.ctl,
-        href: `/icofr/kke/${e.id}`,
-        tone: hasilTone(e.hasil),
-        meta: [
-          `Auditor ${n.user(e.ata)}`,
-          `Owner ${ownerOf(e.ctl)}`,
-          keyLabel(e.keyControl),
-          e.toeGenerated === 'Ya' && 'ToE generated',
-        ],
-        side: <>{e.hasil && <StatusPill label={e.hasil} size="sm" />}<StatusPill label={e.status} size="sm" /></>,
-      }))}
-    />
-  )
-  const toeList = (
-    <LinkList
-      empty="No ToE KKE yet. Use Generate WP TOE once a ToD is approved."
-      rows={kkesOf(d, k.id, 'ToE').map((e): LinkRow => ({
-        key: e.id,
-        icon: 'nv-test',
-        id: `${e.id} · ${e.ctl}`,
-        title: controlOf(d, e.ctl)?.name ?? e.ctl,
-        href: `/icofr/kke/${e.id}`,
-        tone: hasilTone(e.hasil),
-        meta: [`Auditor ${n.user(e.ata)}`, `Owner ${ownerOf(e.ctl)}`],
-        side: <>{e.hasil && <StatusPill label={e.hasil} size="sm" />}<StatusPill label={e.status} size="sm" /></>,
-      }))}
-    />
-  )
-  const todCount = kkesOf(d, k.id, 'ToD').length
-  const toeCount = kkesOf(d, k.id, 'ToE').length
   const evidence: EvidenceRow[] = kkesOf(d, k.id).flatMap((e) => (e.docs ?? []).map((doc) => ({
     icon: 'link',
     href: `/icofr/kke/${e.id}`,
@@ -974,7 +823,7 @@ export function KkpaDetail() {
       title: `${m.id} · ${formatDate(m.tanggal)}`,
       sub: m.judul,
     })),
-    ...d.kkpt.filter((t) => t.kkpa === k.id).map((t) => ({
+    ...kkpts.map((t) => ({
       icon: 'search',
       href: `/icofr/kkpt/${t.id}`,
       title: `${t.nomor} · ${t.kategori}`,
@@ -993,15 +842,14 @@ export function KkpaDetail() {
       <EvidenceList title="Linked records" rows={linked} />
     </>
   )
+  const checklist = checklistRows(d, k)
   return (
     <DetailPage
       kicker={`KKPA · ${k.nomor}`}
       title={k.name}
       statuses={[k.status]}
       meta={<MutedText>
-        {stepDef ? `${stepDef.label ?? 'Approval'} · ` : ''}{k.tipePengujian} · {k.periode} · Auditor {n.user(k.ata)} · Team lead {n.user(
-          k.kta,
-        )} · {k.controls.length} controls{submitted ? ` · Submitted ${formatDate(submitted.at)}` : ''}
+        {stepDef ? `${stepDef.label ?? 'Approval'} · ` : ''}{k.tipePengujian} · {k.periode} · {papers.length} working papers · {finished} selesai{submitted ? ` · Submitted ${formatDate(submitted.at)}` : ''}
       </MutedText>}
       actions={<>
         {edit && (
@@ -1013,8 +861,6 @@ export function KkpaDetail() {
         )}
       </>}
     >
-      <ClockPanel d={d} k={k} />
-      <ControlsStrip d={d} k={k} />
       <SteppedPage
         label="KKPA steps"
         lock={edit ? undefined : lockNote(d, 'kkpa', k, 'KKPA')}
@@ -1023,34 +869,14 @@ export function KkpaDetail() {
         steps={[
           {
             id: 'info',
-            label: 'Informasi',
-            sub: 'Penugasan dan tim',
+            label: 'Reviu awal',
+            sub: k.ktaReview ? 'Tim dan ruang lingkup diperiksa' : 'Menunggu KTA',
             state: k.ktaReview ? 'done' : 'warn',
-            content: <Section title="Kertas Kerja Pelaksanaan Audit Information">{review}{infoFields}</Section>,
-          },
-          {
-            id: 'scope',
-            label: 'Ruang Lingkup',
-            sub: `${keyCount} key control`,
             content: (
               <>
-                <Section title="Ringkasan Status Kemajuan KKPA">
-                  <ProgressSummary
-                    total={keyCount}
-                    rows={[
-                      ...(dcp
-                        ? []
-                        : [{
-                          label: 'ToD',
-                          ok: countOf(tods, 'Efektif') + countOf(tods, 'Remediated'),
-                          bad: countOf(tods, 'Tidak Efektif'),
-                        }]),
-                      { label: 'ToE', ok: countOf(toes, 'Efektif'), bad: countOf(toes, 'Tidak Efektif') },
-                    ]}
-                  />
-                </Section>
+                <Section title="Kertas Kerja Pelaksanaan Audit Information">{review}{infoFields}</Section>
                 <Section
-                  title="Ruang Lingkup Penugasan Audit ICOFR"
+                  title="Ruang lingkup"
                   actions={tester && (
                     <Button
                       size="sm"
@@ -1062,145 +888,151 @@ export function KkpaDetail() {
                     </Button>
                   )}
                 >
-                  {controlList}
+                  <p className="m-0 text-14 leading-[20px] text-gray-700">
+                    {k.controls.length} kontrol In Scope dari MAPA, {keyCount} key control. Setiap kontrol punya satu working paper.
+                  </p>
+                  {mapa && <MapaSegmentStatus m={mapa} />}
                 </Section>
-                {mapa && <MapaSegmentStatus m={mapa} />}
+                <ClockPanel d={d} k={k} />
               </>
             ),
           },
           {
-            id: 'test',
-            label: 'Pengujian',
-            sub: `${todCount} ToD · ${toeCount} ToE`,
-            state: todCount ? 'done' : undefined,
+            id: 'wp',
+            label: 'Working papers',
+            sub: `${finished} / ${papers.length} selesai`,
+            state: papers.length && finished === papers.length ? 'done' : undefined,
             content: (
-              <Section
-                title="Kertas Kerja Pengujian"
-                actions={<>
-                  {tester && (
-                    <>
-                      <Button size="sm" variant={dcp ? 'primary' : 'secondary'} onPress={generateToeKke}>Generate WP TOE</Button>
-                      {!dcp && <Button size="sm" onPress={generateTod}>Generate Testing Working Paper</Button>}
-                    </>
-                  )}
-                </>}
-              >
-                {dcp
-                  ? (
-                    <Callout>
-                      KKPA DCP: tanpa ToD. Generate WP TOE membuat kertas kerja DCP untuk setiap kontrol berstatus New.
-                    </Callout>
-                  )
-                  : (
-                    <>
-                      <SubHeading>
-                        {k.tipePengujian === 'Remediasi'
-                          ? 'Kertas Kerja Pengujian Hasil Remediasi (TOD)'
-                          : 'Kertas Kerja Pengujian Efektivitas Rancangan Pengendalian (TOD)'}
-                      </SubHeading>
-                      {todList}
-                    </>
-                  )}
-                {tods.map((e) => {
-                  const diff = liniDisagreement(d, k.mapa, e.ctl, e.hasil)
-                  return diff ? (
-                    <Callout key={`diff-${e.id}`} tone="warn">
-                      {e.ctl}: hasil ToD Lini 3 ({e.hasil}) berbeda dari {diff.test} Lini 2 ({diff.hasil}). Selesaikan lewat Notulen Kesepakatan di KKE {e.id}.
-                    </Callout>
-                  ) : null
-                })}
-                {tods
-                  .filter((e) => e.status === 'Approved' && e.toeGenerated !== 'Ya' && toeBlockReason(e))
-                  .map((e) => (
-                    <Callout key={`noToe-${e.id}`} tone="info">
-                      {e.ctl}: ToE tidak dilakukan. {toeBlockReason(e)}
-                    </Callout>
-                  ))}
-                <SubHeading>Kertas Kerja Pengujian Efektivitas Operasi Pengendalian (TOE)</SubHeading>
-                {toeList}
+              <Section title="Working papers">
+                <p className="m-0 text-14 leading-[20px] text-gray-700">
+                  {dcp
+                    ? 'KKPA DCP: setiap working paper hanya berisi pengujian ToE (disclosure control).'
+                    : 'Satu working paper per kontrol. ToD dikerjakan setelah kontrol siap uji; ToE terbuka otomatis setelah ToD disetujui dan efektif.'}
+                </p>
+                {!k.ktaReview && <Callout tone="warn">Working papers can be worked on once the KTA finishes the opening review.</Callout>}
+                {paperTable}
               </Section>
             ),
           },
           {
-            id: 'doc',
-            label: 'Dokumen KKPA',
-            short: 'Dokumen',
-            sub: 'Dibentuk dari isi layar',
+            id: 'hasil',
+            label: 'Hasil dan defisiensi',
+            short: 'Hasil',
+            sub: `${kkpts.length} Matriks Defisiensi`,
+            content: (
+              <>
+                <Section title="Ringkasan hasil pengujian">
+                  <ProgressSummary
+                    total={keyCount}
+                    rows={[
+                      ...(dcp ? [] : [{ label: 'ToD', ok: countOf(tods, 'Efektif') + countOf(tods, 'Remediated'), bad: countOf(tods, 'Tidak Efektif') }]),
+                      { label: 'ToE', ok: countOf(toes, 'Efektif'), bad: countOf(toes, 'Tidak Efektif') },
+                    ]}
+                  />
+                </Section>
+                <Section title="Matriks Defisiensi">
+                  <LinkList
+                    empty="No deficiency from this KKPA yet."
+                    rows={kkpts.map((t): LinkRow => ({
+                      key: t.id,
+                      icon: 'nv-finding',
+                      id: `${t.nomor} · ${t.ctl}`,
+                      title: t.name,
+                      href: `/icofr/kkpt/${t.id}`,
+                      side: <StatusPill label={t.status} size="sm" />,
+                    }))}
+                  />
+                </Section>
+                {untested.length > 0 && (
+                  <Section title={`Belum selesai diuji · ${untested.length}`}>
+                    <p className="m-0 text-14 leading-[20px] text-ink">{untested.map((wp) => wp.ctl).join(', ')}</p>
+                    <Callout tone="warn">
+                      SR 500 butir 10: kontrol yang belum diuji Lini 3 sampai akhir periode pelaporan dinyatakan Tidak Efektif dan dihitung tingkat defisiensinya di PTD.
+                    </Callout>
+                  </Section>
+                )}
+              </>
+            ),
+          },
+          {
+            id: 'approve',
+            label: 'Persetujuan',
+            sub: k.status,
+            state: k.status === 'Approved' ? 'done' : undefined,
             content: (
               <Section
-                title="Dokumen KKPA"
-                actions={<>
-                  <Button size="sm" variant="secondary" icon={<Icon name="file" size={16} />} onPress={simulated}>
-                    Generate Dokumen KKPA
+                title="Daftar periksa finalisasi"
+                actions={edit && (
+                  <Button size="sm" icon={<Icon name="send" size={16} />} onPress={() => setDialog('submit')}>
+                    Submit for Approval
                   </Button>
-                </>}
+                )}
               >
-                <ProposalNote>The KKPA document is built from this screen (BRD Lampiran 1).</ProposalNote>
+                <p className="m-0 text-14 leading-[20px] text-gray-700">Aturan BRD 04: setiap kontrol harus selesai sebelum KKPA diajukan ke KTA lalu MA.</p>
+                <ChecklistTable rows={checklist} />
               </Section>
             ),
           },
         ]}
       />
-      {dialog === 'submit' && <SubmitDialog k={k} rows={checklistRows(d, k)} onClose={() => setDialog(null)} />}
+      {dialog === 'submit' && <SubmitDialog k={k} rows={checklist} onClose={() => setDialog(null)} />}
       {dialog === 'rm' && <RemoveControlDialog k={k} onClose={() => setDialog(null)} />}
     </DetailPage>
   )
 }
 
-function ControlsStrip({ d, k }: { d: Data; k: Kkpa }) {
-  if (!k.controls.length) return null
-  const kkeStatus = (kind: 'ToD' | 'ToE', ctl: string): ReactNode => {
-    const kke = activeOnly(kkesOf(d, k.id, kind)).find((e) => e.ctl === ctl)
-    if (!kke) return <StatusPill label={`${kind} · not started`} tone="idle" size="sm" />
-    const approved = kke.status === 'Approved'
-    const label = approved ? `${kind} · ${kke.hasil}` : `${kind} · ${kke.status}`
-    const tone = approved ? kke.hasil === 'Efektif' ? 'ok' : 'bad' : kke.status === 'In Review' ? 'rev' : 'idle'
-    return (
-      <Link
-        href={`/icofr/kke/${kke.id}`}
-        className={({ isFocusVisible }) => cx(
-          'inline-flex no-underline outline-none rounded-full',
-          isFocusVisible && 'shadow-focus',
-        )}
-      >
-        <StatusPill label={label} tone={tone} size="sm" />
-      </Link>
-    )
-  }
+type WorkingPaper = ReturnType<typeof workingPaperOf>
+
+function StageCell({ kke, locked }: { kke?: Kke; locked?: string }) {
+  if (!kke) return <MutedText>{locked ?? '-'}</MutedText>
+  const approved = kke.status === 'Approved'
   return (
-    <section aria-label="Controls in this paper" className="flex flex-wrap gap-3 mb-4">
-      {k.controls.map((c) => {
-        const ctl = controlOf(d, c)
-        return (
-          <div
-            key={c}
-            className="[flex:340px] min-w-0 flex flex-col gap-3 py-3 px-4 bg-white border border-line rounded-2xl font-sans"
-          >
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/icofr/ref/ctl/${c}`}
-                className={({ isHovered, isFocusVisible }) => cx(
-                  'flex-1 text-ink text-14 leading-[24px] font-semibold outline-none rounded-sm',
-                  isHovered ? 'underline' : 'no-underline',
-                  isFocusVisible && 'shadow-focus',
-                )}
-              >
-                {c}
-              </Link>
-              {ctl?.nature && (
-                <StatusPill
-                  label={/Otomatis/.test(ctl.nature) ? 'Automated' : isKeyControl(ctl.key) ? 'Key control' : 'Manual'}
-                  tone="grey"
-                  size="sm"
-                />
-              )}
-            </div>
-            <span className="text-14 leading-[20px] text-gray-700">{ctl?.name ?? c}</span>
-            <div className="flex flex-wrap gap-2 mt-auto">{kkeStatus('ToD', c)}{kkeStatus('ToE', c)}</div>
-          </div>
-        )
-      })}
-    </section>
+    <span className="flex flex-col items-start gap-1">
+      <DocLink href={`/icofr/kke/${kke.id}`}>{kke.id}</DocLink>
+      <StatusPill label={approved ? kke.hasil ?? 'Approved' : kke.status} tone={approved ? (isEffective(kke.hasil) ? 'ok' : 'bad') : undefined} size="sm" />
+    </span>
+  )
+}
+
+function nextStepOf(d: Data, k: Kkpa, wp: WorkingPaper): { text: string; tone?: 'bad' | 'warn' | 'ok'; done?: boolean } {
+  const deficiency = d.kkpt.some((t) => t.kkpa === k.id && t.ctl === wp.ctl)
+  const ineffective = (stage: string) =>
+    deficiency ? { text: `${stage} Tidak Efektif; Matriks Defisiensi dibuat`, tone: 'bad' as const, done: true } : { text: `${stage} Tidak Efektif: buat Matriks Defisiensi`, tone: 'bad' as const }
+  const stage = (kke: Kke, label: string) =>
+    kke.status === 'In Review' ? { text: `${label} menunggu reviu` } : kke.status === 'Rejected' ? { text: `${label} dikembalikan, perbaiki`, tone: 'warn' as const } : { text: `Kerjakan ${label}` }
+  if (!k.ktaReview) return { text: 'Menunggu reviu awal KTA', tone: 'warn' }
+  if (k.tipePengujian === 'DCP' || (!wp.tod && wp.toe)) {
+    if (!wp.toe) return { text: 'Working paper belum terbentuk', tone: 'warn' }
+    if (wp.toe.status !== 'Approved') return stage(wp.toe, 'ToE')
+    return isEffective(wp.toe.hasil) ? { text: 'Selesai', tone: 'ok', done: true } : ineffective('ToE')
+  }
+  if (!wp.tod) return { text: 'Working paper belum terbentuk', tone: 'warn' }
+  if (wp.tod.status !== 'Approved') {
+    const info = kesiapan(d, k.mapa, wp.ctl)
+    if (isBlocked(info)) return { text: `${info.status}: ${info.next}`, tone: 'warn' }
+    const diff = liniDisagreement(d, k.mapa, wp.ctl, wp.tod.hasil)
+    if (diff) return { text: `Hasil berbeda dari ${diff.test} Lini 2 (${diff.hasil}): isi notulen kesepakatan`, tone: 'warn' }
+    return stage(wp.tod, 'ToD')
+  }
+  if (wp.tod.keyControl === 'Tidak') return { text: 'Selesai: bukan key control, tanpa ToE', tone: 'ok', done: true }
+  if (!isEffective(wp.tod.hasil)) return ineffective('ToD')
+  if (!wp.toe) return { text: 'ToE belum terbuka', tone: 'warn' }
+  if (wp.toe.status !== 'Approved') return stage(wp.toe, 'ToE')
+  return isEffective(wp.toe.hasil) ? { text: 'Selesai', tone: 'ok', done: true } : ineffective('ToE')
+}
+
+function ChecklistTable({ rows }: { rows: ChecklistRow[] }) {
+  return (
+    <DataTable
+      label="Daftar periksa finalisasi"
+      rowKey={(r) => r.ctl}
+      rows={rows}
+      columns={[
+        { id: 'ctl', header: 'Kontrol', nowrap: true, cell: (r) => r.ctl },
+        { id: 'st', header: 'Status', cell: (r) => <StatusPill label={r.st} size="sm" /> },
+        { id: 'why', header: 'Pemeriksaan', cell: (r) => <><StatusPill label={r.ok ? 'Memadai' : 'Belum Memadai'} size="sm" />{' '}{r.why}</> },
+      ]}
+    />
   )
 }
 
@@ -1227,20 +1059,7 @@ function SubmitDialog({ k, rows, onClose }: { k: Kkpa; rows: ChecklistRow[]; onC
       )}
     >
       <p className="m-0">Checklist before finalization, from the BRD rules (04_KKPA p.68-69).</p>
-      <DataTable
-        label="Daftar periksa finalisasi"
-        rowKey={(r) => r.ctl}
-        rows={rows}
-        columns={[
-          { id: 'ctl', header: 'Kontrol', nowrap: true, cell: (r) => r.ctl },
-          { id: 'st', header: 'Status', cell: (r) => <StatusPill label={r.st} size="sm" /> },
-          {
-            id: 'why',
-            header: 'Pemeriksaan',
-            cell: (r) => <><StatusPill label={r.ok ? 'Memadai' : 'Belum Memadai'} size="sm" />{' '}{r.why}</>,
-          },
-        ]}
-      />
+      <ChecklistTable rows={rows} />
       {blocked
         ? (
           <Callout tone="error">
@@ -1311,7 +1130,7 @@ export function KkpaList() {
   if (kkpa) return <Navigate to={`/icofr/kkpa/${kkpa.id}`} replace />
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'No project'}`}
+      kicker={`${project?.name ?? 'No project'}`}
       title="Audit Working Papers (KKPA)"
       sub="Each project has one KKPA that holds every testing working paper of its MAPA."
       actions={

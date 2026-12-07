@@ -12,7 +12,7 @@ import { currentRole } from '../../../../lib/store'
 import { UPLOAD_RULES, uploadError } from '../../../../lib/workflow'
 import type { Data } from '../../data'
 
-export type UploadKind = 'au' | 'pat' | 'scope'
+export type UploadKind = 'au' | 'pat' | 'scope' | 'lini1' | 'lini2' | 'mapaScope' | 'mapaCtl'
 
 const UPLOAD_CHECK: Record<UploadKind, { ok: number; rows: Array<[string, string, string]> }> = {
   au: {
@@ -30,24 +30,40 @@ const UPLOAD_CHECK: Record<UploadKind, { ok: number; rows: Array<[string, string
     ],
   },
   scope: { ok: 3, rows: [['5', 'Sub-Cycle', 'KR-05 tidak ada di Audit Universe yang aktif.']] },
+  lini1: { ok: 268, rows: [['41', 'Kode Kontrol', 'MC.KR.X999 tidak ada di ruang lingkup MAPA.'], ['77', 'Hasil CSA', '"Cukup" bukan nilai yang valid (Efektif/Tidak Efektif).']] },
+  lini2: { ok: 299, rows: [['12', 'Klasifikasi', 'Kosong. Wajib diisi untuk key control.'], ['205', 'Status Remediasi', 'Gap tercatat tetapi status remediasi kosong.']] },
+  mapaScope: { ok: 2, rows: [['4', 'Sub-Cycle', 'MAT-01 tidak ada di ruang lingkup PAT.']] },
+  mapaCtl: { ok: 20, rows: [['9', 'Kode Kontrol', 'MC.KR.X410 tidak aktif di Master Data.'], ['15', 'In/Out Scope', 'Out Scope tanpa justifikasi.']] },
 }
 
 const TITLES: Record<UploadKind, string> = {
   au: 'Download & Upload Audit Universe',
   pat: 'Upload New PAT',
   scope: 'Upload File Scope Audit',
+  lini1: 'Upload CSA Lini 1',
+  lini2: 'Upload Hasil Lini 2',
+  mapaScope: 'Upload File Ruang Lingkup',
+  mapaCtl: 'Upload Daftar Kontrol',
 }
 
 const FILE_LABELS: Record<UploadKind, string> = {
   au: 'Upload Data Audit Universe',
   pat: 'Upload File PAT',
   scope: 'Upload File Scope Audit',
+  lini1: 'Upload File CSA Lini 1',
+  lini2: 'Upload File Hasil Lini 2',
+  mapaScope: 'Upload File Ruang Lingkup',
+  mapaCtl: 'Upload File Daftar Kontrol',
 }
 
 const TEMPLATES: Record<UploadKind, string[]> = {
   au: ['Download Template Create New', 'Download Template Revision'],
   pat: ['Download Template PAT'],
   scope: ['Download Template Scope Audit'],
+  lini1: ['Download Template CSA Lini 1'],
+  lini2: ['Download Template Hasil Lini 2'],
+  mapaScope: ['Download Template Ruang Lingkup'],
+  mapaCtl: ['Download Template Daftar Kontrol'],
 }
 
 export function canUpload(d: Data) {

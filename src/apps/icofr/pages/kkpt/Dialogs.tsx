@@ -12,7 +12,7 @@ import { formatDate } from '../../../../lib/format'
 import { currentRole, currentUser } from '../../../../lib/store'
 import { store, useData } from '../../data'
 import type { Ap, KkptPenyebab, Ndpr, Kkpt } from '../../data/types'
-import { PROTOTYPE_DATE, controlLineage, names } from '../../lookups'
+import { PROTOTYPE_DATE, controlLineage, ktaNames, names } from '../../lookups'
 import { TEMA_TREE, temaLabel } from '../../tema'
 import { assess, asDampak, levelLabel, testLabel } from './scoring'
 
@@ -403,7 +403,7 @@ export function KkptDocumentDialog({ kkpt, onClose }: { kkpt: Kkpt; onClose: () 
         `Sub-Cycle: ${lineage.sc?.name ?? '-'}`,
         `Business Process: ${lineage.bp?.name ?? '-'}`,
         `Kontrol: ${kkpt.ctl}`,
-        `Nama Auditor: ${kkpa ? nm.user(kkpa.ata) : '-'}${kkpa?.kta ? `, Ketua Tim Audit ${nm.user(String(kkpa.kta))}` : ''}`,
+        `Nama Auditor: ${kkpa ? nm.user(kkpa.ata) : '-'}${mapa ? `, Ketua Tim Audit ${ktaNames(d, mapa)}` : ''}`,
         `Nama Klien: ${client}`,
         `Hasil Pengujian: ${kke ? `${kke.kind} ${kke.hasil ?? 'Tidak Efektif'}` : testLabel(kkpt.tipeDefisiensi)}`,
         `Tipe Temuan ${kkpt.tipeTemuan}; Kategori ${dcp ? 'tidak berlaku (DCP)' : result.kategori}; Temuan Berulang ${kkpt.berulang}; Tipe Defisiensi ${kkpt.tipeDefisiensi}; Lokasi ${kkpt.lokasi}.`,

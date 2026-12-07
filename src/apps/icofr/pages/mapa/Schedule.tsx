@@ -17,7 +17,7 @@ import { ManningLevels, PeriodKpis, type ManningLevel } from '../../../../compon
 import { DAY_MS, ScheduleGantt, dayNumber } from '../../../../components/plan/Gantt'
 import { useData, type Data } from '../../data'
 import type { Mapa, MapaManningInput, MapaMilestone } from '../../data/types'
-import { PROTOTYPE_DATE, names } from '../../lookups'
+import { PROTOTYPE_DATE, ktasOf, names } from '../../lookups'
 import { SMALL_SECONDARY, StepDialog, masterOf, riskLevel, sampleSize, updateMapa, type OpenDialog } from './common'
 
 const MILESTONE_COLUMNS = 'grid-cols-[minmax(120px,1fr)_minmax(260px,320px)_64px_minmax(80px,1fr)] @max-[820px]/section:grid-cols-[minmax(0,1fr)_64px]'
@@ -204,7 +204,7 @@ function manningPlan(m: Mapa) {
   const rows: ManningLevel[] = (
     [
       ['Manajer Audit', manning.ma ?? 0, m.ma ? [m.ma] : []],
-      ['Ketua Tim Audit', manning.kta ?? 0, m.kta ? [m.kta] : []],
+      ['Ketua Tim Audit', manning.kta ?? 0, ktasOf(m)],
       ['Anggota Tim Audit', manning.ata ?? 0, m.team ?? []],
     ] as Array<[string, number, string[]]>
   ).map(([lvl, pct, who]) => ({ lvl, pct, md: Math.round((target * pct) / 100), who: who.map((id) => ({ name: id })) }))
@@ -215,6 +215,26 @@ const periodOf = (m: Mapa) => {
   const starts = m.milestones.map((x) => x.start).filter(Boolean).sort()
   const ends = m.milestones.map((x) => x.end).filter(Boolean).sort()
   return { start: starts[0], end: ends[ends.length - 1] }
+}
+
+export function shiftPeriod(m: Mapa, start: string, end: string, pat?: { start?: string; end?: string }) {
+  const milestones = m.milestones.map((x) => ({ ...x }))
+  const first = milestones.reduce((best, x, i) => (x.start && (best < 0 || x.start < milestones[best].start) ? i : best), -1)
+  const last = milestones.reduce((best, x, i) => (x.end && (best < 0 || x.end > milestones[best].end) ? i : best), -1)
+  if (first >= 0) milestones[first].start = start
+  if (last >= 0) milestones[last].end = end
+  const errors: string[] = []
+  if (!start || !end) errors.push('Start date and end date are required.')
+  else if (end < start) errors.push('End date is before the start date.')
+  if ((start && start !== m.start && start < PROTOTYPE_DATE) || (end && end !== m.end && end < PROTOTYPE_DATE))
+    errors.push(`Backdated dates are not allowed (before ${PROTOTYPE_DATE}).`)
+  if ((pat?.start && start && start < pat.start) || (pat?.end && end && end > pat.end))
+    errors.push(`Outside the PAT period ${pat?.start} to ${pat?.end}.`)
+  const reversed = milestones.filter((x) => x.start && x.end && x.end < x.start)
+  if (reversed.length) errors.push(`End date before start date on ${reversed.map((x) => x.name).join(', ')}.`)
+  const outside = milestones.filter((x) => (x.start && start && x.start < start) || (x.end && end && x.end > end))
+  if (outside.length) errors.push(`Milestones outside the new period: ${outside.map((x) => x.name).join(', ')}. Adjust them in the Jadwal step first.`)
+  return { milestones, errors }
 }
 
 const sumAmount = (list: Array<{ jumlah: number }>) => list.reduce((sum, x) => sum + (+x.jumlah || 0), 0)
@@ -228,7 +248,7 @@ export function MapaPeriodBar({ m }: { m: Mapa }) {
       budget={sumAmount(budget.rencana)}
       spent={sumAmount(budget.realisasi)}
       mandays={manningPlan(m)?.target}
-      people={[m.ma, m.kta, ...(m.team ?? [])].filter(Boolean).length}
+      people={[m.ma, ...ktasOf(m), ...(m.team ?? [])].filter(Boolean).length}
     />
   )
 }

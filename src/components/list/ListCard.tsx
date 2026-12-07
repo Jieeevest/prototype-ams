@@ -87,13 +87,6 @@ export function ListCard<T>({
             <small className="text-10 leading-[16px] font-medium tracking-[.08em] uppercase">{month}</small>
             <b className="text-16 leading-[24px] font-semibold">{day}</b>
           </span>
-        ) : spec.icon ? (
-          <span
-            aria-hidden
-            className={cx('shrink-0 grid place-items-center rounded-lg bg-[var(--tl)] text-brand-700', rows ? 'w-8 h-8' : 'w-7 h-7')}
-          >
-            <Icon name={spec.icon} size={20} />
-          </span>
         ) : null}
         <span className={cx('flex-1 min-w-0 flex gap-1', rows ? 'flex-row items-center flex-wrap' : 'flex-col items-start')}>
           {statuses.length > 0 && (

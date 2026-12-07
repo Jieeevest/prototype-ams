@@ -34,7 +34,7 @@ export function cancelBlocker(list: Kke[], kke: Kke) {
 export function cancelReset(list: Kke[], kke: Kke) {
   if (kke.kind === 'ToD') return { ctlStatus: 'New' }
   const tod = list.find((x) => x.kind === 'ToD' && x.kkpa === kke.kkpa && x.ctl === kke.ctl && x.status !== 'Canceled')
-  return { ctlStatus: tod?.status === 'Approved' ? 'ToD Approved' : 'WP Generated', resetTod: tod?.id }
+  return { ctlStatus: tod?.status === 'Approved' ? 'ToD Approved' : 'In Progress', resetTod: tod?.id }
 }
 
 export interface SampleTableRow {
@@ -187,6 +187,7 @@ export const HOMOGENEITY_ITEMS = [
   'Keseragaman kompetensi personel pelaksana pengendalian',
   'Keseragaman pelatihan personel pelaksana pengendalian',
   'Pengendalian bersifat straight forward, tidak banyak bergantung pada pertimbangan profesional',
+  'Kesamaan karakteristik operasional dan eksposur risiko antar lokasi',
 ]
 
 export const periodOf = (date: string) => +date.slice(5, 7) >= 10 ? 'ye' : 'int'
@@ -303,10 +304,33 @@ export const TYPE_CHECKLISTS: Record<string, ChecklistItem[]> = {
     { id: 'mrc4', label: 'Prosedur evaluasi akurasi, kelengkapan, dan validitas informasi sudah ditetapkan' },
     { id: 'mrc5', label: 'Bukti pendukung dasar kesimpulan didokumentasikan' },
   ],
-  'IPE standar': [{ id: 'ipe1', label: 'Laporan standar diuji lengkap dan akurat' }],
-  'IPE custom': [
+  IPE: [
+    { id: 'ipe1', label: 'Data sumber laporan lengkap dan akurat' },
     { id: 'ipe2', label: 'Parameter laporan diverifikasi setiap kali diekstraksi' },
     { id: 'ipe3', label: 'ITGC atas aplikasi pengekstraksi efektif sampai akhir tahun' },
+  ],
+  Otomatis: [
+    { id: 'oto1', label: 'Konfigurasi dan parameter sistem sesuai rancangan dan disetujui' },
+    { id: 'oto2', label: 'Satu sampel per skenario diuji (termasuk skenario gagal)' },
+    { id: 'oto3', label: 'ITGC atas aplikasi efektif sepanjang periode pengujian' },
+    { id: 'oto4', label: 'Tidak ada perubahan program sejak baseline, atau perubahan sudah diuji ulang' },
+  ],
+  Spesialis: [
+    { id: 'sp1', label: 'Kompetensi dan kapabilitas spesialis dievaluasi' },
+    { id: 'sp2', label: 'Objektivitas spesialis terhadap Bank dievaluasi' },
+    { id: 'sp3', label: 'Ruang lingkup dan tujuan pekerjaan spesialis dipahami' },
+    { id: 'sp4', label: 'Data, asumsi, dan metode spesialis dievaluasi kewajarannya' },
+    { id: 'sp5', label: 'Kesimpulan spesialis konsisten dengan bukti audit lain' },
+  ],
+  'Pihak ketiga': [
+    { id: 'tp1', label: 'Laporan SOC 1 Type 2 tersedia' },
+    { id: 'tp2', label: 'Periode laporan SOC mencakup periode pelaporan' },
+    { id: 'tp3', label: 'Bridge letter tersedia untuk periode yang tidak tercakup' },
+    { id: 'tp4', label: 'Opini auditor jasa tanpa modifikasian' },
+    { id: 'tp5', label: 'Kompetensi dan independensi auditor jasa dievaluasi' },
+    { id: 'tp6', label: 'Pengecualian dalam laporan SOC dievaluasi dampaknya' },
+    { id: 'tp7', label: 'Complementary user entity controls diidentifikasi dan diuji' },
+    { id: 'tp8', label: 'Subservice organization (carve-out atau inclusive) dievaluasi' },
   ],
   'IPE query': [
     { id: 'ipe4', label: 'Query direviu: sumber data, parameter, dan formula sesuai' },
@@ -316,16 +340,17 @@ export const TYPE_CHECKLISTS: Record<string, ChecklistItem[]> = {
 
 export const IPE_TYPES = ['Laporan standar', 'Laporan custom', 'Laporan query']
 
-export function typeChecklists(ctl: Ctl, ipeType?: string) {
+export function typeChecklists(ctl: Ctl, ipeType?: string, extra: { spesialis?: string; pihakKetiga?: string } = {}) {
   const out: Array<{ title: string; items: ChecklistItem[] }> = []
   const nature = ctl.nature ?? ''
   if (ctl.level === 'ITGC' || ctl.scope === 'ITGC') out.push({ title: 'ITGC: empat komponen', items: TYPE_CHECKLISTS.ITGC })
   if (/EUC/.test(nature)) out.push({ title: 'EUC: lima pengendalian', items: TYPE_CHECKLISTS.EUC })
   if (/MRC/.test(nature)) out.push({ title: 'MRC: lima faktor', items: TYPE_CHECKLISTS.MRC })
-  if (/IPE/.test(nature)) {
-    const key = ipeType === 'Laporan custom' ? 'IPE custom' : ipeType === 'Laporan query' ? 'IPE query' : 'IPE standar'
-    out.push({ title: `IPE: ${ipeType ?? 'Laporan standar'}`, items: TYPE_CHECKLISTS[key] })
-  }
+  if (/IPE/.test(nature))
+    out.push({ title: `IPE: ${ipeType ?? 'Laporan standar'}`, items: TYPE_CHECKLISTS[ipeType === 'Laporan query' ? 'IPE query' : 'IPE'] })
+  if (/Otomatis/.test(nature)) out.push({ title: 'Pengendalian otomatis', items: TYPE_CHECKLISTS.Otomatis })
+  if (extra.spesialis === 'Ya') out.push({ title: 'Pengendalian yang menggunakan spesialis', items: TYPE_CHECKLISTS.Spesialis })
+  if (extra.pihakKetiga === 'Ya') out.push({ title: 'Pengendalian di pihak ketiga (SOC)', items: TYPE_CHECKLISTS['Pihak ketiga'] })
   return out
 }
 
@@ -650,7 +675,7 @@ export const nodinBlock = (kke: Kke) =>
 
 export const REVIEW_SECTIONS = ['Populasi dan Sampel', 'Pengujian', 'Kesimpulan']
 
-const DRAFT_KEYS = 'divisiPelaksana.namaPelaksana.emailPelaksana.populasi.uraianPopulasi.popMulai.popAkhir.adjust.adjustJust.periodeSampel.testingProcedure.uraianTambah.teknikSampling.teknikPengujian.teknik.lokasiSampel.catatan.diskusi.walkthrough.keyControl.ata.sumberPopulasi.kelengkapan.pemilihSampel.interval.teknikLain.kriteriaSampel.kondisiUji.homog0.homog1.homog2.homog3.homog4.homog5.risikoKontrol.metodeUkuran.ipeType.testOfOne.tooItgc.tooChange.wtFrekuensi.perbedaanRcm.kompensasi.kompensasiEval.socAda.socPeriode.socOpini.socCuec.reperformLini2.notulen.tanpaPopulasi'.split(
+const DRAFT_KEYS = 'divisiPelaksana.namaPelaksana.emailPelaksana.populasi.uraianPopulasi.popMulai.popAkhir.adjust.adjustJust.periodeSampel.testingProcedure.uraianTambah.teknikSampling.teknikPengujian.teknik.lokasiSampel.catatan.diskusi.walkthrough.keyControl.ata.sumberPopulasi.kelengkapan.pemilihSampel.interval.teknikLain.kriteriaSampel.kondisiUji.homog0.homog1.homog2.homog3.homog4.homog5.homog6.homogKonfirmasi.spesialis.pihakKetiga.risikoKontrol.metodeUkuran.ipeType.testOfOne.tooItgc.tooChange.wtFrekuensi.perbedaanRcm.kompensasi.kompensasiEval.socAda.socPeriode.socOpini.socCuec.reperformLini2.notulen.tanpaPopulasi'.split(
   '.',
 )
 

@@ -16,25 +16,38 @@ export const navFor = (projectKind?: string, picker?: ReactNode): NavSection[] =
       { href: '/icofr/au', label: 'Audit Universe', icon: 'nv-universe', meaning: 'Auditable cycles' },
       { href: '/icofr/scoping', label: 'Scoping Evaluation', icon: 'scale', meaning: 'Lini 2 scoping review' },
       { href: '/icofr/pat', label: 'PAT', full: 'Perencanaan Audit Tahunan', icon: 'nv-plan', meaning: 'Annual plan' },
-      { href: '/icofr/projects', label: 'Projects', icon: 'nv-panel', meaning: 'Interim, Year-End, DCP' },
     ],
   },
   {
     title: 'Fieldwork',
     step: 2,
-    picker,
     items: [
-      { href: '/icofr/mapa', label: 'MAPA', full: 'Memorandum Analisis Perencanaan Audit', icon: 'nv-memo', meaning: 'Planning memo' },
+      {
+        href: '/icofr/projects',
+        label: 'EWP',
+        full: 'Projects: Interim, Year-End, DCP, Special Review',
+        icon: 'nv-panel',
+        meaning: 'Audit projects and their working papers',
+        picker,
+        children: [
+          { href: '/icofr/mapa', label: 'MAPA', full: 'Memorandum Analisis Perencanaan Audit', icon: 'nv-memo', meaning: 'Planning memo' },
+          { href: '/icofr/kesiapan', label: 'Kesiapan Uji', full: 'Cek Kesiapan Pengujian Kontrol', icon: 'nv-gauge', meaning: 'Test readiness' },
+          { href: '/icofr/kkpa', label: 'KKPA', full: 'Kertas Kerja Pelaksanaan Audit', icon: 'nv-test', meaning: 'Control testing' },
+          { href: '/icofr/kkpt', label: 'Matriks Defisiensi', full: 'Matriks Defisiensi dan RPM', icon: 'nv-finding', meaning: 'Deficiency matrix and RPM' },
+          ...(!projectKind || projectKind === 'Year-End'
+            ? [{ href: '/icofr/ptd', label: 'PTD', full: 'Penentuan Tingkat Defisiensi', icon: 'nv-gauge', meaning: 'Severity rating' }]
+            : []),
+          { href: '/icofr/lha', label: 'LHA', full: 'Laporan Hasil Audit', icon: 'nv-report', meaning: 'Audit report' },
+        ],
+      },
+    ],
+  },
+  {
+    title: 'Supporting Modules',
+    items: [
       { href: '/icofr/letters', label: 'Letters', full: 'Surat Penugasan (SPA, SPPA, Daftar Permintaan Data)', icon: 'send', meaning: 'SPA, SPPA, data request' },
-      { href: '/icofr/kesiapan', label: 'Kesiapan Uji', full: 'Cek Kesiapan Pengujian Kontrol', icon: 'nv-gauge', meaning: 'Test readiness' },
-      { href: '/icofr/kkpa', label: 'KKPA', full: 'Kertas Kerja Pelaksanaan Audit', icon: 'nv-test', meaning: 'Control testing' },
-      { href: '/icofr/kkpt', label: 'Matriks Defisiensi', full: 'Matriks Defisiensi dan RPM', icon: 'nv-finding', meaning: 'Deficiency matrix and RPM' },
-      ...(!projectKind || projectKind === 'Year-End'
-        ? [{ href: '/icofr/ptd', label: 'PTD', full: 'Penentuan Tingkat Defisiensi', icon: 'nv-gauge', meaning: 'Severity rating' }]
-        : []),
+      { href: '/icofr/meeting', label: 'Meetings', full: 'Briefing, entrance meeting, dan rapat lain', icon: 'nv-meeting', meaning: 'Meeting minutes' },
       { href: '/icofr/exit-meeting', label: 'Exit Meeting', icon: 'users', meaning: 'Results with the auditee' },
-      { href: '/icofr/lha', label: 'LHA', full: 'Laporan Hasil Audit', icon: 'nv-report', meaning: 'Audit report' },
-      { href: '/icofr/meeting', label: 'Meetings', icon: 'nv-meeting', meaning: 'Meeting minutes' },
     ],
   },
   {

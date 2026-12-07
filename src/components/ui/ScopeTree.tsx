@@ -74,11 +74,13 @@ export function ScopeTree({
   actions,
   empty,
   title = 'Ruang Lingkup Objek Audit',
+  docAction,
 }: {
   bcs: ScopeCycle[]
   actions?: ReactNode
   empty?: ReactNode
   title?: string
+  docAction?: (bp: ScopeProcess) => ReactNode
 }) {
   const allApps = [...new Set(bcs.flatMap((bc) => bc.scs).flatMap((sc) => sc.bps).flatMap((bp) => bp.apps))]
   const dot = (app: string) => APP_DOTS[allApps.indexOf(app) % APP_DOTS.length]
@@ -152,6 +154,7 @@ export function ScopeTree({
                               BPM {bp.docs.bpm} · RCM {bp.docs.rcm}
                             </span>
                           )}
+                          {docAction?.(bp)}
                         </span>
                       </span>
                       <span className="flex flex-wrap gap-1">

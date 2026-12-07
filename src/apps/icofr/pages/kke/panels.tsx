@@ -207,6 +207,14 @@ export function Homogeneity({ ctx }: { ctx: KkeCtx }) {
           </li>
         ))}
       </ol>
+      <div className="flex items-center gap-3 py-2 px-3 border border-line rounded-xl">
+        <span className="flex-1 min-w-0 text-14 leading-[20px] text-ink">Konfirmasi homogenitas dari pemilik proses (SR 500)</span>
+        <span className="shrink-0 w-32 flex justify-end">
+          {edit
+            ? f.sel('homogKonfirmasi', 'Konfirmasi pemilik proses', ['Ya', 'Tidak'])
+            : <StatusPill label={String(f.v('homogKonfirmasi') || 'Belum')} tone={f.v('homogKonfirmasi') === 'Ya' ? 'green' : 'grey'} size="sm" />}
+        </span>
+      </div>
     </div>
   )
 }
@@ -818,7 +826,7 @@ export function LiniPanel({ ctx, mapaId }: { ctx: KkeCtx; mapaId: string }) {
       />
       {isBlocked(info) && n.status !== 'Approved' && (
         <Callout tone="warn">
-          {explanationText(n.ctl, info)} Submit dan Generate WP ToE diblokir sampai kesiapan berubah.
+          {explanationText(n.ctl, info)} Submit diblokir sampai kesiapan berubah.
         </Callout>
       )}
       {noToe && <Callout tone="warn">ToE tidak dilakukan untuk {n.ctl}: {noToe}</Callout>}
@@ -843,17 +851,17 @@ export function LiniPanel({ ctx, mapaId }: { ctx: KkeCtx; mapaId: string }) {
 export function DesignChecks({ ctx }: { ctx: KkeCtx }) {
   const { c, f } = ctx
   const r = /IPE/.test(c.nature ?? '')
-  const i = typeChecklists(c, f.v('ipeType'))
-  return !i.length && !r
-    ? null
-    : (
+  const i = typeChecklists(c, f.v('ipeType'), { spesialis: f.v('spesialis'), pihakKetiga: f.v('pihakKetiga') })
+  return (
       <>
         <SubHeading>Evaluasi rancangan menurut tipe pengendalian</SubHeading>
-        {r && (
-          <FieldGrid
-            fields={[{ label: 'Tipe laporan IPE', value: f.sel('ipeType', 'Tipe laporan IPE', IPE_TYPES, 'Laporan standar') }]}
-          />
-        )}
+        <FieldGrid
+          fields={[
+            ...(r ? [{ label: 'Tipe laporan IPE', value: f.sel('ipeType', 'Tipe laporan IPE', IPE_TYPES, 'Laporan standar') }] : []),
+            { label: 'Menggunakan pekerjaan spesialis', value: f.sel('spesialis', 'Menggunakan pekerjaan spesialis', YES_NO, 'Tidak') },
+            { label: 'Dijalankan pihak ketiga', value: f.sel('pihakKetiga', 'Dijalankan pihak ketiga', YES_NO, 'Tidak') },
+          ]}
+        />
         {i.map((e) => (
           <div key={e.title} className="flex flex-col gap-2">
             <span className="font-sans text-12 leading-[18px] font-semibold text-gray-700">{e.title}</span>
@@ -866,7 +874,7 @@ export function DesignChecks({ ctx }: { ctx: KkeCtx }) {
           </div>
         ))}
       </>
-    )
+  )
 }
 
 export function ScenarioPanel({ ctx }: { ctx: KkeCtx }) {

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { TeamCards } from '../../../../components/plan/TeamPlan'
 import { Gap } from '../../../../components/review/Annotations'
 import { Button } from '../../../../components/ui/Button'
+import { DateField } from '../../../../components/ui/DateRangeField'
 import { DocLink } from '../../../../components/ui/Detail'
 import { EditSelect, EditText } from '../../../../components/ui/Editable'
 import { FieldGrid } from '../../../../components/ui/FieldGrid'
@@ -19,9 +20,9 @@ import { pushHistory } from '../../../../lib/workflow'
 import { store, useData, type Data } from '../../data'
 import type { Mapa } from '../../data/types'
 import { SubHeading } from '../../fieldwork'
-import { names } from '../../lookups'
-import { projectOfMapa } from '../../project'
-import { AREA_OPTIONS, ChoiceChecks, SMALL_SECONDARY, Tracked, updateMapa, type MapaDraft, type OpenDialog } from './common'
+import { ktaNames, ktasOf, names, needsInisiator } from '../../lookups'
+import { ProjectScoping, projectOfMapa } from '../../project'
+import { AREA_OPTIONS, ChoiceChecks, PeoplePicker, SMALL_SECONDARY, Tracked, updateMapa, type MapaDraft, type OpenDialog } from './common'
 
 interface InfoFacts {
   nomor: string
@@ -156,8 +157,9 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
   const usersOf = (role: string): Array<[string, string]> => d.users.filter((u) => u.role === role).map((u) => [u.id, u.name])
   if (!edit || !dr) {
     const people: Array<{ name: string; role: string }> = []
-    const otherKtas = (m.ktas ?? []).filter((k) => k !== m.kta).map((k) => [k, 'Ketua Tim Audit'])
-    for (const [id, role] of [[m.ktaInisiator, 'KTA Inisiator'], [m.kta, 'Ketua Tim Audit'], ...otherKtas, [m.ma, 'Manajer Audit']]) {
+    const inisiator = ktasOf(m).length > 1 && ktasOf(m).includes(m.ktaInisiator) ? m.ktaInisiator : undefined
+    const roles: Array<[string | undefined, string]> = [[inisiator, 'KTA Inisiator'], ...ktasOf(m).map((k): [string, string] => [k, 'Ketua Tim Audit']), [m.ma, 'Manajer Audit']]
+    for (const [id, role] of roles) {
       if (!id) continue
       const name = nm.user(id)
       const found = people.find((p) => p.name === name)
@@ -187,13 +189,19 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
             sumber: m.sumber,
           }}
         />
-        {currentRole(d) === 'MA' && !['Approved', 'Closed', 'Canceled'].includes(m.status) && (
+        <ProjectScoping project={projectOfMapa(d, m.id)} />
+        {needsInisiator(m) && (
+          <Callout tone="warn">
+            This MAPA has {ktasOf(m).length} KTAs ({ktaNames(d, m)}). Pick the KTA Inisiator, who drafts and submits the MAPA, in the Informasi step. Submit is blocked until then.
+          </Callout>
+        )}
+        {currentRole(d) === 'MA' && ktasOf(m).length > 1 && !['Approved', 'Closed', 'Canceled'].includes(m.status) && (
           <div className="max-w-90 pt-3">
             <Select
               label="Nama KTA Inisiator (diubah oleh MA)"
               size="md"
-              items={usersOf('KTA').map(([id, label]) => ({ id, label }))}
-              value={m.ktaInisiator ?? null}
+              items={ktasOf(m).map((id) => ({ id, label: nm.user(id) }))}
+              value={ktasOf(m).includes(m.ktaInisiator) ? m.ktaInisiator : null}
               onChange={(key) => {
                 const next = String(key ?? '')
                 if (next && next !== m.ktaInisiator) {
@@ -202,6 +210,7 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
                     if (rec) {
                       pushHistory(data, rec, 'Ubah KTA Inisiator', `${nm.user(m.ktaInisiator)} ke ${nm.user(next)}`)
                       rec.ktaInisiator = next
+                      rec.kta = next
                     }
                   })
                   toast({
@@ -216,6 +225,14 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
         )}
       </Section>
     )
+  }
+  const ktas = (dr.draft.ktas as string[] | undefined) ?? ktasOf(m)
+  const initNow = dr.get('ktaInisiator')
+  const setKtas = (next: string[]) => {
+    const init = next.length === 1 ? next[0] : next.includes(initNow) ? initNow : ''
+    dr.set('ktas', next)
+    dr.set('ktaInisiator', init)
+    dr.set('kta', init || next[0] || '')
   }
   return (
     <Section title="Memorandum Analisis Perencanaan Audit Information">
@@ -239,22 +256,66 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
           <FormField label="Manajer Audit (MA)" required>
             <EditSelect edit={edit} label="Nama MA" value={dr.get('ma')} options={usersOf('MA')} onChange={(v) => dr.set('ma', v)} view={nm.user(m.ma)} />
           </FormField>
-          <FormField label="Ketua Tim Audit (KTA)" required>
-            <EditSelect edit={edit} label="Nama KTA" value={dr.get('kta')} options={usersOf('KTA')} onChange={(v) => dr.set('kta', v)} view={nm.user(m.kta)} />
+          {ktas.length > 1 ? (
+            <FormField label="KTA Inisiator" required hint={edit ? 'Dipilih dari KTA di bawah; menyusun dan mengajukan MAPA.' : undefined}>
+              <EditSelect
+                edit={edit}
+                label="KTA Inisiator"
+                value={ktas.includes(initNow) ? initNow : ''}
+                options={ktas.map((id): [string, string] => [id, nm.user(id)])}
+                onChange={(v) => {
+                  dr.set('ktaInisiator', v)
+                  dr.set('kta', v)
+                }}
+                view={ktas.includes(initNow) ? nm.user(initNow) : 'Belum dipilih'}
+              />
+            </FormField>
+          ) : (
+            <LockedValue label="KTA Inisiator" reason="Satu KTA: otomatis menjadi KTA Inisiator.">
+              {ktas[0] ? nm.user(ktas[0]) : '-'}
+            </LockedValue>
+          )}
+          <FormField
+            label="Ketua Tim Audit (KTA)"
+            required
+            full
+            hint={edit ? 'Satu atau lebih KTA.' : undefined}
+          >
+            {edit ? <PeoplePicker roles={['KTA']} noun="KTA" value={ktas} badge={ktas.length > 1 ? { id: initNow, label: 'Inisiator' } : undefined} onChange={setKtas} /> : ktaNames(d, m)}
           </FormField>
-          <LockedValue label="KTA Inisiator" reason="Hanya MA yang dapat mengganti KTA Inisiator.">
-            {nm.user(m.ktaInisiator)}
-          </LockedValue>
         </FormGrid>
       </FormSection>
-      <FormSection title="Periode audit" description="Mengikuti milestone pertama dan terakhir di langkah Jadwal.">
+      <FormSection
+        title="Periode audit"
+        description={
+          edit
+            ? 'Mengubah periode juga menggeser milestone pertama dan terakhir di langkah Jadwal saat draft disimpan.'
+            : 'Sama dengan milestone pertama dan terakhir di langkah Jadwal.'
+        }
+      >
         <FormGrid>
-          <LockedValue label="Start date" reason="Otomatis dari jadwal.">
-            {formatDate(m.start) || '-'}
-          </LockedValue>
-          <LockedValue label="End date" reason="Otomatis dari jadwal.">
-            {formatDate(m.end) || '-'}
-          </LockedValue>
+          <FormField label="Start date" required>
+            {edit ? (
+              <DateField label="Start date" labelHidden size="md" isRequired value={dr.get('start')} onChange={(v) => dr.set('start', v)} />
+            ) : (
+              formatDate(m.start) || '-'
+            )}
+          </FormField>
+          <FormField label="End date" required>
+            {edit ? (
+              <DateField
+                label="End date"
+                labelHidden
+                size="md"
+                isRequired
+                value={dr.get('end')}
+                onChange={(v) => dr.set('end', v)}
+                errorMessage={dr.get('start') && dr.get('end') && dr.get('end') < dr.get('start') ? 'Must be after the start date.' : undefined}
+              />
+            ) : (
+              formatDate(m.end) || '-'
+            )}
+          </FormField>
         </FormGrid>
       </FormSection>
       <FormSection title="Uraian penugasan" description="Konteks yang dicetak di dokumen MAPA dan Surat Perintah Audit.">

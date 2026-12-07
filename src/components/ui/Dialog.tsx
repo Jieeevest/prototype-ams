@@ -27,7 +27,7 @@ export function Dialog({ title, children, footer, wide = false, isDismissable = 
       <Modal
         className={({ isEntering, isExiting }) =>
           cx(
-            'max-h-[84vh] flex p-1.5 bg-gray-50 border border-line-strong rounded-2xl shadow-pop outline-none',
+            'max-h-[84vh] flex bg-white border border-line rounded-2xl shadow-pop outline-none overflow-hidden',
             wide ? 'w-[min(920px,96vw)]' : 'w-[min(580px,94vw)]',
             isEntering && '[animation:ams-dialog-in_.28s_var(--ease-emph)] motion-reduce:[animation-duration:0s]',
             isExiting && '[animation:ams-pop-out_.18s_forwards] motion-reduce:[animation-duration:0s]',
@@ -36,12 +36,12 @@ export function Dialog({ title, children, footer, wide = false, isDismissable = 
       >
         <AriaDialog
           role={role}
-          className="flex flex-col min-h-0 w-full overflow-hidden bg-white border border-line-strong rounded-[10px] outline-none"
+          className="flex flex-col min-h-0 w-full overflow-hidden bg-white outline-none"
         >
           {({ close }) => (
             <>
-              <header className="flex justify-between items-center gap-3 py-4 px-5 border-b border-line">
-                <Heading slot="title" className="m-0 font-sans text-16 leading-[24px] font-semibold text-ink">
+              <header className="flex justify-between items-center gap-3 pt-5 pb-4 px-6 border-b border-line">
+                <Heading slot="title" className="m-0 font-sans text-18 leading-[26px] font-semibold text-ink">
                   {title}
                 </Heading>
                 <AriaButton
@@ -58,11 +58,11 @@ export function Dialog({ title, children, footer, wide = false, isDismissable = 
                   <Icon name="x" size={18} />
                 </AriaButton>
               </header>
-              <div className="flex flex-col gap-4 py-4 px-5 overflow-y-auto min-h-0 font-sans text-14 leading-[20px] text-ink">
+              <div className="flex flex-col gap-4 py-5 px-6 overflow-y-auto min-h-0 font-sans text-14 leading-[20px] text-ink">
                 {children}
               </div>
               {footer != null && (
-                <footer className="flex justify-end gap-2 py-3 px-5 border-t border-line bg-white">
+                <footer className="flex justify-end items-center gap-2 py-4 px-6 border-t border-line bg-gray-50">
                   {typeof footer === 'function' ? footer(close) : footer}
                 </footer>
               )}

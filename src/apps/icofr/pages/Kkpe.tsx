@@ -22,6 +22,7 @@ import { store, useData, type Data } from '../data'
 import type { Kkpe, KkpeKotak } from '../data/types'
 import { Attachments, LevelPill, SubHeading, fail, lockNote } from '../fieldwork'
 import { PROTOTYPE_DATE, controlLineage, names } from '../lookups'
+import { materialityOf } from '../project'
 import { kkpeVerdict } from '../ptd'
 import {
   BlurText,
@@ -41,8 +42,16 @@ import {
 const DIRECTIONS = [{ id: 'Overstated', label: 'Overstated' }, { id: 'Understated', label: 'Understated' }]
 
 type Option = { id: string; label: string }
+
+const YA_TIDAK: Option[] = [{ id: 'Ya', label: 'Ya' }, { id: 'Tidak', label: 'Tidak' }]
+
+const OTHER_FACTORS: Array<[string, string]> = [
+  ['late', 'Penyesuaian terlambat atau koreksi setelah tutup buku (late adjustment)'],
+  ['sampling', 'Perbedaan risiko sampling: ekstrapolasi sampel dapat melebihi eksposur yang dihitung'],
+  ['post', 'Perubahan setelah akhir periode pelaporan (kejadian atau penyesuaian setelah tanggal pelaporan)'],
+]
 type SelectField = 'tema' | 'coso' | 'entitas' | 'statusKerja' | 'metode' | 'completeness'
-type TextField = 'judul' | 'divisi' | 'objective' | 'data' | 'prosedur' | 'businessRisk' | 'otherRisk' | 'completenessNote' | 'limitasi' | 'regulasi'
+type TextField = 'judul' | 'divisi' | 'objective' | 'data' | 'prosedur' | 'businessRisk' | 'otherRisk' | 'completenessNote' | 'limitasi' | 'regulasi' | 'itgcEval'
 
 export function KkpeDetail() {
   const { id } = useParams()
@@ -52,6 +61,7 @@ export function KkpeDetail() {
   if (!n) return <NotFound what="KKPE" back="/icofr/ptd" />
   const nm = names(t)
   const o = t.ptd.find((e) => e.id === n.ptd)
+  const mat = materialityOf(t, o?.mapa)
   const s = canSubmit(t, 'kkpe', n)
   const c = kkpeVerdict(t, n)
   const l: Partial<Kkpe['context']> = n.context ?? {}
@@ -100,6 +110,9 @@ export function KkpeDetail() {
     const r = c.level ? [] : ['Kotak 1-7 belum lengkap: KKPTD KKPE belum memiliki konklusi.']
     if (!(n.statusKerja && n.statusKerja === 'Completed'))
       r.push(`Status pekerjaan kuantifikasi: ${n.statusKerja || 'Belum Dimulai'}.`)
+    const unanswered = OTHER_FACTORS.filter(([key]) => !n.faktorLain?.[key]?.ans).length
+    if (unanswered) r.push(`Faktor lain SR 500 butir 7: ${unanswered} belum dijawab.`)
+    if (n.siber?.ada === 'Ya' && !n.siber.dampak?.trim()) e.push('Insiden siber: dampak terhadap pelaporan keuangan is required.')
     return { errors: e, warnings: r }
   }
   const C = (field: TextField, label: string, rows?: number) => (
@@ -124,6 +137,13 @@ export function KkpeDetail() {
       })}
     />
   )
+  const factor = (key: string, field: 'ans' | 'note', value: string) => S((k) => {
+    const cur = k.faktorLain?.[key] ?? { ans: '', note: '' }
+    k.faktorLain = { ...k.faktorLain, [key]: { ...cur, [field]: value } }
+  }, '')
+  const cyber = (field: 'ada' | 'uraian' | 'sistem' | 'dampak', value: string) => S((k) => {
+    k.siber = { ada: '', uraian: '', sistem: '', dampak: '', ...k.siber, [field]: value }
+  }, field === 'ada' ? '' : 'Saved.')
   const T = (box: string, field: string, value: string) => S(
     (k) => {
       const kotak = (k.kotak ?? {}) as unknown as Record<string, Record<string, string>>
@@ -298,7 +318,7 @@ export function KkpeDetail() {
           },
         ]}
       />
-      <Note>Total: <b>{rupiah(financialRisk(n))}</b> · Ambang materialitas {rupiah(MATERIALITY_THRESHOLD)} (illustrative)</Note>
+      <Note>Total: <b>{rupiah(financialRisk(n))}</b> · {mat ? <>PM {rupiah(mat.pm)} dari {mat.erl.nomor} (OM {rupiah(mat.om)})</> : <>Ambang materialitas {rupiah(MATERIALITY_THRESHOLD)} (illustrative; project has no ERL)</>}</Note>
       <SubHeading>Business Risk</SubHeading>
       <FieldGrid fields={[{ label: 'Narasi', full: true, value: C('businessRisk', 'Business Risk', 3) }]} />
       <SubHeading>Other Risk</SubHeading>
@@ -366,6 +386,24 @@ export function KkpeDetail() {
       <SubHeading>Kotak 1 - 7</SubHeading>
       {!s && <Callout>Only the maker (ATA) changes the answers, while the KKPE is New or Rejected.</Callout>}
       <KotakForm kotak={n.kotak ?? {}} start="k1" edit={s} k7={c.k7} onSave={T} />
+      <SubHeading>Faktor lain yang dipertimbangkan (SR 500 butir 7)</SubHeading>
+      <FieldGrid
+        fields={OTHER_FACTORS.flatMap(([key, label]) => [
+          {
+            label,
+            value: s
+              ? <Select label={label} labelHidden size="md" items={YA_TIDAK} value={n.faktorLain?.[key]?.ans || null} onChange={(v) => factor(key, 'ans', v == null ? '' : String(v))} />
+              : n.faktorLain?.[key]?.ans || '-',
+          },
+          {
+            label: 'Pertimbangan',
+            value: <BlurText edit={s} label={`Pertimbangan ${label}`} value={n.faktorLain?.[key]?.note ?? ''} onSave={(v) => factor(key, 'note', v)} />,
+          },
+        ])}
+      />
+      {OTHER_FACTORS.some(([key]) => n.faktorLain?.[key]?.ans === 'Ya') && (
+        <Callout tone="warn">At least one other factor applies: consider whether the conclusion below should be raised, and record the reasoning.</Callout>
+      )}
       <SubHeading>Kesimpulan Akhir tentang Tingkat Pengendalian Tidak Efektif</SubHeading>
       <Conclusion level={c.level} />
       <Note>Jalur: {pathLabel(c)}</Note>
@@ -409,6 +447,31 @@ export function KkpeDetail() {
                     )
                     : (n.itac ?? []).join(', ') || '-',
                 },
+                {
+                  label: 'Evaluasi dampak ITGC Tidak Efektif terhadap ITAC, IPE, dan pengendalian kompensasi (SR 500 butir 9)',
+                  full: true,
+                  value: C('itgcEval', 'Evaluasi dampak ITGC Tidak Efektif', 3),
+                },
+              ]
+              : []),
+          ]}
+        />
+      </Section>
+      <Section title="Insiden siber (SR 500 butir 9)">
+        <FieldGrid
+          fields={[
+            {
+              label: 'Ada insiden siber pada periode pelaporan yang terkait defisiensi ini?',
+              full: true,
+              value: s
+                ? <Select label="Insiden siber" labelHidden size="md" items={YA_TIDAK} value={n.siber?.ada || null} onChange={(v) => cyber('ada', v == null ? '' : String(v))} />
+                : n.siber?.ada || '-',
+            },
+            ...(n.siber?.ada === 'Ya'
+              ? [
+                { label: 'Uraian insiden', full: true, value: <BlurText edit={s} rows={2} label="Uraian insiden" value={n.siber.uraian} onSave={(v) => cyber('uraian', v)} /> },
+                { label: 'Sistem atau aplikasi terdampak', full: true, value: <BlurText edit={s} label="Sistem terdampak" value={n.siber.sistem} onSave={(v) => cyber('sistem', v)} /> },
+                { label: 'Dampak terhadap pelaporan keuangan', full: true, value: <BlurText edit={s} rows={2} label="Dampak insiden" value={n.siber.dampak} onSave={(v) => cyber('dampak', v)} /> },
               ]
               : []),
           ]}

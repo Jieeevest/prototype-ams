@@ -8,22 +8,25 @@ interface InfoPopoverProps {
   title?: ReactNode
   children: ReactNode
   placement?: 'bottom start' | 'bottom end' | 'bottom' | 'top' | 'right' | 'left'
+  trigger?: ReactNode
 }
 
-export function InfoPopover({ label, title, children, placement = 'bottom start' }: InfoPopoverProps) {
+export function InfoPopover({ label, title, children, placement = 'bottom start', trigger }: InfoPopoverProps) {
   return (
     <DialogTrigger>
       <AriaButton
         aria-label={label}
         className={({ isHovered, isFocusVisible, isPressed }) =>
           cx(
-            'shrink-0 inline-grid place-items-center w-6 h-6 p-0 border-0 rounded-full cursor-pointer outline-none',
-            isHovered || isPressed ? 'bg-brand-50 text-brand-800' : 'bg-transparent text-gray-700',
+            'shrink-0 inline-grid place-items-center p-0 border-0 rounded-full cursor-pointer outline-none',
+            trigger ? 'min-w-6 h-6 bg-transparent' : 'w-6 h-6',
+            !trigger && (isHovered || isPressed ? 'bg-brand-50 text-brand-800' : 'bg-transparent text-gray-700'),
+            !!trigger && (isHovered || isPressed) && 'underline',
             isFocusVisible && 'shadow-focus',
           )
         }
       >
-        <Icon name="info" size={16} />
+        {trigger ?? <Icon name="info" size={16} />}
       </AriaButton>
       <Popover
         placement={placement}

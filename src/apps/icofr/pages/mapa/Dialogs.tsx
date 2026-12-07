@@ -18,16 +18,18 @@ import { UPLOAD_RULES, missingFields, pushHistory, uploadError } from '../../../
 import { store, useData, type Data } from '../../data'
 import type { Control, Mapa, MapaControl, Removal, User } from '../../data/types'
 import { kesiapan } from '../../kesiapan'
-import { controlLineage, names } from '../../lookups'
+import { controlLineage, ktaNames, ktasOf, names } from '../../lookups'
 import { projectOfMapa } from '../../project'
 import { auSubCycleIds } from '../pat/shared'
 import {
   AREA_OPTIONS,
   ChoiceChecks,
   ChoiceSelect,
+  ListSearch,
   StepDialog,
   Tracked,
   masterOf,
+  matches,
   nextId,
   reject,
   sampleSize,
@@ -152,11 +154,22 @@ function PickList<T>({
   onChange: (value: string[]) => void
   empty?: string
 }) {
+  const ids = rows.map(idOf)
+  const picked = ids.filter((id) => value.includes(id)).length
   return (
     <div className="flex flex-col gap-1.5 min-w-0">
-      {rows.length > 0 && (
-        <span className="font-sans text-12 leading-[18px] text-gray-700">
-          <b className="font-semibold text-ink">{value.length}</b> dari {rows.length} dipilih
+      {rows.length > 1 && (
+        <span className="flex flex-wrap items-center gap-3">
+          <Checkbox
+            isSelected={picked === rows.length}
+            isIndeterminate={picked > 0 && picked < rows.length}
+            onChange={(on) => onChange(on ? [...new Set([...value, ...ids])] : value.filter((id) => !ids.includes(id)))}
+          >
+            Select all
+          </Checkbox>
+          <span className="font-sans text-12 leading-[18px] text-gray-700">
+            <b className="font-semibold text-ink">{picked}</b> dari {rows.length} dipilih
+          </span>
         </span>
       )}
       <DataTable
@@ -192,6 +205,7 @@ function GroupedPickList<T>({
   list,
   keyOf,
   titleOf,
+  searchOf,
   ...rest
 }: {
   list: T[]
@@ -202,10 +216,34 @@ function GroupedPickList<T>({
   columns: Array<TableColumn<T>>
   value: string[]
   onChange: (value: string[]) => void
+  searchOf?: (row: T) => Array<string | undefined>
 }) {
+  const [q, setQ] = useState('')
+  const shown = searchOf ? list.filter((r) => matches(q, ...searchOf(r))) : list
+  const shownIds = shown.map(rest.idOf)
+  const pickedShown = shownIds.filter((id) => rest.value.includes(id)).length
   return (
     <>
-      {groupBy(list, keyOf).map(([key, rows]) => (
+      {searchOf && list.length > 0 && (
+        <div className="sticky -top-1 z-10 flex flex-wrap items-center gap-x-3 gap-y-2 py-2 bg-white">
+          <ListSearch label={`Search ${rest.label}`} placeholder="Search code or description" value={q} onChange={setQ} />
+          <Checkbox
+            isSelected={shown.length > 0 && pickedShown === shown.length}
+            isIndeterminate={pickedShown > 0 && pickedShown < shown.length}
+            isDisabled={!shown.length}
+            onChange={(on) =>
+              rest.onChange(on ? [...new Set([...rest.value, ...shownIds])] : rest.value.filter((id) => !shownIds.includes(id)))
+            }
+          >
+            {q.trim() ? `Select ${shown.length} found` : `Select all ${list.length}`}
+          </Checkbox>
+          <span className="font-sans text-12 leading-[18px] text-gray-700">
+            <b className="font-semibold text-ink">{rest.value.length}</b> dari {list.length} dipilih
+          </span>
+        </div>
+      )}
+      {searchOf && list.length > 0 && !shown.length && <p className="m-0 text-14 text-gray-700">No control matches "{q.trim()}".</p>}
+      {groupBy(shown, keyOf).map(([key, rows]) => (
         <Group key={key} title={titleOf(key)}>
           <PickList {...rest} rows={rows} />
         </Group>
@@ -259,7 +297,9 @@ export function MapaDialogs({ m, dlg, onClose }: { m: Mapa; dlg: MapaDialogReq; 
     case 'ctlAdd':
       return <ControlAddDialog {...props} />
     case 'ctlRm':
-      return <ControlRemoveDialog {...props} />
+      return <ControlRemoveDialog {...props} ids={dlg.ids} />
+    case 'ctlAssign':
+      return <AssignAuditorDialog {...props} ids={dlg.ids} />
     case 'ctlEdit':
       return <ControlEditDialog {...props} i={dlg.i} />
     case 'addCtl':
@@ -387,7 +427,7 @@ function DocDialog({ m, onClose }: DialogProps) {
         <FieldGrid
           fields={[
             { label: 'Manajer Audit', value: n.user(m.ma) },
-            { label: 'Ketua Tim Audit', value: n.user(m.kta) },
+            { label: 'Ketua Tim Audit', value: ktaNames(d, m) },
             {
               label: 'Anggota Tim Audit',
               full: true,
@@ -660,9 +700,9 @@ function ControlEditDialog({ m, i, onClose }: DialogProps & { i: number }) {
       pushHistory(data, rec, `Ubah ${row.ctl}`, `${before} ke ${n.user(form.auditor)} · ${form.metode}`)
     })
   }
-  const auditorOptions = [...new Set([...(m.team ?? []), ...(m.kta ? [m.kta] : [])])].map((id): [string, string] => [
+  const auditorOptions = [...new Set([...(m.team ?? []), ...ktasOf(m)])].map((id): [string, string] => [
     id,
-    `${n.user(id)}${id === m.kta ? ' (KTA)' : ''}`,
+    `${n.user(id)}${ktasOf(m).includes(id) ? ' (KTA)' : ''}`,
   ])
   const locked = (label: string, value: string, reason?: string) => (
     <LockedValue label={label} reason={reason}>
@@ -1387,6 +1427,7 @@ function ControlAddDialog({ m, onClose }: DialogProps) {
           titleOf={(bp) => `Business Process ${md.bp(bp)?.name ?? bp}`}
           label="Kontrol"
           idOf={(c) => c.id}
+          searchOf={(c) => [c.id, c.name]}
           value={picked}
           onChange={setPicked}
           columns={[
@@ -1402,11 +1443,58 @@ function ControlAddDialog({ m, onClose }: DialogProps) {
   )
 }
 
-function ControlRemoveDialog({ m, onClose }: DialogProps) {
+function AssignAuditorDialog({ m, ids, onClose }: DialogProps & { ids: string[] }) {
+  const d = useData()
+  const n = names(d)
+  const [auditor, setAuditor] = useState('')
+  const options = [...new Set([...(m.team ?? []), ...ktasOf(m)])].map((id): [string, string] => [
+    id,
+    `${n.user(id)}${ktasOf(m).includes(id) ? ' (KTA)' : ''}`,
+  ])
+  const changing = ids.filter((id) => m.controls.find((c) => c.ctl === id)?.auditor !== auditor)
+  const blocked = changing.filter((id) => activeKke(d, m, id).length)
+  const moved = changing.filter((id) => !blocked.includes(id))
+  return (
+    <StepDialog
+      title="Assign auditor"
+      onClose={onClose}
+      action="Assign"
+      description={`${plural(ids.length, 'kontrol', 'kontrol')} dipilih. Kontrol yang masih punya ToD/ToE aktif tetap pada auditornya.`}
+      onAction={() => {
+        if (!auditor) return reject('Pick the auditor.')
+        if (!moved.length) return reject(blocked.length ? `Refused: every picked control has an active ToD/ToE.` : 'The picked controls already have this auditor.')
+        updateMapa(m.id, (rec, data) => {
+          rec.controls.forEach((c) => {
+            if (moved.includes(c.ctl)) c.auditor = auditor
+          })
+          pushHistory(data, rec, 'Assign auditor', `${moved.join(', ')} ke ${n.user(auditor)}`)
+        })
+        toast({
+          tone: 'ok',
+          message: `${plural(moved.length, 'control', 'controls')} assigned to ${n.user(auditor)}${blocked.length ? `; ${blocked.length} kept: active ToD/ToE` : ''}.`,
+        })
+      }}
+    >
+      <Group title="Auditor" description="Anggota tim MAPA atau KTA.">
+        <ChoiceSelect label="Auditor" value={auditor} onChange={setAuditor} options={options} />
+      </Group>
+      {auditor && blocked.length > 0 && (
+        <Callout tone="warn">
+          {blocked.join(', ')} tetap pada auditornya karena masih punya ToD/ToE aktif di KKPA.
+        </Callout>
+      )}
+      {auditor && moved.length > 0 && <Summary>{plural(moved.length, 'kontrol', 'kontrol')} akan ditugaskan ke {n.user(auditor)}</Summary>}
+    </StepDialog>
+  )
+}
+
+function ControlRemoveDialog({ m, onClose, ids }: DialogProps & { ids?: string[] }) {
   const d = useData()
   const md = masterOf(d)
-  const [kind, setKind] = useState('')
-  const [picked, setPicked] = useState<string[]>([])
+  const [kind, setKind] = useState(ids ? 'Kontrol' : '')
+  const [picked, setPicked] = useState<string[]>(() =>
+    (ids ?? []).filter((id) => m.controls.some((c) => c.ctl === id && c.scope === 'In Scope')),
+  )
   const [reason, setReason] = useState('')
   const [file, setFile] = useState('')
   if (!kind) return <KindDialog verb="Remove" onClose={onClose} onNext={setKind} />
@@ -1453,6 +1541,7 @@ function ControlRemoveDialog({ m, onClose }: DialogProps) {
         titleOf={(bp) => `Business Process ${md.bp(bp)?.name ?? bp}`}
         label="Kontrol"
         idOf={(c) => c.ctl}
+        searchOf={(c) => [c.ctl, md.ctl(c.ctl)?.name]}
         value={picked}
         onChange={setPicked}
         columns={[

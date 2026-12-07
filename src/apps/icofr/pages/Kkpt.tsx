@@ -27,7 +27,7 @@ import { canSubmit, listWorkflow, missingFields, type WfRecord } from '../../../
 import { store, useData } from '../data'
 import type { Kkpt, KkptKemungkinan, KkptRao, KkptRisikoObs, Rekomendasi } from '../data/types'
 import { Attachments, LevelPill, RiskPill } from '../fieldwork'
-import { PROTOTYPE_DATE, controlLineage, names } from '../lookups'
+import { PROTOTYPE_DATE, controlLineage, ktaNames, ktasOf, names } from '../lookups'
 import { useProjectFilter } from '../project'
 import { kkpeVerdict } from '../ptd'
 import { NdprDialog } from '../rpm'
@@ -84,7 +84,7 @@ export function KkptList() {
   const matriks = params.get('matriks') ?? undefined
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'Semua project'}`}
+      kicker={`${project?.name ?? 'Semua project'}`}
       title="Matriks Defisiensi dan RPM"
       sub={
         <>
@@ -351,7 +351,7 @@ export function KkptDetail() {
           value: kkpt.kke ? <DocLink href={`/icofr/kke/${kkpt.kke}`}>{kkpt.kke}</DocLink> : '-',
         },
         { label: 'Business Process', value: lineage.bp?.name ?? '-' },
-        { label: 'Ketua Tim Audit', value: kkpa?.kta ? nm.user(String(kkpa.kta)) : '-' },
+        { label: 'Ketua Tim Audit', value: ktaNames(d, mapa) },
         { label: 'Nomor Kontrol', value: <DocLink href={`/icofr/ref/ctl/${kkpt.ctl}`}>{kkpt.ctl}</DocLink> },
         { label: 'Anggota Tim Audit', value: kkpa ? nm.user(kkpa.ata) : '-' },
         {
@@ -551,7 +551,7 @@ export function KkptDetail() {
       <InfoGroup label="Tim audit">
         <PeopleList
           list={[
-            ...(kkpa?.kta ? [{ name: nm.user(String(kkpa.kta)), role: 'Ketua Tim Audit' }] : []),
+            ...ktasOf(mapa).map((u) => ({ name: nm.user(u), role: 'Ketua Tim Audit' })),
             ...(kkpa ? [{ name: nm.user(kkpa.ata), role: 'Anggota Tim Audit' }] : []),
           ]}
         />

@@ -2,7 +2,7 @@ import { formatDate } from '../../lib/format'
 import { pushHistory } from '../../lib/workflow'
 import type { Data } from './data'
 import type { Letter, Mapa } from './data/types'
-import { names } from './lookups'
+import { ktaNames, ktasOf, names } from './lookups'
 
 export const LETTER_KINDS: Record<string, { title: string; heading: string }> = {
   SPA: { title: 'Surat Perintah Audit', heading: 'SURAT PERINTAH AUDIT' },
@@ -33,7 +33,7 @@ export function letterText(d: Data, m: Mapa, jenis: string) {
     return [
       `Ditugaskan kepada tim berikut untuk melaksanakan ${m.name} periode ${period}:`,
       `- Manajer Audit: ${nm.user(m.ma)}`,
-      `- Ketua Tim Audit: ${nm.user(m.kta)}`,
+      ...ktasOf(m).map((id) => `- Ketua Tim Audit${ktasOf(m).length > 1 && id === m.ktaInisiator ? ' (Inisiator)' : ''}: ${nm.user(id)}`),
       ...(m.team ?? []).map((id) => `- Anggota Tim Audit: ${nm.user(id)}${m.teamUnit?.[id] ? ` (${m.teamUnit[id]})` : ''}`),
       '',
       'Ruang lingkup objek audit:',
@@ -52,7 +52,7 @@ export function letterText(d: Data, m: Mapa, jenis: string) {
       ...m.scope.map((id) => `- ${sc(id)}`),
       '',
       'Mohon data pada daftar permintaan data terlampir disiapkan paling lambat saat entrance meeting.',
-      `Ketua Tim Audit: ${nm.user(m.kta)}.`,
+      `Ketua Tim Audit: ${ktaNames(d, m)}.`,
     ].join('\n')
   return m.controls
     .filter((c) => c.scope === 'In Scope')
@@ -72,7 +72,7 @@ export function addLetter(d: Data, m: Mapa, jenis: string, note: string) {
     project: m.project,
     jenis,
     perihal: `${LETTER_KINDS[jenis].title} ${m.name}`,
-    penerima: jenis === 'SPA' ? [m.ma, m.kta, ...(m.team ?? [])].filter((u, i, all) => u && all.indexOf(u) === i).map((u) => names(d).user(u)) : letterRecipients(d, m),
+    penerima: jenis === 'SPA' ? [m.ma, ...ktasOf(m), ...(m.team ?? [])].filter((u, i, all) => u && all.indexOf(u) === i).map((u) => names(d).user(u)) : letterRecipients(d, m),
     isi: letterText(d, m, jenis),
     sentAt: '',
     status: 'New',

@@ -1,88 +1,76 @@
-import { ListView } from '../../../components/list/ListView'
-import { LinkButton } from '../../../components/ui/Button'
-import { Icon } from '../../../components/ui/Icon'
-import { InfoPopover } from '../../../components/ui/InfoPopover'
+import { useSearchParams } from 'react-router'
 import { ListPage } from '../../../components/ui/PageHeader'
+import { TabPanel, Tabs } from '../../../components/ui/Tabs'
+import { Callout, KpiStrip, type KpiTone } from '../../../components/ui/Panels'
 import { useData } from '../data'
-import { KesiapanExplain } from '../KesiapanBadge'
-import { KESIAPAN_STATUSES, KESIAPAN_TONE, kesiapan, liniDataOf, type KesiapanStatus } from '../kesiapan'
-import { controlOf } from '../kke'
+import { KESIAPAN_STATUSES, kesiapan, liniDataOf, type KesiapanStatus } from '../kesiapan'
 import { mapaOfProject, useActiveProject } from '../project'
-import { RetestProposals } from './mapa/LiniData'
+import { needsSelection, seleksiOf } from '../seleksi'
+import { MapaLiniSection } from './mapa/LiniData'
+import { MapaSeleksiSection } from './mapa/Seleksi'
+
+const KPI_TONES: Record<KesiapanStatus, KpiTone> = {
+  'Siap TOD': 'brand',
+  'Siap TOE': 'green',
+  Ditunda: 'amber',
+  Kuantifikasi: 'red',
+  'Tidak diuji': 'deep',
+}
 
 export function KesiapanList() {
   const d = useData()
-  const project = useActiveProject(d)
-  const mapa = mapaOfProject(d, project?.id)
-  const rows = (mapa?.controls ?? []).map((c) => {
-    const info = kesiapan(d, mapa!.id, c.ctl)
-    const lini = liniDataOf(d, mapa!.id, c.ctl)
-    return {
-      id: c.ctl,
-      ctl: c.ctl,
-      name: controlOf(d, c.ctl)?.name ?? c.ctl,
-      auditor: c.auditor,
-      info,
-      klasifikasi: lini?.klasifikasi || '-',
-      key: lini?.key || '-',
-      verified: lini?.verifiedBy ? 'Terverifikasi' : lini ? 'Menunggu KTA' : 'Belum diinput',
-    }
-  })
+  const [params, setParams] = useSearchParams()
+  const linked = d.seleksi.find((s) => s.id === params.get('seleksi'))
+  const active = useActiveProject(d)
+  const project = linked ? d.projects.find((p) => p.id === linked.project) ?? active : active
+  const mapa = linked ? d.mapa.find((m) => m.id === linked.mapa) : mapaOfProject(d, project?.id)
+  const tab = params.get('tab') ?? (linked ? 'seleksi' : 'lini')
+  const sel = seleksiOf(d, mapa?.id)
+  const controls = mapa?.controls ?? []
+  const statuses = controls.map((c) => kesiapan(d, mapa!.id, c.ctl).status)
+  const unverified = controls.filter((c) => {
+    const l = liniDataOf(d, mapa!.id, c.ctl)
+    return !l || !l.verifiedBy
+  }).length
   return (
     <ListPage
-      kicker={`2 · Fieldwork · ${project?.name ?? 'Semua project'}`}
+      kicker={`${project?.name ?? 'Semua project'}`}
       title="Kesiapan Uji"
-      sub="Whether each control of the MAPA can be tested yet, decided from the Lini 1 and Lini 2 data. Open the ⓘ for the rule applied and what is missing."
-      actions={
-        mapa && (
-          <LinkButton href={`/icofr/mapa/${mapa.id}?step=lini`} icon={<Icon name="nv-memo" size={20} />}>
-            Data Lini 1 & 2
-          </LinkButton>
-        )
-      }
+      sub="Lini 1 and Lini 2 data per control, recorded by the ATA and verified by the KTA. Readiness is decided from it. Lini 3 then selects which controls it retests; the rest rely on Lini 2. Open the ⓘ for the rule applied and what is missing."
     >
-      <ListView
-        id="kesiapan"
-        rows={rows}
-        fields={[
-          { k: 'ctl', label: 'Kontrol', get: (r) => r.ctl },
-          { k: 'name', label: 'Nama kontrol', get: (r) => r.name },
-          {
-            k: 'status',
-            label: 'Kesiapan uji',
-            type: 'enum',
-            order: KESIAPAN_STATUSES,
-            get: (r) => r.info.status,
-            tone: (v) => KESIAPAN_TONE[v as KesiapanStatus],
-          },
-          { k: 'klasifikasi', label: 'Klasifikasi', type: 'enum', get: (r) => r.klasifikasi },
-          { k: 'key', label: 'Key control', type: 'enum', get: (r) => r.key },
-          { k: 'verified', label: 'Verifikasi KTA', type: 'enum', get: (r) => r.verified },
-        ]}
-        noun={['kontrol', 'kontrol']}
-        pins={['status']}
-        href={() => (mapa ? `/icofr/mapa/${mapa.id}?step=lini` : undefined)}
-        card={(r) => ({
-          code: r.ctl,
-          title: r.name,
-          sub: r.info.rule,
-          icon: 'nv-test',
-          status: ['status'],
-          tags: ['klasifikasi'],
-          facts: [
-            ['Key control', r.key],
-            ['Verifikasi', r.verified],
-            ['Kurang', r.info.missing.join('; ') || '-'],
-          ],
-          actions: (
-            <InfoPopover label={`Penjelasan kesiapan uji ${r.ctl}`} title={`${r.ctl}: ${r.info.status}`} placement="bottom end">
-              <KesiapanExplain info={r.info} />
-            </InfoPopover>
-          ),
-        })}
-        empty={mapa ? 'No control in this MAPA.' : 'This project has no MAPA yet.'}
-      />
-      {mapa && <RetestProposals mapaId={mapa.id} />}
+      {mapa ? (
+        <div className="flex flex-col gap-6">
+          <KpiStrip
+            label="Kesiapan uji per status"
+            items={[
+              ...KESIAPAN_STATUSES.map((s) => ({
+                label: s,
+                value: statuses.filter((x) => x === s).length,
+                tone: KPI_TONES[s],
+              })),
+              { label: 'Belum diverifikasi KTA', value: unverified, tone: unverified ? 'amber' : 'green', foot: `dari ${controls.length} kontrol` },
+            ]}
+          />
+          <Tabs
+            label="Kesiapan uji"
+            items={[
+              { id: 'lini', label: 'Data Lini 1 & 2', count: controls.length },
+              { id: 'seleksi', label: 'Pemilihan Uji Lini 3', count: needsSelection(mapa) ? sel?.approved.length ?? 0 : undefined },
+            ]}
+            selectedKey={tab}
+            onSelectionChange={(key) => setParams((p) => ({ ...Object.fromEntries(p), tab: String(key) }), { replace: true })}
+          >
+            <TabPanel id="lini">
+              <MapaLiniSection m={mapa} />
+            </TabPanel>
+            <TabPanel id="seleksi">
+              <MapaSeleksiSection m={mapa} />
+            </TabPanel>
+          </Tabs>
+        </div>
+      ) : (
+        <Callout>This project has no MAPA yet. Readiness starts once the MAPA lists its controls.</Callout>
+      )}
     </ListPage>
   )
 }

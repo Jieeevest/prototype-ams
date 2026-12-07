@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { store, useData, type Data } from '../../data'
 import type { Kke } from '../../data/types'
 import { fail } from '../../fieldwork'
+import { syncWorkingPapers } from '../../kke'
 import { Button, type ButtonVariant } from '../../../../components/ui/Button'
 import { Dialog } from '../../../../components/ui/Dialog'
 import { Callout } from '../../../../components/ui/Panels'
@@ -131,8 +132,9 @@ export function CancelDialog({ kke, onClose }: { kke: Kke; onClose: () => void }
       if (kkpa) kkpa.ctlStatus[target.ctl] = reset.ctlStatus
       const tod = reset.resetTod ? data.kke.find((x) => x.id === reset.resetTod) : undefined
       if (tod) tod.toeGenerated = 'Tidak'
+      if (kkpa && target.kind === 'ToD') syncWorkingPapers(data, kkpa)
     })
-    toast({ tone: 'info', message: `${kke.id} canceled.${kke.kind === 'ToE' ? ' The ToD can generate a new ToE.' : ''}` })
+    toast({ tone: 'info', message: `${kke.id} canceled.${kke.kind === 'ToD' ? ' A fresh ToD subform replaces it in the working paper.' : ''}` })
     onClose()
   }
   return (

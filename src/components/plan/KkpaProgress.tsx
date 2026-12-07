@@ -6,7 +6,7 @@ import { Icon } from '../ui/Icon'
 import { KpiStrip, Section } from '../ui/Panels'
 import { StatusPill } from '../ui/StatusPill'
 
-const CONTROL_STAGES = ['WP Generated', 'ToD Approved', 'ToE Approved']
+const CONTROL_STAGES = ['In Progress', 'ToD Approved', 'ToE Approved']
 
 const stageIndex = (stage?: string) => Math.max(0, CONTROL_STAGES.indexOf(stage ?? ''))
 

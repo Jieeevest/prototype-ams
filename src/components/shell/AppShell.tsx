@@ -14,7 +14,7 @@ import { PageSkeleton, type SkeletonKind } from '../ui/Skeleton'
 import { RailSlotContext } from '../ui/Steps'
 import { toast, Toasts } from '../ui/Toast'
 import { CommandPalette, type PaletteItem } from './CommandPalette'
-import { breadcrumb, type NavSection } from './nav'
+import { breadcrumb, flatItems, type NavSection } from './nav'
 import { RoleSwitcher } from './RoleSwitcher'
 import { Sidebar, SidebarButton } from './Sidebar'
 
@@ -25,7 +25,7 @@ const QUAD_OUT = 'cubic-bezier(0.5, 1, 0.89, 1)'
 
 export function paletteItems(d: Data, nav: NavSection[], extra: PaletteItem[] = []): PaletteItem[] {
   const pages = nav.flatMap((s) =>
-    s.items.map((item) => ({ section: 'Pages', label: item.label, href: item.href, icon: item.icon, meta: item.meaning })),
+    flatItems(s.items).map((item) => ({ section: 'Pages', label: item.label, href: item.href, icon: item.icon, meta: item.meaning })),
   )
   const waiting = waitingOn(d).map(({ c, rec, step }) => ({
     section: 'Waiting on you',

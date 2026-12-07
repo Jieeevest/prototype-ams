@@ -102,7 +102,7 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
     return wait(
       'Data Lini 1 & 2 untuk kontrol ini belum ada, sehingga kesiapan uji tidak bisa dinilai.',
       ['Seluruh data Lini 1 & 2'],
-      'ATA menginput data Lini 1 & 2 di MAPA, KTA memverifikasi.',
+      'ATA menginput data Lini 1 & 2 di Kesiapan Uji, KTA memverifikasi.',
     )
   if (l.key !== 'Ya' && l.key !== 'Tidak')
     return wait('Key control belum ditetapkan.', ['Key control (Ya/Tidak)'], 'ATA mengisi Key control di Data Lini 1 & 2.')
@@ -127,13 +127,13 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
         status: 'Siap TOE',
         rule: `ToD ${tod.id} sudah Approved dan efektif.`,
         missing: [],
-        next: 'Generate WP ToE dari KKE ToD.',
+        next: 'Kerjakan subform ToE di working paper yang sama (terbuka otomatis).',
       }
     return {
       status: 'Kuantifikasi',
       rule: `ToD ${tod.id} Approved dengan hasil ${tod.hasil}. ToE hanya dilakukan atas ToD yang efektif.`,
       missing: [],
-      next: 'Kuantifikasi defisiensi desain. ToE hanya dilakukan bila KTA menetapkan tetap ToE.',
+      next: 'Buat Matriks Defisiensi dan kuantifikasi defisiensi desain. ToE tidak dilakukan.',
     }
   }
   if (hasGap(l) || l.klasifikasi === 'Remediasi') {
@@ -151,7 +151,7 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
           status: 'Siap TOD',
           rule: 'Remediasi Completed dan TOO remediasi Lini 2 efektif.',
           missing: [],
-          next: 'Generate WP ToD (pengujian remediasi), lalu ToE bila ToD efektif.',
+          next: 'Kerjakan subform ToD (pengujian remediasi); ToE terbuka bila ToD efektif.',
         }
   }
   if (l.siklusBaru === 'Ya') {
@@ -160,7 +160,7 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
         status: 'Siap TOE',
         rule: 'Siklus baru dengan TOD Lini 2 efektif; Lini 3 langsung ke ToE.',
         missing: [],
-        next: 'Generate WP ToE.',
+        next: 'Kerjakan subform ToE; ToD Lini 3 tidak diperlukan.',
       }
     return wait(
       'Siklus baru baru bisa diuji bila TOD Lini 2 sudah dilakukan dan efektif.',
@@ -175,10 +175,12 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
           status: 'Siap TOD',
           rule: `Kontrol ${l.klasifikasi.toLowerCase()} dengan TOO Lini 2 efektif.`,
           missing: [],
-          next: 'Generate WP ToD, lalu ToE bila ToD efektif.',
+          next: 'Kerjakan subform ToD; ToE terbuka bila ToD efektif.',
         }
       : wait(
-          `Kontrol ${l.klasifikasi.toLowerCase()} baru bisa diuji setelah Test of One Lini 2 dilakukan dan efektif.`,
+          l.too === 'Ya'
+            ? `SR 500 butir 6b: TOO Lini 2 ${l.tooHasil || 'belum ada hasil'}, sehingga Lini 3 tidak menguji kontrol ini sampai gap diremediasi.`
+            : `Kontrol ${l.klasifikasi.toLowerCase()} baru bisa diuji setelah Test of One Lini 2 dilakukan dan efektif.`,
           [l.too !== 'Ya' ? 'TOO Lini 2 dilakukan' : 'Hasil TOO Lini 2 Efektif'],
           'Lini 2 melakukan TOO; ATA memperbarui data, KTA memverifikasi.',
         )
@@ -190,10 +192,12 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
           status: 'Siap TOD',
           rule: 'Kontrol tidak berubah dan CSA Lini 1 sudah dilakukan.',
           missing: [],
-          next: 'Generate WP ToD, lalu ToE bila ToD efektif.',
+          next: 'Kerjakan subform ToD; ToE terbuka bila ToD efektif.',
         }
       : wait(
-          'Kontrol tidak berubah baru bisa diuji setelah CSA Lini 1 dilakukan.',
+          l.csa === 'Ya'
+            ? 'SR 500 butir 6b: CSA Lini 1 Tidak Efektif, sehingga Lini 3 tidak menguji kontrol ini sampai gap diremediasi.'
+            : 'Kontrol tidak berubah baru bisa diuji setelah CSA Lini 1 dilakukan.',
           [l.csa !== 'Ya' ? 'CSA Lini 1 dilakukan' : 'CSA Tidak Efektif perlu ditindaklanjuti (catat gap atau remediasi)'],
           'Lini 1 melakukan CSA; ATA memperbarui data, KTA memverifikasi.',
         )
@@ -207,7 +211,7 @@ export function kesiapan(d: Data, mapaId: string, ctl: string): KesiapanInfo {
   return {
     ...decide(l, tod),
     position: position(l, tod),
-    href: `/icofr/mapa/${mapaId}?step=lini`,
+    href: '/icofr/kesiapan',
   }
 }
 
@@ -238,6 +242,7 @@ export function liniDisagreement(d: Data, mapaId: string, ctl: string, hasil?: s
 export function toeBlockReason(tod: Kke) {
   if (tod.kind !== 'ToD') return undefined
   if (tod.status !== 'Approved') return 'ToD belum Approved.'
+  if (tod.keyControl === 'Tidak') return 'Bukan key control: cukup walkthrough, ToE tidak dilakukan.'
   if (!isEffective(tod.hasil)) return `ToD ${tod.hasil || 'belum ada hasil'}: ToE hanya dilakukan atas ToD yang efektif.`
   return undefined
 }

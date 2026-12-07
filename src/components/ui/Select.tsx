@@ -14,6 +14,7 @@ import {
   type SelectProps as AriaSelectProps,
 } from 'react-aria-components'
 import { cx } from '../../lib/cx'
+import { placeholderFor } from './TextField'
 import { Glyph } from './Icon'
 
 export interface SelectItem {
@@ -42,11 +43,11 @@ export function Select({
   size = 'lg',
   labelHidden = false,
   className,
-  placeholder = 'Select',
+  placeholder,
   ...rest
 }: SelectProps) {
   return (
-    <AriaSelect {...rest} placeholder={placeholder} className={cx('w-full flex flex-col gap-1.5 min-w-0 font-sans', className)}>
+    <AriaSelect {...rest} placeholder={placeholder ?? placeholderFor(label, 'Pilih') ?? 'Pilih'} className={cx('w-full flex flex-col gap-1.5 min-w-0 font-sans', className)}>
       <Label
         className={cx(
           'text-14 leading-[20px] font-medium text-ink flex gap-0.5',
