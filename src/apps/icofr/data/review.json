@@ -1,0 +1,3759 @@
+{
+ "gaps": {
+  "A1": {
+   "desc": "Atribut kontrol ICoFR belum ada: IPO C/A/V/R, asersi laporan keuangan C/A/CO/E-O/RO/PD/V, ICOFR Fraud Risk Y/N, Periode Efektif, dan level ELC/TLC/ITGC (06_M6 hal. 33, 54-55; tidak ada di 14_KTR maupun 19_FSLI).",
+   "impl": "Perlu tambah checkbox asersi dan IPO di Kontrol (atau di link Kontrol x FSLI). Kalau tidak, walkthrough ICoFR nggak punya acuan untuk diuji.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "A10": {
+   "desc": "Deactivation rule: ORD letter, owner confirmation, inactive within 3 days; check reuse in other processes first (`06_M6` p.16)",
+   "impl": "BRD rule is unmap-children-first plus justification (`10_BC` p.10-11); prototype can show the reuse warning",
+   "sev": "Rendah",
+   "src": "GAP_01"
+  },
+  "A11": {
+   "desc": "Review cadence twice yearly, 3-month update window, annual DiO communication (`06_M6` p.7, p.9, p.11, p.15)",
+   "impl": "Optional \"last reviewed\" and \"next review\" dates on library records",
+   "sev": "Rendah",
+   "src": "GAP_01"
+  },
+  "A12": {
+   "desc": "Input Audit Universe berbasis risiko belum ada: risk profile, RCSA, KRI/KRID, LED, DPO (06_M6 hal. 14; 01_M1 hal. 12, 15; 03_M3 hal. 8; 04_M4 hal. 9).",
+   "impl": "Layar AU tanpa skor risiko jadinya cuma daftar, bukan universe. Tambahkan indikator risiko yang dipakai, atau kasih label bahwa AU ini cakupannya per cycle saja.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "A2": {
+   "desc": "Sub-Proses (L4), Aktivitas (L5), Aktivitas+1, Produk, dan Segmen belum ada (06_M6 hal. 7, 20, 50).",
+   "impl": "Pilih salah satu: modelkan 5 level, atau tegaskan level BRD mana yang setara dengan Proses di SOP. Di SOP, risiko nempelnya ke aktivitas.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "A3": {
+   "desc": "Taksonomi Risk Category (10), Sub Risk Category (7 untuk operasional), dan Risk Cause belum ada di MD Risiko (06_M6 hal. 21-23, 52).",
+   "impl": "Kasih dropdown kategori dan sub-kategori di data risiko dummy supaya filter dan heat map-nya kelihatan realistis.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "A4": {
+   "desc": "Klasifikasi scope Non-ICOFR/ICOFR/ITGC/ITAC dan ICOFR Risk Y/N belum ada (06_M6 hal. 25, 54).",
+   "impl": "Ini dibutuhkan untuk memisahkan stream ICoFR dan audit TI. BRD cuma punya tipe AU dan field \"Control ICOFR atau IT Audit?\" di body (14_KTR hal. 14).",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "A5": {
+   "desc": "IRMS sebagai system of record, plus versioning RCL v.X.Y.Z dengan kelas Major/Minor/Content (06_M6 hal. 9-10, 14; 07_FAQ hal. 2).",
+   "impl": "Tampilkan sistem sumber dan versi RCL di tiap record. Target integrasi di BRD tidak disebut namanya (INFERRED: mestinya IRMS).",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "A6": {
+   "desc": "Approval multi-pihak: owner mengidentifikasi, unit risiko memvalidasi per tipe risiko, kepala owner menyetujui, lalu ORD/DRD memfinalisasi.",
+   "impl": "Kalau prototipe mau setia ke RCL, rantai approval master data jangan cuma satu Reviewer & Approver generik.",
+   "sev": "Sedang",
+   "src": ""
+  },
+  "A7": {
+   "desc": "Digital risk fields Threat, Vulnerability, Digital Risk Domain (8), C/I/A on the risk (`06_M6` p.24, p.52-53)",
+   "impl": "IT-audit stream (ITGC) loses threat/vulnerability context; BRD IT Asset carries only type and ownership",
+   "sev": "Sedang",
+   "src": "GAP_01"
+  },
+  "A9": {
+   "desc": "Referensi Internal / Eksternal, Control Document split utama vs pendukung (`06_M6` p.27-29, p.54)",
+   "impl": "Two text fields; BRD has \"Dokumen Kontrol\" and \"Dokumen Kontrol di BRI\" (`14_KTR` p.27) whose meaning is not defined",
+   "sev": "Rendah",
+   "src": "GAP_01"
+  },
+  "AU-1": {
+   "desc": "Belum ada halaman daftar atau landing AU (list semua AU beserta info umum dan scope-nya).",
+   "impl": "Tambah halaman daftar AU dengan aksi per baris: Create, buka detail, Deactivate, dan Reactivate.",
+   "sev": "Tinggi",
+   "src": "01_AU p.12 #2; UI starts at AU!C2"
+  },
+  "AU-10": {
+   "desc": "Notification to Lini 3 on approval, email reminders, audit log",
+   "impl": "Show a toast or a notifications bell entry; no screen needed",
+   "sev": "Rendah",
+   "src": "01_AU p.21, p.23, p.24"
+  },
+  "AU-2": {
+   "desc": "Belum ada aksi Deactivate atau Reactivate, tidak ada dialog justifikasi, dan tidak ada peringatan kalau masih ada KKPT yang open.",
+   "impl": "Tambah aksi per baris dengan modal justifikasi wajib, plus banner peringatan kalau masih ada KKPT open.",
+   "sev": "Tinggi",
+   "src": "01_AU p.12-14 #3, #4; status Inactive p.28"
+  },
+  "AU-3": {
+   "desc": "Belum ada section \"Download & Upload\" (template Create New, template Revision, upload, dan pesan error validasi).",
+   "impl": "Tambah section berisi dua tombol download, field upload, dan toast sukses atau error yang menyebut baris mana yang gagal.",
+   "sev": "Sedang",
+   "src": "01_AU p.16-19 #7, #9, #11, #12; p.28"
+  },
+  "AU-4": {
+   "desc": "Belum ada layar approval (Approve atau Reject dengan review notes) dan PIC tidak bisa melihat review notes.",
+   "impl": "Tambah tampilan approver di form yang sama dengan Approve, Reject dan Notes, plus panel catatan untuk PIC.",
+   "sev": "Tinggi",
+   "src": "01_AU p.20-22 #14, #17"
+  },
+  "AU-5": {
+   "desc": "Submit For Approval tidak punya sub-form pilih approver, dan Reset tidak punya field \"Change Approver Reason\".",
+   "impl": "Modal Submit menampilkan dropdown Approver yang sudah terisi, dan modal Reset wajib isi alasan.",
+   "sev": "Sedang",
+   "src": "01_AU p.28"
+  },
+  "AU-6": {
+   "desc": "UI menampilkan sub-cycle dan \"Sub-Cycle Owner\" di bawah tiap business cycle. Padahal scope BRD untuk AU cuma business cycle (nama, deskripsi, info lain), dan \"Sub-Cycle Owner\" sama sekali tidak muncul di 01_AU.",
+   "impl": "Tabel sub-cycle dibuat read-only, sumbernya dari MD Sub-Cycle. User tidak bisa edit sub-cycle dari layar AU.",
+   "sev": "Sedang",
+   "src": "AU!D39:I50; 01_AU p.15-16 #6"
+  },
+  "AU-8": {
+   "desc": "Button naming: BRD flow says \"Lookup\" to pick business cycles, Lampiran and UI say \"Add Business Cycle\". BRD upload button is \"Upload Template Penilaian Audit Universe\", Lampiran says \"Upload Data Audit Universe\"",
+   "impl": "Use \"Add Business Cycle\" and \"Upload Data Audit Universe\"",
+   "sev": "Rendah",
+   "src": "01_AU p.15, p.18, p.28; AU!K30 (shape)"
+  },
+  "B1": {
+   "desc": "Risk Response Type Avoid/Accept/Reduce/Share/Transfer (`13_RSK` p.26); not found in SOP",
+   "impl": "Fine to show; flag as BRD-only",
+   "sev": "Rendah",
+   "src": "GAP_01"
+  },
+  "B2": {
+   "desc": "Field eksekusi audit di MD Kontrol: Program Audit, Metode Pengujian (Inquiry/Observation/Inspection/Reperformance), durasi pengujian, Compliance Status, rating TOD/TOE, Total Temuan, riwayat KKPA/MAPA (14_KTR hal. 27-30).",
+   "impl": "Ini data kerja Lini 3, jadi taruh di \"audit view\" kontrol yang terpisah supaya bagian RCL-nya tetap bersih.",
+   "sev": "Sedang",
+   "src": ""
+  },
+  "B3": {
+   "desc": "MD FSLI sebagai entitas tersendiri dengan flag Impact BS / Impact P&L (19_FSLI hal. 20).",
+   "impl": "SOP cuma punya item free-text per kontrol, jadi prototype butuh daftar FSLI sendiri (nama-namanya tidak ditemukan di kedua dokumen).",
+   "sev": "Sedang",
+   "src": ""
+  },
+  "B4": {
+   "desc": "MD IT Asset typology: Aplikasi vs Non-Aplikasi, infrastructure sites (Main/Backup DC, ODC, PSCF, BSCF, Infrastruktur Unit Kerja), Customer Impacting (`18_ITA` p.24)",
+   "impl": "Usable for dummy data; the 7 non-infra types match SOP Type Asset (`06_M6` p.52)",
+   "sev": "Rendah",
+   "src": "GAP_01"
+  },
+  "B6": {
+   "desc": "User Access Matrix per menu x CRUD yang bersumber dari HRIS (17_USR hal. 5, 21).",
+   "impl": "SOP pakai login BRISTARS (01_M1 hal. 28), sementara BRD menyebut HRIS, bukan BRISTARS atau BRIHC. Perlu diputuskan sumber identitas mana yang dipakai prototype.",
+   "sev": "Sedang",
+   "src": ""
+  },
+  "B8": {
+   "desc": "Mapping ICoFR control to IT Audit control (`14_KTR` p.15)",
+   "impl": "No SOP basis but it is exactly the ITGC convergence point; keep it",
+   "sev": "Sedang",
+   "src": "GAP_01"
+  },
+  "B9": {
+   "desc": "\"Business Unit\" as a third organisational term on BP, Risiko, Kontrol (`12_BP` p.25, `13_RSK` p.25, `14_KTR` p.27)",
+   "impl": "Unclear whether it points to MD Unit Kerja or Divisi; pick one in prototype",
+   "sev": "Sedang",
+   "src": "GAP_01"
+  },
+  "BRD-AU-1": {
+   "desc": "Deactivation and reactivation are not routed for approval; the BRD puts them through Submit for Approval and the Reviewer & Approver, with \"Inactive\" as a document status",
+   "impl": "Make Deactivate and Reactivate create a pending status change that runs through `workflows.au` and only sets Inactive or Aktif on approval",
+   "sev": "Tinggi",
+   "src": "01_AU p.19 #13 (input \"pembuatan/perubahan/deaktivasi/reaktivasi\"), p.20-21 #14, p.24 2.2.3 row 2, p.28 Status LoV"
+  },
+  "BRD-AU-2": {
+   "desc": "Deactivate and Reactivate are not restricted to the PIC Audit Universe",
+   "impl": "Show the action only to TLASQ, as `canCreateAu` does for Create",
+   "sev": "Sedang",
+   "src": "01_AU p.12-13 #3, p.13 #4 (\"membatasi akses user\")"
+  },
+  "BRD-AU-3": {
+   "desc": "Open-KKPT warning on deactivation counts every KKPT in the system, not those of the AU being deactivated",
+   "impl": "Count only KKPT whose MAPA belongs to a PAT built from this AU (INFERRED link AU > PAT > MAPA > KKPT)",
+   "sev": "Rendah",
+   "src": "01_AU p.13-14 #4 Variation 2"
+  },
+  "BRD-AU-4": {
+   "desc": "No concurrent-access lock: two users must not open the same AU at once",
+   "impl": "Add a simulated \"being edited by ...\" banner that disables Save, behind a review chip",
+   "sev": "Sedang",
+   "src": "01_AU p.14-15 #5 Variation 2"
+  },
+  "BRD-AU-5": {
+   "desc": "Submit for Approval does not check mandatory fields or empty scope",
+   "impl": "Add a per-collection pre-submit check (Nama, Tipe, at least one Business Cycle for ICoFR types) that blocks Submit with an error toast",
+   "sev": "Sedang",
+   "src": "01_AU p.15-16 #6 Variation, p.20 #13 Variation 1"
+  },
+  "BRD-AU-6": {
+   "desc": "Admin Reset is offered in every status except New; the BRD resets only In Review to New",
+   "impl": "Show Reset only while the record is In Review (or a step is pending)",
+   "sev": "Rendah",
+   "src": "01_AU p.21-22 #15"
+  },
+  "BRD-DCP-1": {
+   "desc": "Rincian Hasil Pengujian DCP Tidak Efektif needs the same data items per cycle",
+   "impl": "Reuse the BRD-LHA-2 table for DCP KKPTs.",
+   "sev": "Sedang",
+   "src": "09_DCP Lampiran p.38"
+  },
+  "BRD-KKPA-1": {
+   "desc": "No single-user lock: two users opening the same KKPA (or MAPA from the KKPA) must get an error",
+   "impl": "Show a simulated \"being edited by <user>\" lock banner on the KKPA record and say the rule applies to every record (candidate for an X- ID).",
+   "sev": "Sedang",
+   "src": "04_KKPA p.19 #1 Variation; p.23 #5"
+  },
+  "BRD-KKPA-2": {
+   "desc": "Uploaded population is never shown as a table and no sample rows can be picked and stored (ToD and ToE)",
+   "impl": "Add an illustrative population grid with a select column whose picked rows feed the \"Data Sampel\" rows of the attribute grid (pairs with M4-18).",
+   "sev": "Sedang",
+   "src": "04_KKPA p.30-31 #13, #14; p.50 #34, #35; Lampiran p.83, p.89"
+  },
+  "BRD-KKPA-3": {
+   "desc": "ToD/ToE finalisation lacks: warning when KKPA scope differs from current AU or Master Data, error when a sub-cycle, business process, control or IT asset is inactive in MD, and (ToE) error when the Year-End sheet is undocumented",
+   "impl": "Run a pre-submit check on the KKE that lists mismatches as warnings and inactive MD items and a missing Year-End as blockers.",
+   "sev": "Sedang",
+   "src": "04_KKPA p.33-35 #17 Var 2-3; p.55-57 #41 Var 2, 4"
+  },
+  "BRD-KKPA-4": {
+   "desc": "Sample locations are not limited to units mapped to the control owner in MD Unit Kerja, the ToD location has no Control Owner default, and PIC has no default from MD",
+   "impl": "Filter the Divisi/Wilayah list by the control owner's mapping and prefill PIC from the unit's master record, still editable.",
+   "sev": "Sedang",
+   "src": "04_KKPA p.50-52 #36, #37; Lampiran p.84, p.88"
+  },
+  "BRD-KKPA-5": {
+   "desc": "ToE results are not kept per location: the BRD generates one Interim and one Year-End sub-sheet for each registered location",
+   "impl": "Store interim and year-end results per entry of `lokasi` and render one tab pair per location, with the KKE conclusion rolled up across locations.",
+   "sev": "Tinggi",
+   "src": "04_KKPA p.53 #38, #40; Lampiran p.88"
+  },
+  "BRD-KKPA-6": {
+   "desc": "For an ineffective ToE of an ITAC or ITGC control, the ATA must record all affected application names",
+   "impl": "Make Aplikasi a multi-select on ToE rows when the conclusion is Tidak Efektif and the control is ITAC or ITGC.",
+   "sev": "Rendah",
+   "src": "04_KKPA p.53-54 #40"
+  },
+  "BRD-KKPA-7": {
+   "desc": "Cancel ToE does not reset \"KKE ToE Generated\" to No or the control status to \"ToD Approved\", so the ToE cannot be generated again",
+   "impl": "On ToE cancel, set the source ToD `toeGenerated` to Tidak and the KKPA control status to ToD Approved, and warn if KKPTs are linked.",
+   "sev": "Tinggi",
+   "src": "04_KKPA p.58-59 #43"
+  },
+  "BRD-KKPA-8": {
+   "desc": "ToE General Information: ATA should be adjustable, Jumlah Penambahan Sampel should be computed, Jumlah Sampel Bermasalah should be derived from results rather than typed",
+   "impl": "Derive Bermasalah and Penambahan from the sample rows once BRD-KKPA-2 exists, and allow an ATA reassignment select.",
+   "sev": "Rendah",
+   "src": "Lampiran p.86-87"
+  },
+  "BRD-KKPA-9": {
+   "desc": "KKE General Information value lists differ from Lampiran: Sifat Pelaksanaan lacks plain ITDM and uses SOP labels, Preventif/Detektif shown in English, Asersi \"Valuation\" and \"RO\" instead of V/A and R&O",
+   "impl": "Keep the SOP values but add a chip stating the mapping to the BRD Lampiran labels.",
+   "sev": "Rendah",
+   "src": "04_KKPA Lampiran p.82"
+  },
+  "BRD-KKPT-1": {
+   "desc": "Likelihood score for a ToD finding is entered by hand, and Catatan Penilaian Kemungkinan Kejadian is an input; neither can be entered",
+   "impl": "Add a 1-5 select for Skor Kemungkinan when Tipe Defisiensi is OD and make the Catatan an EditText.",
+   "sev": "Sedang",
+   "src": "05_KKPT p.17-20 req 6, Lampiran p.41-42"
+  },
+  "BRD-KKPT-2": {
+   "desc": "Rekomendasi creation takes no PIC Client Owner (hard-coded user) and no Action Plan carries a \"PIC Action Plan Owner\" defaulted from it and editable",
+   "impl": "Add a PIC Client Owner picker to RekDialog and a PIC Action Plan Owner field on the AP prefilled from it.",
+   "sev": "Sedang",
+   "src": "05_KKPT p.22 req 10"
+  },
+  "BRD-KKPT-3": {
+   "desc": "Reset status is offered to Admin only; every BRD gives it to KTA/Admin",
+   "impl": "Show Reset to KTA as well as ADM while the record is In Review.",
+   "sev": "Sedang",
+   "src": "05_KKPT req 15 p.29-30; 06_RPM req 8, 16, 23; 07_PTD req 9, 28; 08_LHA req 6, 16; 09_DCP req 4, 13"
+  },
+  "BRD-KKPT-4": {
+   "desc": "Submit for Approval runs no mandatory-field check (BRD Variation 1 on every finalisation; LHA Interim finalisable only when the sections before Tingkat Defisiensi are filled)",
+   "impl": "Let each record page pass a required-field list to Approval and block Submit with an error listing the empty fields.",
+   "sev": "Sedang",
+   "src": "05_KKPT req 13 p.27-28; 07_PTD req 7, 26; 08_LHA req 4, 14 and Lampiran p.44; 09_DCP req 2, 11"
+  },
+  "BRD-KKPT-5": {
+   "desc": "Per-impact fields (Dampak and Uraian per jenis) should be active only when that Jenis Dampak is ticked; Upah Pokok and Pendapatan disable each other",
+   "impl": "Render per-jenis rows only for ticked jenis and disable the other money field once one is filled.",
+   "sev": "Rendah",
+   "src": "05_KKPT Lampiran p.40-41"
+  },
+  "BRD-KKPT-6": {
+   "desc": "NDPR rows in KKPT Historikal Monitoring should be hyperlinks that open the NDTPR sub-form (Respons Terhadap NDPR) for the Maker Client",
+   "impl": "Link each NDPR row to the same NdtprDialog used in Monitoring.tsx.",
+   "sev": "Rendah",
+   "src": "05_KKPT Lampiran p.43; 06_RPM req 35 p.45"
+  },
+  "BRD-LHA-1": {
+   "desc": "Draft LHA and SHA should open with standard text and defaults from MAPA/PAT/PTD (Ruang Lingkup with business processes and controls; SHA pihak dituju, periode, exit meeting date, tujuan)",
+   "impl": "Prefill these fields from the MAPA and PTD at creation and keep them editable.",
+   "sev": "Sedang",
+   "src": "08_LHA req 3 p.15-17, Lampiran p.41-45; 09_DCP req 1 p.12-13"
+  },
+  "BRD-LHA-2": {
+   "desc": "Rincian Hasil Pengujian Rancangan / Operasi Tidak Efektif must carry the Lampiran data items (sample count, deficiency count, affected attribute, divisi, PIC sampel, kondisi, root cause and recommendation per People/Process/System, remediation commitment) per cycle, taken from the KKPA Interim or Year-End line",
+   "impl": "Extend the KKPT tables with these columns, grouped by cycle, filtered by the LHA period.",
+   "sev": "Sedang",
+   "src": "08_LHA Lampiran p.43-44"
+  },
+  "BRD-MAPA-1": {
+   "desc": "Manning Analysis inputs (target mandays, % per level, minutes per sample, planning and reporting time) and the worksheet formulas a to q are not built; the GapNote wrongly says no formula exists",
+   "impl": "Add the Perform Manning Analysis sub-form and compute items a to q per BRD, then correct the GapNote text",
+   "sev": "Tinggi",
+   "src": "03_MAPA p.42-45 #22; p.86 Lampiran Manning"
+  },
+  "BRD-MAPA-10": {
+   "desc": "Control list has no view-only hyperlink to MD Kontrol",
+   "impl": "Link the control id to `/icofr/ref/ctl/{id}`",
+   "sev": "Rendah",
+   "src": "03_MAPA p.32 #15"
+  },
+  "BRD-MAPA-11": {
+   "desc": "Rincian Temuan Audit must list only KKPT with status \"Belum Memadai\"",
+   "impl": "Filter on remediation status not adequate, or label the list as all findings and note the BRD rule",
+   "sev": "Sedang",
+   "src": "03_MAPA p.88 Lampiran note"
+  },
+  "BRD-MAPA-12": {
+   "desc": "Latar Belakang, Tujuan and Sumber Informasi must default from the PAT (rich text, editable)",
+   "impl": "Copy `p.latar`, the PAT tujuan and `p.sumber` into the new MAPA",
+   "sev": "Rendah",
+   "src": "03_MAPA p.77 Lampiran"
+  },
+  "BRD-MAPA-13": {
+   "desc": "Single-editor lock: the same MAPA cannot be edited by two users at once",
+   "impl": "Show a simulated \"being edited by\" banner; likely shared with the other BRDs, so one cross-BRD ID may be better (INFERRED)",
+   "sev": "Rendah",
+   "src": "03_MAPA p.19 #3"
+  },
+  "BRD-MAPA-14": {
+   "desc": "Picker behaviour: Register Anggota Tim Audit takes several ATA at once; Create New KKPA lists only the chosen auditor's controls",
+   "impl": "Make Nama ATA multi-select and filter CtlPick by the picked auditor",
+   "sev": "Rendah",
+   "src": "03_MAPA p.77, p.83-84 Lampiran"
+  },
+  "BRD-MAPA-15": {
+   "desc": "Justification uploads: file type and size limits per BRI policy, error on invalid file, file kept with the request",
+   "impl": "Validate extension and size in FilePick and store the name on the removal record; likely cross-BRD (INFERRED)",
+   "sev": "Rendah",
+   "src": "03_MAPA p.24-26 #8, p.33-35 #17, p.56-57 #33"
+  },
+  "BRD-MAPA-2": {
+   "desc": "Finalisation checks missing: warning on mismatch with AU or Master Data, error for inactive SC/BP/control/IT asset in MD, error while a scope removal is In Review, send finalised MAPA to other KTA",
+   "impl": "Run a pre-submit checklist on the MAPA that blocks on inactive scope or pending removals and warns on mismatch",
+   "sev": "Sedang",
+   "src": "03_MAPA p.53-55 #31 Var 2-4"
+  },
+  "BRD-MAPA-3": {
+   "desc": "Scope add/remove guards: block BP add or removal while its SC removal is In Review; error when removing scope that still has generated controls; warning when the object is still in MD at the same or lower version; log of additions",
+   "impl": "Add the three checks as toasts in the dialogs and decide with BRI whether Var 4 (refuse) or the cascade wins",
+   "sev": "Sedang",
+   "src": "03_MAPA p.21-27 #7 Var 2, #8 Var 4-6"
+  },
+  "BRD-MAPA-4": {
+   "desc": "Applications per MAPA: add and remove applications with the ITAC rule (BP, risk, control, IT asset mapping) and ITGC rule (apps chosen for ITAC controls); PAT application list as source",
+   "impl": "Store an application list per MAPA control and make the Aplikasi branches real pickers with the two rules",
+   "sev": "Tinggi",
+   "src": "03_MAPA p.31-37 #14, #17, #18; p.80-81 L-26, L-28"
+  },
+  "BRD-MAPA-5": {
+   "desc": "Auditor assignment: KTA must be selectable besides ATA, and reassignment must fail when the control sits in a KKPA with a non-Canceled ToD/ToE",
+   "impl": "Add KTA to the options and reuse the live-KKE check before saving",
+   "sev": "Sedang",
+   "src": "03_MAPA p.45-46 #23"
+  },
+  "BRD-MAPA-6": {
+   "desc": "Jadwal validations: backdated dates rejected, mandatory dates, change log",
+   "impl": "Add the backdate and mandatory checks to `save` and log the change",
+   "sev": "Rendah",
+   "src": "03_MAPA p.37-39 #19"
+  },
+  "BRD-MAPA-7": {
+   "desc": "Dokumen MAPA incomplete and not downloadable: sumber informasi, control owner, metode, risiko, justifikasi, daftar penugasan (KKPA), anggaran, jadwal",
+   "impl": "Add the missing sections from data already in the store and a Download (print to PDF) action",
+   "sev": "Sedang",
+   "src": "03_MAPA p.51-53 #30"
+  },
+  "BRD-MAPA-8": {
+   "desc": "SPA and SPPA must be editable rich text with defaults: SPA with scope objects and control owners, SPPA with control owners as recipients",
+   "impl": "Prefill editable text fields from the MAPA and keep them per MAPA until sent to DiO",
+   "sev": "Sedang",
+   "src": "03_MAPA p.63-65 #41; p.87"
+  },
+  "BRD-MAPA-9": {
+   "desc": "Create Additional Control lacks Risiko mapping, BC and SC dropdowns, Control Owner dropdown, log",
+   "impl": "Add SC and risk pickers limited to MAPA scope, an owner dropdown, and a history entry",
+   "sev": "Sedang",
+   "src": "03_MAPA p.68-70 #45; p.82 L-30, L-31, L-33, L-37"
+  },
+  "BRD-MD-1": {
+   "desc": "Master-data maintenance lifecycle is absent: no create/edit form, no save as draft, no deactivate/reactivate with justification and unmap-first check, no Lookup mapping or unmapping, no mandatory, mapping or duplicate validation on submit; only BC and Kontrol have an approval card, the other eight entities have none although the BRD gives each the same 15-row lifecycle",
+   "impl": "First ask BRI whether BRISMA maintains master data or only reads IRMS/HR (the 30 Nov MoM plans IRMS integration for Q2 2027); if it maintains them, add one generic record page and form for all ten entities, with Deactivate/Reactivate reusing `planning/Au.tsx` `ActiveDialog` and the `md` workflow for each collection",
+   "sev": "Tinggi",
+   "src": "BRD 10 #5-#14 (p.10-20), same rows in 11-19; Lampiran \"Button Lookup\" rows"
+  },
+  "BRD-MD-2": {
+   "desc": "Eight entities have no record page, so the BRD Information fields (Nomor, Status, Deskripsi) and the view-only mapping sub-sections (SC to BP, BP to Risiko, Risiko to Kontrol, UK and Divisi to Kontrol, Divisi to UK, IT Asset to Kontrol, FSLI to Kontrol) are not shown; Status Aktif is not shown or filterable on any list",
+   "impl": "Make every tab row open a read-only record with the Lampiran Information block and its parent and child lists, and add Status to each list's fields",
+   "sev": "Sedang",
+   "src": "BRD 11-19 Lampiran 1 (p.20-26), \"Catatan: ... sub-section ... view only\""
+  },
+  "BRD-MD-3": {
+   "desc": "Process hierarchy links are many-to-many in the BRD and SOP but single-valued in the prototype: BP looks up one or more risks and the risk shows a list of BPs; the SOP lets a risk be reused across processes; SC and BP also show a list of parents (INFERRED many-to-many)",
+   "impl": "Store BP-to-risk as a list (with RCL-5's risk-to-control list); ask BRI whether SC and BP may sit under more than one parent before changing those",
+   "sev": "Tinggi",
+   "src": "BRD 12 Lampiran p.25 (Lookup Risiko, \"daftar Sub-Cycle\"); BRD 13 Lampiran p.26 (\"daftar Business Process\"); BRD 11 p.25 (\"daftar business cycle\"); M6 p.21"
+  },
+  "BRD-MD-4": {
+   "desc": "Control to Unit Kerja mapping is missing; the BRD makes it mandatory before submit and shows the controls on each Unit Kerja and Divisi record",
+   "impl": "Add `unitKerja: string[]` to the control, show it on the control record and list the controls on UK and Divisi; align with RCL-11 location and M4-8 auditing unit",
+   "sev": "Tinggi",
+   "src": "BRD 14 #12 (p.16-17), #14 error, Lampiran p.29; BRD 15 p.25-26, BRD 16 p.22 (Kontrol sub-section)"
+  },
+  "BRD-MD-5": {
+   "desc": "Stakeholder fields missing: Business Cycle Owner, Business Process Manager and Owner, Risk Manager, Business Unit Manager (UK), PIC Divisi/Kantor Cabang, PIC Auditor (Kontrol)",
+   "impl": "Add the owner fields as user links on each entity and show them on the record; leave Business Unit to B9",
+   "sev": "Sedang",
+   "src": "BRD 10 #9 and Lampiran p.25; BRD 12 #9, p.25; BRD 13 #9, p.25; BRD 15 p.25; BRD 16 #9 p.13, p.22; BRD 14 #9 p.15"
+  },
+  "BRD-MD-6": {
+   "desc": "Historikal Audit on Unit Kerja and Divisi/Kantor Cabang: Nomor MAPA, Tahun Audit and an aggregated audit profile across the unit's controls",
+   "impl": "Derive the MAPA list and an aggregate of ToD/ToE results from the unit's controls (needs BRD-MD-4); label the aggregate formula as a proposal until BRI defines it",
+   "sev": "Sedang",
+   "src": "BRD 15 Lampiran p.25; BRD 16 Lampiran p.22"
+  },
+  "BRD-MD-7": {
+   "desc": "Source system is labelled IRMS on all ten tabs (\"Sync from IRMS\", \"Sumber data: IRMS\"), but the BRD takes Unit Kerja, Divisi and IT Asset from an unnamed external system and User from HRIS; the SOP puts only the RCL in IRMS",
+   "impl": "Make the source label and the sync button per entity (IRMS for BC to Kontrol and FSLI, \"sistem eksternal\" for UK, Divisi, IT Asset, HRIS or BRISTARS for User per B6)",
+   "sev": "Rendah",
+   "src": "BRD 15 p.25, 16 p.22, 18 p.24 (\"data dari sistem eksternal\"); BRD 17 p.5, p.9 (HRIS); M6 p.38"
+  },
+  "BRD-MD-8": {
+   "desc": "Approved master-data changes must notify PIC Lini 3",
+   "impl": "Add an addressed notice \"Perubahan master data\" to the Lini 3 roles (MA, KTA) on final approval; confirm who PIC Lini 3 is",
+   "sev": "Rendah",
+   "src": "BRD 10 #15 (p.20); same last row in 11-16, 18, 19"
+  },
+  "BRD-PAT-1": {
+   "desc": "During the PAT stage each MAPA project is finalised by HOA and approved by Kadiv HOA, and the PAT becomes Validated by HOA automatically once all its MAPA projects are Approved. The prototype has a manual Kadiv HOA approval on the PAT and runs each MAPA through MA then Internal Audit Head (BRD 03). BRD 02 and BRD 03 disagree on the MAPA approver",
+   "impl": "Chip the PAT approval with this conflict, and either derive Validated by HOA in a `mapa` approve hook when all projects are Approved or record a decision that the manual step stands.",
+   "sev": "Tinggi",
+   "src": "02_PAT p.50-55 #33, #34, #38; 03_MAPA chain in seed workflows.mapa"
+  },
+  "BRD-PAT-2": {
+   "desc": "Manning worksheet formulas not applied: Total Sampel per frequency, Jam = sampel x menit / 60, Mandays = Jam / 8, Total = Mandays + planning and reporting, Manhours = Mandays x 8, auditors per year = manhour per FTE; Estimasi Mandays and Kebutuhan ATA on the header should come from this result",
+   "impl": "Compute the columns from the BRD formulas with illustrative per-frequency sample counts and route the header estimates from the manning result.",
+   "sev": "Sedang",
+   "src": "02_PAT p.56-58 #40; p.68 Lampiran (Estimasi Total Mandays, Estimasi Kebutuhan ATA)"
+  },
+  "BRD-PAT-3": {
+   "desc": "PAT scope can still be changed while the PAT is In Review or Approved: Create Scope Audit, Add Sub-Cycle, Remove Sub-Cycle are shown to TLASQ regardless of status",
+   "impl": "Gate scopeActs on canEdit (and allow removal requests only where the BRD intends, INFERRED after approval) and show the lock note.",
+   "sev": "Sedang",
+   "src": "02_PAT p.38-39 #20 (lock while In Review, Variation 6)"
+  },
+  "BRD-PAT-4": {
+   "desc": "Submit for Approval runs no PAT blockers: pending sub-cycle removal In Review, sub-cycle inactive in AU or MD, mandatory fields",
+   "impl": "Add a pre-submit checklist for the PAT (same pattern as the KKPA-10 checklist) that lists blocking removals and inactive sub-cycles.",
+   "sev": "Sedang",
+   "src": "02_PAT p.37-39 #20 Variations 1, 4, 5"
+  },
+  "BRD-PAT-5": {
+   "desc": "Upload New PAT never creates a PAT: the BRD wants a draft PAT with status New, an auto number and the uploaded fields mapped",
+   "impl": "After a clean simulated check, create a New PAT from a fixed sample and open it.",
+   "sev": "Rendah",
+   "src": "02_PAT p.26-27 #10; p.25-26 #9"
+  },
+  "BRD-PAT-6": {
+   "desc": "Single-editor lock: two users must not edit the same PAT or the same MAPA grouping at once",
+   "impl": "Show a simulated \"being edited by\" banner; note it as a cross-module rule (AU #5 has the same requirement).",
+   "sev": "Rendah",
+   "src": "02_PAT p.22-23 #5 Variation 2; p.44 #28 Variation 1"
+  },
+  "BRD-PAT-7": {
+   "desc": "Backdated milestone dates must be rejected",
+   "impl": "Reject a start date before today when HOA saves the schedule of a New MAPA.",
+   "sev": "Rendah",
+   "src": "02_PAT p.47-48 #31 Variation 1"
+  },
+  "BRD-PAT-8": {
+   "desc": "Create Project needs Select All, and a sub-cycle already in a MAPA of another PAT must give an error",
+   "impl": "Add a select-all tick to PickTable and check all MAPAs for the sub-cycle.",
+   "sev": "Rendah",
+   "src": "02_PAT p.43-44 #28"
+  },
+  "BRD-PTD-1": {
+   "desc": "Financial Risk rows are pre-populated from the MD Kontrol to MD FSLI mapping for the KKPE's controls, and Nomor FSLI in Add Financial Risk is limited to the chosen control's mapping",
+   "impl": "Seed `fin` from the control-FSLI mapping on Generate KKPE and filter the FSLI select by control.",
+   "sev": "Sedang",
+   "src": "07_PTD req 6 p.15-17; Lampiran p.47-48"
+  },
+  "BRD-RPM-1": {
+   "desc": "Checker Client and Signer Client are two people (Checker chosen by PICO, Signer automated) and two approval layers; prototype merges them into one \"Checker & Signer Client\"",
+   "impl": "Split into Checker Client and Signer Client steps, with Signer defaulted from MD Unit Kerja, after confirming with BRI.",
+   "sev": "Tinggi",
+   "src": "06_RPM req 2, 7 p.17-23; Lampiran p.54-55 (INFERRED that they are sequential layers)"
+  },
+  "BRD-RPM-2": {
+   "desc": "Maker Client is chosen per action plan, with a reminder when allocation is incomplete; prototype allocates one maker per recommendation",
+   "impl": "Make allocation a per-AP table and show a reminder item to the PICO while any AP has no maker.",
+   "sev": "Sedang",
+   "src": "06_RPM req 3 p.18-19"
+  },
+  "BRD-RPM-3": {
+   "desc": "Upload of supporting documents for the client follow-up and the auditor evaluation, with format and size checks",
+   "impl": "One attachment list with a simulated upload that rejects a wrong type or oversize file.",
+   "sev": "Sedang",
+   "src": "06_RPM req 6 p.20-22, req 14 p.26-28; Lampiran p.56"
+  },
+  "BRD-RPM-4": {
+   "desc": "An approved negotiation must change the action plan's uraian and/or deadline",
+   "impl": "On NR approval, write uraianBaru and tenggatBaru to the AP and log the change.",
+   "sev": "Tinggi",
+   "src": "06_RPM req 21 p.32-34 (INFERRED that the change applies on approval)"
+  },
+  "BRD-RPM-5": {
+   "desc": "\"Tidak Memadai\" keeps the AP's previous status; prototype forces \"Sedang Dalam Tahap Remediasi\"",
+   "impl": "Leave `a.remediasi` unchanged when Kesimpulan is Tidak Memadai.",
+   "sev": "Rendah",
+   "src": "06_RPM req 19 p.31-32"
+  },
+  "BRD-RPM-6": {
+   "desc": "AP Judul, Uraian and Estimasi are editable by Maker Auditor only; prototype lets the Maker Client edit them",
+   "impl": "Make those fields editable for ATA and read-only for the Maker Client, who keeps the follow-up field.",
+   "sev": "Sedang",
+   "src": "06_RPM Lampiran p.56"
+  },
+  "BRD-RPM-7": {
+   "desc": "Generating an NDTPR is the Maker Client's action; any role can press it",
+   "impl": "Show the button only to MKC.",
+   "sev": "Rendah",
+   "src": "06_RPM req 35 p.45"
+  },
+  "C1": {
+   "desc": "Nama level beda: SOP pakai \"Sub-Business Cycle\", \"Proses\", \"Sub-Proses\", \"Aktivitas\", BRD pakai \"Sub-Cycle\", \"Business Process\" (06_M6 hal. 20 vs 11_SC, 12_BP). SOP juga mengutip hierarki RCM Internal Audit \"Mega Proses, Major Proses, Code Sub Major Proses, Sub Major Proses, Risk BRI, Control BRI\" (06_M6 hal. 10).",
+   "impl": "Tetapkan satu set label dan tampilkan pemetaannya. INFERRED: Business Process di BRD = Proses (L3) di SOP.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "C11": {
+   "desc": "Siapa yang menilai risiko: SOP bilang scoring di luar RCL dan dilakukan owner (06_M6 hal. 25), walau kolom 21 \"Penilaian Risiko\" ada (06_M6 hal. 53). Body BRD bilang Admin isi likelihood/impact lalu sistem hitung rating (13_RSK hal. 14), tapi Lampiran BRD menandainya Disabled dari Lini 2 (13_RSK hal. 25).",
+   "impl": "Di prototype, skor risiko diperlakukan sebagai nilai impor yang read-only.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "C13": {
+   "desc": "Kepemilikan atribut kontrol: menurut SOP, Control Owner yang menulis dan unit risiko yang memvalidasi; menurut BRD, Admin BRISMA yang mendaftarkan.",
+   "impl": "Bedakan \"atribut RCL\" (impor) dengan \"atribut uji audit\" (dibuat auditor).",
+   "sev": "Sedang",
+   "src": ""
+  },
+  "C2": {
+   "desc": "Format kode: SOP pakai R.TK.TK.1, R.KR.MIC.2, MC.MR.MR.1, ITAC.KR.SME.3 (06_M6 hal. 18-19), sedangkan BRD pakai Kode free-text plus Nomor auto increment (10_BC hal. 20, 25).",
+   "impl": "Kode dummy dibuat dengan format SOP, Nomor tetap dipakai sebagai ID internal.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "C3": {
+   "desc": "SOP internal inconsistencies on codes: draft note \"Cantumkan contoh struktur kode ... RSK.UKO.001 vs CTL.UKD.001\" left in text; example `ITAC.KR.SME` uses SME, not in the segment list (MIC, CON, COR, SML, MED, COM); `R.KR.MIC.2` example labelled 3 (`06_M6` p.17-19)",
+   "impl": "Use only codes that follow the table; raise the SME/SML ambiguity as a clarification",
+   "sev": "Sedang",
+   "src": "GAP_01"
+  },
+  "C4": {
+   "desc": "Istilah skala likelihood beda: BRD pakai \"Sangat Ringan, Ringan, Menengah, Tinggi, Sangat Tinggi\" untuk likelihood dan impact (13_RSK hal. 25-26). SOP pakai istilah itu untuk impact, tapi likelihood-nya \"Sangat Rendah, Rendah, Sedang, Tinggi, Sangat Tinggi\" (05_M5 hal. 86-87; \"Sedang\" ada di baris yang terpotong saat ekstraksi).",
+   "impl": "Untuk likelihood, pakai label dari SOP.",
+   "sev": "Sedang",
+   "src": ""
+  },
+  "C6": {
+   "desc": "Istilah tipe kontrol: SOP memisahkan Nature (Manual/Otomatis/ITDM-EUC/ITDM-IPE/MRC), Control Type (Preventive/Detective), dan Jenis Pengendalian otomatis (Automated Control/Automated Calculation/Restricted Access/Interface) (06_M6 hal. 54-55). \"Tipe Kontrol\" di BRD mencampur semuanya: Automated Calculation, Automated Control, Automatic, Interfaces, ITAC, ITDM, Manual, Manual-ITDM (14_KTR hal. 27).",
+   "impl": "Modelkan jadi tiga field terpisah seperti di SOP.",
+   "sev": "Tinggi",
+   "src": ""
+  },
+  "C8": {
+   "desc": "Risk Impact categories: SOP 9 (Finansial, Financial Reporting, Disclosure, Kepatuhan, Hukum, Reputasi, Kinerja Unit Kerja, TI, K3) (`06_M6` p.53); BRD 6 (Financial, Operational, Compliance, Reputation, CIA data, HSE) (`13_RSK` p.25)",
+   "impl": "Use SOP list; Financial Reporting and Disclosure are the ICoFR-relevant ones BRD drops",
+   "sev": "Sedang",
+   "src": "GAP_01"
+  },
+  "C9": {
+   "desc": "Where IT asset attaches: SOP to the risk (digital risk component) (`06_M6` p.24, p.50); BRD to the control (`14_KTR` p.29)",
+   "impl": "Allow both links or state the choice",
+   "sev": "Sedang",
+   "src": "GAP_01"
+  },
+  "D-1": {
+   "desc": "Seluruh modul LHA DCP belum ada simulasi UI-nya.",
+   "impl": "Pakai ulang editor LHA-03 dengan Tipe Laporan = DCP dan set section yang lebih sedikit.",
+   "sev": "Tinggi",
+   "src": "workbook sheet list"
+  },
+  "D-2": {
+   "desc": "SHA DCP mengambil \"jumlah temuan per kategori (CD/SD/MW)\" dari PTD, padahal PTD cuma memproses KKPT Non-DCP.",
+   "impl": "Untuk DCP, field-nya dikosongkan atau diisi \"tidak berlaku\", dan diangkat sebagai pertanyaan.",
+   "sev": "Tinggi",
+   "src": "09_LHA-DCP p.13, p.39 vs 07_PTD p.7, p.15"
+  },
+  "D-3": {
+   "desc": "Generate location: \"Generate LHA DCP\" on menu MAPA (appendix) vs \"Generate LHA\" on menu LHA for the final (req 10)",
+   "impl": "Draft generated from MAPA, final from LHA",
+   "sev": "Rendah",
+   "src": "09_LHA-DCP p.36 vs p.20"
+  },
+  "D-5": {
+   "desc": "Four final approver roles vs Approver 1-2 in sub-form; narrative p.7 lists only KAI at the last step while p.8 and req 17 add Kepala SKAI",
+   "impl": "Same 4-step final chain as LHA-YE",
+   "sev": "Sedang",
+   "src": "09_LHA-DCP p.7-8, p.22, p.35"
+  },
+  "DAN-1": {
+   "desc": "Danantara's FY2026 criteria for Lini 3's ToD (limited assurance on design effectiveness): request CSA and Lini 2 validation results, walk through every in-scope process, reperform Lini 2's tests on the same sample, skip until fixed when CSA or validation says ineffective, weigh homogeneity and SOC reports.",
+   "impl": "Covered by M4-5; this marks the external driver.",
+   "sev": "Tinggi",
+   "src": "Danantara SR.500/DI-DAM/MDF/2026 Lampiran 1"
+  },
+  "DAN-2": {
+   "desc": "BUMN report deficiencies from operating-effectiveness tests separately, and disclose SD and MW to Danantara for standalone and consolidated reporting.",
+   "impl": "A separate SD/MW listing from the Year-End LHA; confirm the format with BRI.",
+   "sev": "Sedang",
+   "src": "Danantara SR.500/DI-DAM/MDF/2026 items 4-5"
+  },
+  "K-1": {
+   "desc": "\"Kriteria\" temuan itu item analisis wajib dan ada sebagai section di Dokumen KKPT, tapi field-nya tidak ada di lampiran BRD maupun di UI.",
+   "impl": "Tambah text area \"Kriteria\" di sebelah Kondisi Defisiensi, dan tandai sebagai open question ke BRI.",
+   "sev": "Tinggi",
+   "src": "05_KKPT p.7, req 4 p.13, p.26 item g; absent from p.38-43; absent from UI KKPT"
+  },
+  "K-10": {
+   "desc": "LOV \"Interim/Year End?\" di KKPT tidak punya field di BRD KKPT.",
+   "impl": "Simpan sebagai tag periode karena ini yang menentukan sumber data LHA Interim vs Year-End (08_LHA-YE hal. 43). Tandai INFERRED.",
+   "sev": "Sedang",
+   "src": "UI KKPT!B45/F45 shape; not in 05_KKPT p.38-43"
+  },
+  "K-15": {
+   "desc": "LOV Status KKPT (status remediasi) campur dengan status workflow (In Review, Approved, Rejected), Closed (RPM), dan \"Open\" (PTD).",
+   "impl": "Modelkan dua field: Status Dokumen (New/In Review/Approved/Rejected) dan Status Remediasi (Open/Sedang Dalam Tahap Remediasi/Tidak Dilakukan Remediasi/Remediasi Telah Selesai Dilakukan/Closed). INFERRED.",
+   "sev": "Tinggi",
+   "src": "05_KKPT p.38 vs p.7, p.29-32; 06_RPM p.10; 07_PTD p.15"
+  },
+  "K-16": {
+   "desc": "Kategori Temuan basis: average of impact and likelihood (req 7) vs \"tingkat kritikalitas pengendalian intern, nilai dampak, dan nilai kemungkinan kejadian\" (appendix)",
+   "impl": "Use average of the two in the prototype; log the question",
+   "sev": "Sedang",
+   "src": "05_KKPT p.21 vs p.39"
+  },
+  "K-17": {
+   "desc": "Non-financial score inputs: appendix says derived from \"Reputasi, Regulasi, Pelayanan, Strategis dan Hukum\", but Jenis Dampak list is Kepatuhan, Hukum, Reputasi, Kinerja Unit Kerja, Teknologi Informasi, Fraud",
+   "impl": "Follow the Jenis Dampak list (matches UI)",
+   "sev": "Sedang",
+   "src": "05_KKPT p.40; UI KKPT!B62..B89 follows the Jenis Dampak list"
+  },
+  "K-18": {
+   "desc": "Financial input label \"gross profit\" vs field \"Pendapatan\"",
+   "impl": "Label \"Pendapatan (Gross Profit)\"",
+   "sev": "Rendah",
+   "src": "05_KKPT p.18, p.40 vs p.40 field name; UI KKPT!B58 \"Pendapatan\""
+  },
+  "K-2": {
+   "desc": "\"Sumber temuan\" (auto) is named in req 1 but has no field in appendix or UI",
+   "impl": "Show read-only \"Sumber Temuan\" derived from Tipe Defisiensi (TOD/TOE), INFERRED",
+   "sev": "Sedang",
+   "src": "05_KKPT p.6, p.11-12; not in p.38-39; not in UI"
+  },
+  "K-20": {
+   "desc": "Who assigns Maker/Checker/Signer Auditor: KTA (req 11) vs \"Field ini hanya bisa diedit oleh Maker Auditor\"",
+   "impl": "Editable by KTA in prototype; flag",
+   "sev": "Sedang",
+   "src": "05_KKPT p.24-25 vs 06_RPM p.54"
+  },
+  "K-3": {
+   "desc": "Interaksi approval belum ada: sub-form Submit dengan Approver 1/2 dan justifikasi perubahan, catatan Approve/Reject, dan tampilan review notes.",
+   "impl": "Buat satu panel approval bersama (daftar approver, justifikasi, Approve/Reject, thread catatan) yang dipakai kelima proses.",
+   "sev": "Tinggi",
+   "src": "05_KKPT req 13-18 p.27-32, p.38; UI has only the Submit button (UI KKPT!M4 shape)"
+  },
+  "K-4": {
+   "desc": "Sub-form Reset KKPT dengan \"Change Approver Reason\" tidak digambar di UI.",
+   "impl": "Modal wajib isi alasan, status kembali dari In Review ke New.",
+   "sev": "Rendah",
+   "src": "05_KKPT req 15 p.29-30, p.38; UI only button (I4 shape)"
+  },
+  "K-5": {
+   "desc": "Audit rating recalculation on KKPA after MA approval has no screen or indicator",
+   "impl": "Show a toast or a \"Rating Audit diperbarui\" badge on the parent KKPA after approval",
+   "sev": "Sedang",
+   "src": "05_KKPT req 18-19 p.31-33"
+  },
+  "K-6": {
+   "desc": "Dokumen KKPT preview content (sections a-l) not simulated",
+   "impl": "Render a read-only document preview page from the KKPT data",
+   "sev": "Sedang",
+   "src": "05_KKPT req 12 p.25-26; UI button only (J4 shape)"
+  },
+  "K-7": {
+   "desc": "Fraud Analysis wajib secara kondisional, ada kunci satu editor, dan validasi tipe/ukuran file upload.",
+   "impl": "Tambah state validasi dan banner \"sedang dibuka oleh X\".",
+   "sev": "Rendah",
+   "src": "05_KKPT p.11-12, p.20"
+  },
+  "K-8": {
+   "desc": "Daftar kandidat NDPR harus difilter ke action plan berstatus \"Tidak Dilakukan Remediasi\" atau \"Sedang Dalam Tahap Remediasi\". Nomor surat DiO juga harus balik dan disimpan.",
+   "impl": "Filter daftar di pop-up, dan tambah kolom \"Nomor Surat DiO\" di tabel NDPR.",
+   "sev": "Sedang",
+   "src": "06_RPM req 31-33 p.42-44; UI list shows all action plans (UI KKPT!V6..X14), no DiO number column (C159..K159)"
+  },
+  "KKPA-1": {
+   "desc": "Approval dua level (KTA, lalu MA) untuk ToD, ToE dan KKPA, beserta reset dan review notes, belum ada. UI cuma punya \"Submit Review\" dan \"Submit For KKPA Finalization\".",
+   "impl": "Tambah mode approver untuk KKE ToD, KKE ToE dan KKPA (Approve, Reject, Notes), plus chip perubahan status.",
+   "sev": "Tinggi",
+   "src": "04_KKPA p.40-43, p.63-67, p.69-73"
+  },
+  "KKPA-10": {
+   "desc": "Label beda antara BRD dan UI: \"Upload Sampel ToD\" vs \"Upload sampel TOD\"; \"Select Data Sampel\" vs \"Select Sampel\"; \"Submit for Approval\" vs \"Submit for Review\"; \"Add Atribut Kontrol\" vs \"Add Attribute Control\"; \"Periode Penugasan (Start/End)\" vs \"Periode Awal/Akhir Penugasan\"; \"KKPE TOE\" vs \"KKE ToE\".",
+   "impl": "Pakai satu glossary. Label dari Lampiran BRD paling aman dipilih.",
+   "sev": "Rendah",
+   "src": "04_KKPA p.30-33, p.79-85; UI shapes"
+  },
+  "KKPA-11": {
+   "desc": "Pilihan Frekuensi Kontrol di KKPA beda dengan di MAPA dan dengan kolom manning analysis (misalnya Triwulan vs Kuartalan, dan opsi Ad Hoc).",
+   "impl": "Sama seperti PAT-9: satukan daftar pilihannya.",
+   "sev": "Sedang",
+   "src": "04_KKPA p.81, p.86-87; 03_MAPA p.82; PAT!U110"
+  },
+  "KKPA-12": {
+   "desc": "KTA review step at KKPA start (view team, decide removals) has no distinct UI state",
+   "impl": "Show the team (KTA, MA, ATA) in the header; reuse Remove Control",
+   "sev": "Rendah",
+   "src": "04_KKPA p.19-20 #2"
+  },
+  "KKPA-2": {
+   "desc": "Daftar status ToD: catatan UI KKPA!Q76 tidak memasukkan \"Canceled\", padahal BRD punya Canceled untuk ToD (hal. 26, 36). Catatan UI untuk ToE sudah memasukkannya.",
+   "impl": "Pakai 5 status untuk ToD dan ToE.",
+   "sev": "Sedang",
+   "src": "KKPA!Q76 vs KKPA!Q96; 04_KKPA p.26"
+  },
+  "KKPA-3": {
+   "desc": "Kesimpulan Year-End: UI menjadikan \"Kesimpulan Pengujian Year-End\" sebagai <<List of Value>> (manual), sedangkan BRD menjadikannya Disabled, otomatis dari hasil atribut. Kesimpulan atau catatan Interim tidak digambar sama sekali.",
+   "impl": "Kesimpulan dihitung otomatis di kedua tab, dan tab Interim ditampilkan dengan field yang sama.",
+   "sev": "Sedang",
+   "src": "KKPA!W290; 04_KKPA p.89-90"
+  },
+  "KKPA-4": {
+   "desc": "Daftar teknik sampling bertentangan di dalam BRD sendiri: #29 menyebut Random, Pemilihan sistematik, Monetary unit, Pemilihan sembarang, lainnya; Lampiran menyebut 10 teknik. LoV di UI kosong, dan rumus ukuran sampel ToE tidak ditemukan.",
+   "impl": "Pakai daftar 10 nilai dari Lampiran. Perhitungan ukuran sampel dibuat stub dengan tabel frekuensi yang bisa dikonfigurasi, tandai INFERRED.",
+   "sev": "Tinggi",
+   "src": "04_KKPA p.46 vs p.87; KKPA!AA230"
+  },
+  "KKPA-5": {
+   "desc": "Kolom \"Rating Audit\" di tabel scope, \"Kode Kontrol\" di sebelah \"Nomor Kontrol\" di daftar ToD/ToE, tombol \"Submit Populasi\", kolom \"Remarks\" di grid atribut, dan grid populasi \"Header Data\". Semuanya tidak ada di 04_KKPA.",
+   "impl": "\"Rating Audit\" dikosongkan atau disembunyikan (bobot rating ada di PAT, 02_PAT hal. 20). Kode dan Nomor Kontrol digabung jadi satu kolom.",
+   "sev": "Rendah",
+   "src": "KKPA!Q38, KKPA!F63, KKPA!AN120, KKPA!AF181"
+  },
+  "KKPA-6": {
+   "desc": "Jalur non-key control: kalau Hasil Key Control? = Non-Key Control, area ToD harus nonaktif dan cukup submit walkthrough saja. UI belum menampilkan kondisi ini.",
+   "impl": "Area ToD di-collapse kalau Non-Key dipilih, dan tombol Submit diaktifkan.",
+   "sev": "Sedang",
+   "src": "04_KKPA p.9-10, p.33, p.83"
+  },
+  "KKPA-7": {
+   "desc": "DCP path: a DCP KKPA skips ToD and goes straight to ToE (ToE activates on control status \"New\"). The UI shows only the Non-DCP sequence",
+   "impl": "When Tipe Pengujian = DCP, hide the ToD list and enable \"Generate WP TOE\" for New controls",
+   "sev": "Sedang",
+   "src": "04_KKPA p.9, p.45"
+  },
+  "KKPA-8": {
+   "desc": "Field yang belum ada di UI: \"Uraian KKPA\" (BRD #5, di Lampiran juga tidak ada), tombol \"Generate Dokumen KKPA\" (Lampiran), dan sub-form approver saat submit.",
+   "impl": "Tambah Uraian KKPA (text area) dan tombol Generate Dokumen KKPA.",
+   "sev": "Rendah",
+   "src": "04_KKPA p.23, p.79"
+  },
+  "KKPA-9": {
+   "desc": "Aturan validasi belum muncul di UI: penghalang finalisasi KKPA, total sampel per lokasi di bawah total ToE, sampel yang diuji kurang dari rencana, Cancel ToD diblok selama ToE aktif, dan peringatan KKPT.",
+   "impl": "Buat modal checklist sebelum submit yang menampilkan semua penghalangnya.",
+   "sev": "Sedang",
+   "src": "04_KKPA p.26-27, p.52, p.55-57, p.68-69"
+  },
+  "L-1": {
+   "desc": "Seluruh modul LHA Interim/Year-End belum ada simulasi UI-nya.",
+   "impl": "Desain dari BRD: editor laporan dengan tab per section, drawer approval, dan tombol Send.",
+   "sev": "Tinggi",
+   "src": "workbook sheet list"
+  },
+  "L-2": {
+   "desc": "Worksheet Rating Audit a-k belum ada UI-nya dan rumusnya ada di dokumen eksternal (KKPT 1.19.1).",
+   "impl": "Tabel mock statis dengan bobot placeholder, diberi label ILUSTRASI.",
+   "sev": "Tinggi",
+   "src": "08_LHA-YE p.14-15, 05_KKPT p.32-33"
+  },
+  "L-3": {
+   "desc": "Exit meeting: QR attendance, minutes, PIC ATA",
+   "impl": "Exit Meeting tab on MAPA with QR placeholder and attendee list",
+   "sev": "Sedang",
+   "src": "08_LHA-YE req 12 p.23-24"
+  },
+  "L-4": {
+   "desc": "Section \"Tingkat Defisiensi\" Year-End butuh Kode Tema Defisiensi, Rencana Ideal Skenario Kuantifikasi, Dampak Balance Sheet dan P&L, padahal PTD tidak menyimpan semua itu (PTD cuma simpan Amount dan Over/Under per FSLI, plus narasi Business/Other Risk).",
+   "impl": "Di prototype, field-field ini ditandai sebagai rich text manual, lalu diangkat sebagai pertanyaan sumber data.",
+   "sev": "Tinggi",
+   "src": "08_LHA-YE p.44-45 vs 07_PTD p.47-48"
+  },
+  "L-5": {
+   "desc": "Finding category vocabulary: SHA counts \"kategori temuan (CD/SD/MW)\" while KKPT Kategori Temuan is Major/Moderate/Minor",
+   "impl": "Show both: Kategori Temuan (KKPT) and Tingkat Defisiensi (PTD)",
+   "sev": "Sedang",
+   "src": "08_LHA-YE p.17, p.45 vs 05_KKPT p.21, p.39"
+  },
+  "L-7": {
+   "desc": "Generate location: menu MAPA (req 3, 13, appendix)",
+   "impl": "Generate on MAPA, edit and approve on LHA menu",
+   "sev": "Rendah",
+   "src": "08_LHA-YE p.15, p.24, p.40-41"
+  },
+  "L-8": {
+   "desc": "Final approval has 4 approver roles (KTA, MA, KAI, Kepala SKAI) but Submit sub-form defines only Approver 1 and 2",
+   "impl": "Approval drawer with 4 steps for final, 1 for draft",
+   "sev": "Sedang",
+   "src": "08_LHA-YE p.8, req 14 p.25-26 vs p.40"
+  },
+  "M4-1": {
+   "desc": "No ICoFR scoping-evaluation stage. Every Q2 SKAI evaluates Department ICOFR's scoping worksheet (advisory): KTA evaluates, MA reviews, the Nota Dinas Hasil Evaluasi is approved by MA then IAH. Six fixed sections: materiality, significant accounts, entities, processes, applications, discussion. Recommendations not taken up feed the ToD scope.",
+   "impl": "Add an 'Evaluasi Ruang Lingkup ICoFR' record before the Audit Universe, chain KTA, MA, IAH.",
+   "sev": "Tinggi",
+   "src": "SOP ICoFR Modul 4 Bagian 1 p.20-33; flow image step 2"
+  },
+  "M4-10": {
+   "desc": "Two exit meetings, after Interim and after Year-End testing, on the draft LHA, securing remediation commitments and RPM due dates. KTA leads; minutes and attendance are filed.",
+   "impl": "Two exit meetings per MAPA with an agreed-actions list; MA approval of the LHA waits for the exit meeting.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.57-58, 62, 67, 192, 196"
+  },
+  "M4-11": {
+   "desc": "The approved MAPA is presented to the team and minuted (Notulen Pembahasan Perencanaan Audit); the minutes are input to the SPA and SPPA.",
+   "impl": "Meeting type 'Audit planning briefing' required before sending to DiO.",
+   "sev": "Rendah",
+   "src": "Modul 4 p.42-43, 49"
+  },
+  "M4-12": {
+   "desc": "The SPA and SPPA go to the auditee and Department ICOFR at the latest at the entrance meeting, with the data request.",
+   "impl": "Recipients and a data-request list on the SPPA.",
+   "sev": "Rendah",
+   "src": "Modul 4 p.43"
+  },
+  "M4-13": {
+   "desc": "Lini 2 for ICoFR is 'Department ICOFR', working with the FMA Group.",
+   "impl": "Rename the Lini 2 role and unit; add FMA Group where scoping and object changes need it.",
+   "sev": "Rendah",
+   "src": "Modul 4 p.20-23, 36"
+  },
+  "M4-14": {
+   "desc": "Supervision is evidenced per stage; KTA reviews each paper against a checklist: scope matches the MAPA, every deviation is in the Matriks Defisiensi, sample and technique as set, root cause per deviation, review notes.",
+   "impl": "Short review checklist in the approve dialog, kept in the history.",
+   "sev": "Rendah",
+   "src": "Modul 4 p.58-60, 63"
+  },
+  "M4-15": {
+   "desc": "ToE sample size depends on frequency and control risk (Rendah/Sedang/Tinggi): Tahunan 1; Kuartalan 2/3/3; Bulanan 2/4/5; Mingguan 5/10/15; Harian 15/28/40; more than once a day 30/45/60; Ad Hoc by transactions; Otomatis 1 per scenario. Interpolation between rows; Q4 and December must be sampled; Interim plus Year-End must meet the total.",
+   "impl": "Replace the illustrative table with the SOP table, add a control risk level, compute the sample and show the working, warn on missing Q4/December.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.101-104; Juknis ICOFR BUMN Tabel 22"
+  },
+  "M4-16": {
+   "desc": "Four sampling methods: random, systematic (with interval), Monetary Unit Sampling, haphazard. The ToD sample may be reused in the ToE.",
+   "impl": "Four SOP values plus 'Other'; interval field for systematic; 'ToD sample reused' flag.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.106-107"
+  },
+  "M4-17": {
+   "desc": "The testing frequency list has eight values; Semesteran is not one of them.",
+   "impl": "Keep Semesteran in master data (the RCL has it); on the ToE treat it as an open question instead of a default of 2.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.101"
+  },
+  "M4-18": {
+   "desc": "ToE results are recorded per sample: one row per sample, a tick or cross per control attribute, an exception flag, then the conclusion and the reason.",
+   "impl": "Grid with samples as rows and attributes as columns; tested and failed counts derived from it.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.123; sample ToE working papers"
+  },
+  "M4-19": {
+   "desc": "Population validation: homogeneity (6 factors), completeness and accuracy when the population is not from the main system, who selected it, the selection criteria and test conditions.",
+   "impl": "A 'Population and sample' sub-section with those fields; completeness check mandatory when the source is not the main system.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.97-101, 121"
+  },
+  "M4-2": {
+   "desc": "Materiality and significance are missing: OM and PM, significant FSLI, significant business processes and applications. A significant application needs full ITGC.",
+   "impl": "Read-only 'Significant (Lini 2 scoping result)' on FSLI, Business Process and IT Asset; OM and PM on the scoping record.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.8-10, 20-22"
+  },
+  "M4-20": {
+   "desc": "Automated controls: one sample per scenario on the ToD; the ToE may rely on the ToD (test of one) only if ITGC/EUC are effective to period end and nothing has changed.",
+   "impl": "Scenario list on the ToD; a test-of-one option on the ToE with the two conditions.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.75-76, 101-108"
+  },
+  "M4-21": {
+   "desc": "ToD checks depend on the control type: ITGC (4 components), EUC (5 controls), IPE (by report type), MRC (5 factors).",
+   "impl": "A checklist chosen by the control's nature and level, below the generic points.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.72-75"
+  },
+  "M4-22": {
+   "desc": "The walkthrough compares with the RCM (frequency, key control); new or changed controls get a ToD; significant risk outside scope triggers a MAPA Perubahan.",
+   "impl": "Show the RCM values beside the result; 'Difference from RCM' field; link to propose an addendum.",
+   "sev": "Rendah",
+   "src": "Modul 4 p.70-71, 89"
+  },
+  "M4-23": {
+   "desc": "Agreed deficiencies go into a Matriks Defisiensi dan RPM (FSLI, value affected, deficiency type design/operating, root cause and plan per People/Process/System, deadline, agreed Y/N) and a Berita Acara Kesepakatan Defisiensi signed by the auditee Group Head and IAH (KTA reviews, MA approves, IAH ratifies).",
+   "impl": "A Matriks view per MAPA built from KKPT, recommendations and action plans; generate the BA with its chain.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.79-80, 93-94, 110, 131-138, 143-144"
+  },
+  "M4-24": {
+   "desc": "When a control is ineffective: evaluate a compensating control; for ITGC, assess the impact on dependent ITAC/ITDM controls; outsourced controls rely on a SOC 1 Type 2 report.",
+   "impl": "Compensating control and ITGC impact fields on 'Tidak Efektif'; optional SOC report block.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.76-78, 108-109"
+  },
+  "M4-25": {
+   "desc": "ITGC samples are prorated by application and change or user type, in proportion to the population.",
+   "impl": "A 'ITGC sample allocation' table from MD IT Asset, sum checked against the total.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.105-106, 124"
+  },
+  "M4-26": {
+   "desc": "KTA reviews the ToE design before the population is requested; Nota Dinas requests for population and supporting documents; review notes carry a follow-up status.",
+   "impl": "Review checkpoint, the two request letters, and a status on review notes.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.109-116"
+  },
+  "M4-27": {
+   "desc": "The SOP allows only Efektif / Tidak Efektif, yet the LHA lists controls with no transactions (ToE 'Effective, no population') and practice also uses 'cannot be concluded'.",
+   "impl": "Ask BRI before adding a value.",
+   "sev": "Rendah",
+   "src": "Modul 4 p.77, 108, 182-183"
+  },
+  "M4-28": {
+   "desc": "A repeated finding: same deficiency condition as an earlier period, same risk or control, same Control Owner.",
+   "impl": "Suggest 'Yes' when an earlier KKPT matches; the auditor confirms.",
+   "sev": "Rendah",
+   "src": "Modul 4 p.79, 109"
+  },
+  "M4-29": {
+   "desc": "DCP has its own working paper: population is the financial statements and the annual report, a PJD per report (FMA Group, Corporate Secretary), data contributors with disclosure checklist and sub-certification, attributes against controls ticked per cell.",
+   "impl": "One 'DCP testing paper' for DCP KKPAs instead of the ToD/ToE pair.",
+   "sev": "Tinggi",
+   "src": "Modul 4 Bagian 6 p.129-131, 142; DCP 2025 working paper"
+  },
+  "M4-3": {
+   "desc": "PAT audit objects must be planned from the scoping worksheet of Department ICOFR and Lini 1, at most one fiscal year old.",
+   "impl": "Reference the scoping worksheet (period, version) and warn when it is older than one year.",
+   "sev": "Sedang",
+   "src": "Modul 4 Bagian 2 p.36"
+  },
+  "M4-30": {
+   "desc": "DCP findings get no CD/SD/MW level and the LHA DCP has no rating; the CD/SD/MW count applies to the ICoFR LHA only. Resolves D-2, D-4, D-5.",
+   "impl": "Mark CD/SD/MW 'ICoFR only'; Finding category not applicable on DCP KKPTs.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.131, 143, 186-187, 199, 217"
+  },
+  "M4-31": {
+   "desc": "Root cause and follow-up plan use People, Process, System, each with a Level 3 code and a description. No 'External', no Level 1/2 list; the code list itself is still missing.",
+   "impl": "People/Process/System for root cause and action plan category; Level 3 as code plus description; ask BRI for the code list.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.143, 211-215"
+  },
+  "M4-32": {
+   "desc": "Remediation status has three categories: Dalam Pemantauan (seven sub-states incl. Ditangguhkan and validated by Department ICOFR / Internal Audit), Memadai, Tidak Memadai. The SOP's own Lampiran 2 lists only three values.",
+   "impl": "Category plus sub-state; Memadai derived from the validations; flag the inconsistency to BRI.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.147-149, 165-166"
+  },
+  "M4-33": {
+   "desc": "Remediation is monitored every quarter; the NDPR is drafted by ATA and approved by KTA, MA and IAH before it is sent.",
+   "impl": "Quarter field and the approval chain before DiO.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.147, 155-158"
+  },
+  "M4-34": {
+   "desc": "ATA recaps the NDTPR answers and drafts a Laporan Monitoring RPM to the auditee with counts and percentages per status; KTA reviews, MA approves, IAH ratifies.",
+   "impl": "A 'RPM monitoring report' action on this page.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.150, 158-159, 165-167"
+  },
+  "M4-35": {
+   "desc": "Re-agreement only within reason; repeated or late re-agreement makes the finding Tidak Memadai with an exposure calculation. The BA lists old RPM, new RPM, reason and obstacle.",
+   "impl": "Show the re-agreement count and warn; lay the BA out as the four-column table.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.149-150, 159-160, 164"
+  },
+  "M4-36": {
+   "desc": "Remediation retest: minimum period and samples by frequency (Kuartalan 2 quarters/2, Bulanan 3 months/2, Mingguan 5 weeks/5, Harian 30 days/15, more than daily 25, Otomatis 1 per scenario); design first (Department ICOFR validates), then operation; too little period left means Tidak Efektif with exposure.",
+   "impl": "Show the required period and samples; block the retest and route to PTD when the period is too short.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.150-153, 160-161; Juknis Tabel 23"
+  },
+  "M4-37": {
+   "desc": "Audit rating per group or unit: ToD and ToE scores (likelihood and impact 0-5), effectiveness weight 0.2 to 1, inherent-risk weight 0.33/0.67/1, ratios 70/30, five classes (Sangat Efektif to Tidak Efektif) on 0.00-5.00. Class boundary 3.24 vs 3.25 differs inside the SOP.",
+   "impl": "Implement the Lampiran 4 columns; drop the PAT weights.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.175-182, 208-210"
+  },
+  "M4-38": {
+   "desc": "Likelihood for ToE by share of failed samples: 0 none, 1 up to 10%, 2 up to 25%, 3 up to 50%, 4 up to 80%, 5 above 80%. Impact and likelihood scales start at 0.",
+   "impl": "Change the top cut-off from 75% to 80% and add score 0.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.176-179"
+  },
+  "M4-39": {
+   "desc": "The Interim LHA has sections i to v only; deficiency level, audit rating and the Surat Hasil Audit are Year-End only.",
+   "impl": "Hide or mark those tabs on an Interim LHA.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.182-185, 214"
+  },
+  "M4-4": {
+   "desc": "SKAI tests only business processes with current BPM and RCM; ATA requests them by Nota Dinas Permintaan Dokumentasi BPM dan RCM.",
+   "impl": "Show BPM and RCM status per business process in the scope tree; warn on Generate Control when missing.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.36, 45, 47"
+  },
+  "M4-40": {
+   "desc": "The executive summary is tables: per segment the controls, key controls, tested, ToD/ToE results (with CSA and Lini 2 inputs), root cause and plan per People/Process/System.",
+   "impl": "Generate the tables from KKE and KKPT; keep the narrative below.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.182-183, 211-215"
+  },
+  "M4-41": {
+   "desc": "LHA distribution follows deficiency level and auditee type: addressee, copies, summary only for Directors; CD/SD/MW decide BoC and Audit Committee; the LHA DCP goes to the PJD Group head; results are shared with the external auditor.",
+   "impl": "Addressee, copies and content scope per recipient, prefilled from the level.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.185-188, 191"
+  },
+  "M4-42": {
+   "desc": "The DoD worksheet carries the affected account, COSO component, process, unit and assertions; ITGC deficiencies are traced to ITAC; subsidiaries aggregate into the consolidated position.",
+   "impl": "Add assertions, COSO component, account, process, unit and entity to the KKPE.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.171-175, 185, 203-204"
+  },
+  "M4-5": {
+   "desc": "ToE covers key controls declared design-effective by the Lini 1 CSA, the Department ICOFR validation and SKAI's ToD. The flow runs CSA, CSA evaluation and Test of One before SKAI's ToD. The ToD may reperform Lini 2's sample; if CSA or validation says Tidak Efektif, SKAI does not test until it is fixed; differing conclusions are minuted (Notulen Kesepakatan).",
+   "impl": "Read-only Lini 1 / Lini 2 status (CSA, TOO, validation) on the control and the ToD; gate Generate ToE on it; a 'Postponed' state; minutes when conclusions differ.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.10, 37, 70-71, 78, 84, 97; Flow Proses Audit ICoFR 3rd line"
+  },
+  "M4-6": {
+   "desc": "The Program Audit lists 11 elements per control: process, ICoFR risk, risk rating (high/medium/low), auditing unit, population, required samples, selection criteria, documents, attributes, test method, application.",
+   "impl": "Per-control Program Audit table; the planned values become the ToE defaults.",
+   "sev": "Tinggi",
+   "src": "Modul 4 p.38-40, 44-45"
+  },
+  "M4-7": {
+   "desc": "The MAPA scope has five components: ToD, ToE, DCP, remediation monitoring and retest, and evaluation of the deficiency level.",
+   "impl": "A 'Scope components' checklist linking to where each one runs.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.37-38, 40"
+  },
+  "M4-8": {
+   "desc": "Two auditing units: WHA (Wholesale & Head Office Audit, head-office controls) and AR (Audit Region, regional controls); each control is assigned to one. This also answers what WHA means.",
+   "impl": "Show 'Auditing unit (WHA/AR)' per control and on the team. Confirm with BRI that the BRD's HOA is WHA before renaming.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.22, 38"
+  },
+  "M4-9": {
+   "desc": "ATA drafts the MAPA, KTA reviews, MA approves, IAH ratifies. A MAPA Perubahan needs IAH only when time, budget or the number of auditors change; the addendum is a table of previous MAPA, proposed change and reason.",
+   "impl": "Route the addendum by impact, not by type; three-column change table; ATA as maker.",
+   "sev": "Sedang",
+   "src": "Modul 4 p.42, 44-49, 53"
+  },
+  "MAPA-1": {
+   "desc": "Approval dua level yang kondisional (MA, lalu Internal Audit Head untuk MAPA Awal atau adendum parameter; cukup MA untuk adendum ruang lingkup saja), versioning MAPA, dan penanganan adendum belum tergambar.",
+   "impl": "Tambah flag tipe MAPA (Awal, Adendum Parameter, Adendum Ruang Lingkup), badge versi, dan stepper yang jumlah levelnya ikut flag tersebut.",
+   "sev": "Tinggi",
+   "src": "03_MAPA p.11, p.22, p.36, p.58-62"
+  },
+  "MAPA-10": {
+   "desc": "Nomor PAT di UI berupa <<List of Value>> (artinya MAPA dibuat dari layar MAPA), sedangkan Lampiran BRD bilang Disabled / Automated, dibuat dari \"Create Project MAPA\" di PAT.",
+   "impl": "Nomor PAT dibuat read-only, dan MAPA hanya bisa dibuka dari daftar MAPA di PAT.",
+   "sev": "Sedang",
+   "src": "MAPA!E15 (shape); 03_MAPA p.76; 02_PAT p.43-45"
+  },
+  "MAPA-11": {
+   "desc": "Add Control/Aplikasi: UI punya tiga sub-form di langkah kedua (Kontrol, Aplikasi ITAC, Aplikasi ITGC), sedangkan BRD cuma dua (Kontrol dan Aplikasi, dengan ITAC/ITGC sebagai aturan).",
+   "impl": "Pakai dua pilihan saja, lalu filter aplikasinya pakai aturan ITAC/ITGC.",
+   "sev": "Rendah",
+   "src": "MAPA!Z97, MAPA!AH97, MAPA!AV97; 03_MAPA p.80"
+  },
+  "MAPA-12": {
+   "desc": "Hak edit: catatan UI bilang Control Owner dan Metode Pengujian bisa diedit oleh \"KTA/KTA Inisiator/ATA\". BRD cuma membolehkan Auditor yang ditugaskan mengubah Metode Pengujian (#24), dan tidak mengatur edit Control Owner di MAPA.",
+   "impl": "Metode Pengujian hanya bisa diedit di baris yang auditornya adalah user yang sedang login. Control Owner read-only.",
+   "sev": "Sedang",
+   "src": "MAPA!C113; 03_MAPA p.46-47, p.32"
+  },
+  "MAPA-13": {
+   "desc": "Rincian Temuan Audit: UI pakai \"Nama Auditee\", BRD pakai \"Nama Client\". Hyperlink di UI ada di Nomor KKPT, sedangkan BRD punya tombol terpisah \"Lihat KKPT Detail\".",
+   "impl": "Pilih satu istilah (BRD: Nama Client). Link di nomor KKPT tidak masalah.",
+   "sev": "Rendah",
+   "src": "MAPA!C310; 03_MAPA p.88"
+  },
+  "MAPA-14": {
+   "desc": "Tabel kontrol belum punya \"pelaksana kontrol (contributor data)\" (BRD #15). Dokumen MAPA juga harus memuat Reliance Audit, Inscope/Outscope, Justifikasi, Versi Aplikasi, dan Sub Major Process.",
+   "impl": "Tambah kolom Contributor Data, plus kolom In Scope/Out Scope dan Reliance. Ini perlu karena perhitungan manning cuma menghitung business process yang \"In Scope\" (hal. 43).",
+   "sev": "Sedang",
+   "src": "03_MAPA p.32, p.51-52"
+  },
+  "MAPA-15": {
+   "desc": "Assignment notification to the team after approval; KKPA KTA/MA auto-update after a team addendum",
+   "impl": "Toast; reflect the change on KKPA-02 header",
+   "sev": "Rendah",
+   "src": "03_MAPA p.62-63 #39"
+  },
+  "MAPA-16": {
+   "desc": "Daftar nilai Frekuensi Kontrol dan Tipe Kontrol di Create Additional Control beda dengan daftar di KKPA (lihat bagian vocabulary).",
+   "impl": "Pilih satu daftar frekuensi baku untuk kedua layar.",
+   "sev": "Sedang",
+   "src": "03_MAPA p.82-83; 04_KKPA p.81-82"
+  },
+  "MAPA-2": {
+   "desc": "Penetapan KTA Inisiator: ada notifikasi ke MA dan \"Nama KTA Inisiator\" hanya bisa diedit MA.",
+   "impl": "Kunci KTA Inisiator supaya hanya role MA yang bisa isi, dan tampilkan banner \"menunggu penetapan KTA Inisiator\".",
+   "sev": "Sedang",
+   "src": "03_MAPA p.18-19 #1-#2"
+  },
+  "MAPA-3": {
+   "desc": "Penghapusan scope (sub-cycle atau business process) butuh approval MA dengan status, reset, dan catatan. Di UI, penghapusannya langsung terjadi.",
+   "impl": "Pola yang sama dengan PAT-2: jadikan pengajuan penghapusan yang punya status.",
+   "sev": "Tinggi",
+   "src": "03_MAPA p.23-30 #8-#12"
+  },
+  "MAPA-4": {
+   "desc": "Entrance Meeting: absensi QR code, berita acara, dan pimpinan client sebagai approver ada di daftar fungsi BRD, tapi tidak ada di Lampiran maupun UI. UI malah pakai nomor HP plus password.",
+   "impl": "Tampilkan panel QR dengan cadangan nomor HP/password, tambah field rich text Berita Acara dan approver (pimpinan Client).",
+   "sev": "Sedang",
+   "src": "03_MAPA p.66-68 #44 vs p.87; MAPA!C258"
+  },
+  "MAPA-5": {
+   "desc": "Integrasi SPA/SPPA dengan DiO, nomor surat yang dikembalikan, dan format cetaknya.",
+   "impl": "Tambah tombol \"Kirim ke DiO\" dengan toast sukses dan field read-only \"Nomor Surat DiO\".",
+   "sev": "Sedang",
+   "src": "03_MAPA p.63-66 #41-#42"
+  },
+  "MAPA-6": {
+   "desc": "Aturan yang belum ada feedback-nya di UI: satu auditor per KKPA; DCP, ITGC, ITAC, Non-DCP tidak boleh dicampur; penghapusan diblok kalau ToD/ToE masih aktif; jadwal harus di dalam periode PAT; ATA tidak bisa dihapus selama masih ditugaskan.",
+   "impl": "Daftar di Create New KKPA difilter berdasarkan auditor dan tipe pengujian kontrol yang dipilih, plus tampilkan error inline.",
+   "sev": "Sedang",
+   "src": "03_MAPA p.24-27, p.38-39, p.41, p.48-51"
+  },
+  "MAPA-7": {
+   "desc": "Tombol header \"Generate LHA Non-DCP Interim\", \"Generate LHA DCP\", \"Generate LHA Non-DCP Year End\", \"Generate Laporan Rating Audit\" tidak punya dasar di 03_MAPA (LHA masuk BRD 08/09, belum direview di sini).",
+   "impl": "Biarkan sebagai stub nonaktif berlabel \"LHA module\", atau pindahkan ke layar LHA.",
+   "sev": "Sedang",
+   "src": "MAPA!D8, MAPA!J10, MAPA!M10, MAPA!H8 (shapes); grep of 03_MAPA finds no \"LHA\" outside the overview on p.4-5"
+  },
+  "MAPA-8": {
+   "desc": "Workflow Realisasi Anggaran: ada tabel expense (Expense ID, Raised By, Amount, Status) dan \"Submit For Approval\" di realisasi. Lampiran cuma mencantumkan field realisasi; di 03_MAPA tidak ada kebutuhan fungsi atau approval-nya.",
+   "impl": "Tampilkan daftar realisasi tanpa langkah approval, atau tandai INFERRED.",
+   "sev": "Sedang",
+   "src": "MAPA!C206:L206, MAPA!T212; 03_MAPA p.85-86"
+  },
+  "MAPA-9": {
+   "desc": "Kolom \"Business Process Owner\", tombol \"Recalculate\" dan \"Submit\" di sub-form manning, serta \"Create Exit Meeting\" / \"Create Entrance Meeting\" sebagai tombol header. Exit Meeting punya field di Lampiran (hal. 87) dan tanggal jadwal (hal. 38), tapi tidak ada kebutuhan fungsinya.",
+   "impl": "Dipertahankan, diberi label INFERRED.",
+   "sev": "Rendah",
+   "src": "MAPA!I53, MAPA!AG234 (shape), MAPA!B6 (shape)"
+  },
+  "P-1": {
+   "desc": "Field konteks KKPTD Level KKPE belum ada: Referensi Defisiensi, Deskripsi Defisiensi, Telah diremediasi (Ya/Tidak), Periode tidak efektif, Nilai Eksposur, Business Risk (angka).",
+   "impl": "Tambah panel konteks read-only di atas wizard Kotak.",
+   "sev": "Tinggi",
+   "src": "07_PTD req 15 p.24, p.49; UI PTD!AQ19..BE19"
+  },
+  "P-10": {
+   "desc": "\"Kotak 7\" tampil sebagai kolom di daftar KKPTD KKPE.",
+   "impl": "Dipertahankan.",
+   "sev": "Rendah",
+   "src": "UI PTD!M40"
+  },
+  "P-12": {
+   "desc": "Kotak 7: BRD bilang \"Disabled, Automated by System\", tapi UI pakai <<List of Value>> dengan instruksi ke user \"Ya = Kembali ke Kotak 2 ...\".",
+   "impl": "Kotak 7 dihitung otomatis dari KKPTD lain di FSLI yang sama, ditampilkan read-only, dengan link \"Kembali ke Kotak 2\" kalau hasilnya Ya.",
+   "sev": "Tinggi",
+   "src": "07_PTD p.50, p.52 vs UI PTD!BB20-BB31, BA44-BA49"
+  },
+  "P-13": {
+   "desc": "Financial Risk Amount: di BRD numerik dan tidak boleh negatif, di tabel UI <<Free Text>>.",
+   "impl": "Pakai input angka dengan format Rp dan minimal 0.",
+   "sev": "Rendah",
+   "src": "07_PTD p.18, p.47 vs UI PTD!AI60"
+  },
+  "P-15": {
+   "desc": "MAPA selectable: \"status Closed\" (req 2) vs \"Seluruh nomor MAPA pada periode audit berjalan\" (appendix)",
+   "impl": "Filter to Closed MAPA",
+   "sev": "Rendah",
+   "src": "07_PTD p.13 vs p.46"
+  },
+  "P-17": {
+   "desc": "Sumber Daftar Kontrol: kontrol yang terhubung ke KKPT (\"pengendalian yang terdampak\") vs \"daftar kontrol atas nomor MAPA\".",
+   "impl": "Pakai kontrol yang terhubung ke KKPT.",
+   "sev": "Rendah",
+   "src": "07_PTD p.15 vs p.47"
+  },
+  "P-2": {
+   "desc": "Justifikasi untuk tiap jawaban Kotak.",
+   "impl": "Setiap baris Kotak dapat text area \"Justifikasi\".",
+   "sev": "Tinggi",
+   "src": "07_PTD req 15 p.24-25, req 20 p.29"
+  },
+  "P-3": {
+   "desc": "Pemisahan Overstated/Understated saat agregasi FSLI tidak kelihatan di tabel FSLI maupun sub-form.",
+   "impl": "Tambah kolom \"Over/Under\". Satu baris KKPTD FSLI per kombinasi FSLI dan arah.",
+   "sev": "Tinggi",
+   "src": "07_PTD req 18 p.27; UI PTD!C60..I60, AQ43..BB43"
+  },
+  "P-4": {
+   "desc": "Aturan kelayakan pembentukan FSLI (SD/MW, atau lebih dari satu CD di FSLI yang sama) beserta error dan warning validasinya.",
+   "impl": "Tampilkan alasan kenapa tiap FSLI terbentuk, plus banner error dan warning.",
+   "sev": "Sedang",
+   "src": "07_PTD req 17-18 p.25-28"
+  },
+  "P-5": {
+   "desc": "Status KKPTD KKPE \"Proceed\" dan aturan blokir di rantai penghapusan.",
+   "impl": "Pakai status chip, dan tombol Remove dinonaktifkan dengan alasannya.",
+   "sev": "Sedang",
+   "src": "07_PTD p.28, p.30-34"
+  },
+  "P-6": {
+   "desc": "Approval KKPE oleh KTA dan MA, Reset Status KKPE, dan review notes belum ada.",
+   "impl": "Pakai panel approval bersama di level KKPE.",
+   "sev": "Sedang",
+   "src": "07_PTD req 7-12 p.18-23; UI only Submit (AK81)"
+  },
+  "P-7": {
+   "desc": "Upload supporting documents on KKPE (req 6) and on KKPE removal (narrative)",
+   "impl": "Attachment field",
+   "sev": "Rendah",
+   "src": "07_PTD p.15, p.17, p.8; not in UI"
+  },
+  "P-8": {
+   "desc": "KKPT selection filter: Non-DCP, Approved, Open only",
+   "impl": "Filter and label \"Non-DCP\" in the picker",
+   "sev": "Sedang",
+   "src": "07_PTD req 4 p.15; UI pop-up unfiltered (U20..Y30)"
+  },
+  "P-9": {
+   "desc": "PTD submit validations (all KKPE Approved, all conclusions set, FSLI consistent)",
+   "impl": "Pre-submit checklist",
+   "sev": "Sedang",
+   "src": "07_PTD req 26 p.34-36"
+  },
+  "PAT-1": {
+   "desc": "Rantai approval bertingkat (Kepala Divisi ASQ, lalu kerja HOA dan Kepala Divisi HOA, lalu Kepala Divisi ASQ, lalu SEVP SKAI) dan status \"Validated by ASQ\" serta \"Validated by HOA\" tidak ada di UI. Daftar Status PAT di Lampiran BRD (New, In Review, Approved, Rejected) juga tidak memuatnya, jadi bertentangan dengan narasi BRD.",
+   "impl": "Modelkan status chip PAT dengan 6 state dan stepper (ASQ, Kadiv ASQ, HOA, Kadiv HOA, Kadiv ASQ, SEVP SKAI), plus tampilan untuk approver.",
+   "sev": "Tinggi",
+   "src": "02_PAT p.10-12, p.40, p.55, p.61 vs p.67; UI only PAT!I6 (shape)"
+  },
+  "PAT-10": {
+   "desc": "Button and label naming: BRD \"Create New PAT\" / \"Upload New PAT\" / \"Add Sub-Cyle\" / \"Create Project MAPA\" vs UI \"Create New PAT or Edit PAT\" / \"Upload File Scope Audit\" / \"Add Sub-Cycle\" / \"Create Project\". BRD Lampiran calls the sub-form \"Create Scope Audit\" and later \"Add Scope Audit\"",
+   "impl": "Use the UI names, which match the Lampiran",
+   "sev": "Rendah",
+   "src": "02_PAT p.19, p.25, p.28, p.43, p.69; UI shapes"
+  },
+  "PAT-11": {
+   "desc": "Manning: BRD menyebut input \"target penyelesaian proyek audit\" plus waktu per sampel dan waktu planning/reporting. Sub-form PAT di UI cuma minta FTE dan dua kolom free-text, tanpa field target.",
+   "impl": "Tambah field angka \"Target penyelesaian\", atau kasih catatan bahwa field ini ada di MAPA.",
+   "sev": "Rendah",
+   "src": "02_PAT p.56; PAT!Q101, PAT!AA111, PAT!AD111"
+  },
+  "PAT-12": {
+   "desc": "Notification to Kepala Divisi ASQ when the PAT becomes Validated by HOA; email reminders",
+   "impl": "Toast or notification entry only",
+   "sev": "Rendah",
+   "src": "02_PAT p.55-56"
+  },
+  "PAT-2": {
+   "desc": "Penghapusan sub-cycle itu pengajuan tersendiri dengan workflow approval (Kepala Divisi ASQ, In Review, Approved atau Rejected, reset). Di UI, tombol Remove langsung menghapus.",
+   "impl": "Sub-form Remove harus membuat \"Pengajuan Penghapusan\" dengan badge status di baris yang terdampak.",
+   "sev": "Tinggi",
+   "src": "02_PAT p.29-34 #14-#18; PAT!AE71 (shape)"
+  },
+  "PAT-3": {
+   "desc": "\"Remove Application\" untuk business process ITGC (dengan justifikasi dan file) belum ada.",
+   "impl": "Tambah aksi per baris di kolom Aplikasi, aktif hanya untuk ITGC.",
+   "sev": "Sedang",
+   "src": "02_PAT p.35-37 #19"
+  },
+  "PAT-4": {
+   "desc": "Field yang disebut di kebutuhan tapi tidak ada di UI maupun Lampiran: Tipe PAT, Stakeholders, Metode Pelaksanaan PAT. UI juga menggabungkan \"Latar Belakang dan Tujuan\" jadi satu field.",
+   "impl": "Tambah Stakeholders dan Tipe sebagai field opsional. Field rich text gabungan tetap dipakai, sama seperti di Lampiran.",
+   "sev": "Sedang",
+   "src": "02_PAT p.21-23 #5; p.67"
+  },
+  "PAT-5": {
+   "desc": "Belum ada upload dokumen justifikasi untuk rasio bobot rating, dan belum ada pesan validasi kalau totalnya tidak 100.",
+   "impl": "Tambah field file dan validasi inline \"total harus 100\".",
+   "sev": "Rendah",
+   "src": "02_PAT p.20-21 #4"
+  },
+  "PAT-6": {
+   "desc": "Langkah HOA yang menurut BRD ada di menu \"MAPA\" selama tahap PAT (penugasan MA/KTA/ATA, Gantt chart kapasitas tim, jadwal 12 milestone, anggaran, finalisasi MAPA oleh HOA) belum punya layar di tahap PAT. Sheet MAPA di UI cuma menggambarkannya dari sisi KTA.",
+   "impl": "Pakai ulang form MAPA dalam \"mode HOA\" tepat setelah Create Project, dan tambah widget Gantt kapasitas.",
+   "sev": "Tinggi",
+   "src": "02_PAT p.45-51 #30-#33"
+  },
+  "PAT-7": {
+   "desc": "Feedback validasi: duplikat antar sheet kategori, sub-cycle yang sudah ada di MAPA lain, pembuatan MAPA diblok kalau belum \"Validated by ASQ\", dan peringatan kalau PAT tidak cocok dengan master data.",
+   "impl": "Nonaktifkan \"Create Project\" sampai statusnya Validated by ASQ, dan tampilkan peringatan inline.",
+   "sev": "Sedang",
+   "src": "02_PAT p.23, p.29, p.37-39, p.43-45"
+  },
+  "PAT-8": {
+   "desc": "Kolom \"Business Process Owner\", kolom daftar MAPA (MAPA ID, MAPA Title, Description, Timeline, Status), chart \"Progress MAPA\", dan tombol \"Recalculate\": tidak ada dasarnya di 02_PAT.",
+   "impl": "Dipertahankan sebagai pelengkap UI yang tidak mengganggu. Chart-nya diberi label INFERRED.",
+   "sev": "Rendah",
+   "src": "PAT!I54, PAT!C88:L88, PAT!B111 (shape), PAT!AD115 (shape)"
+  },
+  "PAT-9": {
+   "desc": "Kolom frekuensi di manning: UI punya 4 (Tahunan, Triwulanan, Bulanan, Ad Hoc), sementara nilai MD Kontrol yang dipakai di tempat lain ada 7 atau 6 (lihat bagian vocabulary). BRD tidak menetapkan set kolomnya.",
+   "impl": "Kolom diambil dari satu LoV frekuensi. Perlu diputuskan daftar mana yang baku.",
+   "sev": "Sedang",
+   "src": "PAT!U110:X110; 03_MAPA p.82; 04_KKPA p.81"
+  },
+  "R-1": {
+   "desc": "Workflow remediasi di sisi client belum ada: alokasi PIC Client Owner, inbox Maker Client, approval Checker & Signer Client, dan aturan approval PIC Lini 2 (kalau TOD tidak efektif).",
+   "impl": "Buat tampilan persona client (auditee): Inbox Rekomendasi, alokasi Maker/Checker, isi tindak lanjut, dan approve.",
+   "sev": "Tinggi",
+   "src": "06_RPM req 1-11 p.17-25, p.9; no UI"
+  },
+  "R-10": {
+   "desc": "Maker Auditor sets AP status after NDTPR evaluation",
+   "impl": "Make AP remediation status editable by Maker Auditor in that step",
+   "sev": "Sedang",
+   "src": "06_RPM req 38 p.47-48; UI AP!K7 status is <<Automatic>>"
+  },
+  "R-12": {
+   "desc": "Tombol \"Attachment\" terpisah dari \"Upload Dokumen Pendukung\".",
+   "impl": "Digabung jadi satu daftar lampiran.",
+   "sev": "Rendah",
+   "src": "UI AP!O55; BRD only Upload File Pendukung (06_RPM p.56)"
+  },
+  "R-14": {
+   "desc": "Kolom tabel \"Action Plan PIC Client Owner\".",
+   "impl": "Ganti nama jadi \"PIC Action Plan Owner\".",
+   "sev": "Rendah",
+   "src": "UI Rekom!I53; BRD has \"PIC Action Plan Owner\" default from PIC Client Owner (05_KKPT p.22)"
+  },
+  "R-15": {
+   "desc": "Field stakeholder di UI Free Text, tapi di BRD Dropdown. Checker Client di UI Automatic, tapi di BRD Dropdown yang diisi PIC Client Owner.",
+   "impl": "Pakai people picker yang sumbernya dari MD User / MD Unit Kerja.",
+   "sev": "Sedang",
+   "src": "UI Rekom!F44, N44, N46, N48, F46 vs 06_RPM p.54-55, req 2 p.17"
+  },
+  "R-16": {
+   "desc": "Tipe Perubahan: di BRD checklist multi-select, di UI LOV tunggal. Pengajuan Perubahan Tenggat: di BRD datepicker, di UI Free Text.",
+   "impl": "Pakai chip multi-select dan date picker.",
+   "sev": "Rendah",
+   "src": "06_RPM p.58 vs UI AP!X66, X74"
+  },
+  "R-17": {
+   "desc": "LOV status Action Plan tidak punya state workflow yang diminta kebutuhan (Rejected, New, Approved).",
+   "impl": "Pisahkan Status Remediasi dan Status Dokumen (sama seperti K-15).",
+   "sev": "Tinggi",
+   "src": "06_RPM p.56 vs p.23, 25, 29"
+  },
+  "R-18": {
+   "desc": "Verifikasi approvers: Checker & Signer Auditor (p.10, req 15) vs \"KTA, MA, dan KAI dapat melakukan penolakan\" for verification (p.10)",
+   "impl": "Use Checker & Signer Auditor",
+   "sev": "Rendah",
+   "src": "06_RPM p.10"
+  },
+  "R-2": {
+   "desc": "Approval verifikasi auditor oleh Checker & Signer Auditor, dan efek berantai statusnya ke Rekomendasi dan KKPT Closed.",
+   "impl": "Simulasikan Approve di verifikasi dan tampilkan efek berantainya ke AP, Rekomendasi, dan KKPT.",
+   "sev": "Tinggi",
+   "src": "06_RPM req 15, 19 p.28-32"
+  },
+  "R-20": {
+   "desc": "Reset Negosiasi Ulang ditaruh \"di dalam menu Rekomendasi Perbaikan\" di lampiran, tapi kebutuhan nomor 23 dan UI menaruhnya di Action Plan.",
+   "impl": "Tetap di Action Plan.",
+   "sev": "Rendah",
+   "src": "06_RPM p.57 vs p.36; UI AP!H60"
+  },
+  "R-3": {
+   "desc": "Keputusan retest (sisa waktu, DCP vs Non-DCP) dan link balik ke retest di KKPA.",
+   "impl": "Tambah pilihan \"Uji Ulang via KKPA\" vs \"Verifikasi langsung\" di evaluasi auditor.",
+   "sev": "Sedang",
+   "src": "06_RPM p.9-10, req 12"
+  },
+  "R-4": {
+   "desc": "\"Tipe rekomendasi\" diwajibkan kebutuhan KKPT nomor 10, tapi tidak ada di lampiran RPM maupun UI.",
+   "impl": "Tambah dropdown \"Tipe Rekomendasi\". Nilainya belum ketemu, jadi ditandai.",
+   "sev": "Sedang",
+   "src": "05_KKPT p.22; not in 06_RPM p.54; not in UI Rekom"
+  },
+  "R-5": {
+   "desc": "Cancel justification sub-forms (Rekomendasi and AP) not drawn; cancel cascade and warning when already complete",
+   "impl": "Cancel modal with mandatory \"Justifikasi Pembatalan\" and warning state",
+   "sev": "Sedang",
+   "src": "06_RPM p.32-35, p.54-55; UI only buttons (UI Rekom!J3, UI AP!H3)"
+  },
+  "R-6": {
+   "desc": "Sub-form approver (Approver 1-3) dan approval KTA, MA, KAI untuk Negosiasi.",
+   "impl": "Pakai ulang approval drawer bersama dengan 3 approver.",
+   "sev": "Sedang",
+   "src": "06_RPM req 22, 26, 27, p.55-57; UI only buttons"
+  },
+  "R-7": {
+   "desc": "Hasil integrasi DiO (Nomor Surat) untuk Berita Acara belum ditampilkan.",
+   "impl": "Tambah \"Nomor Surat DiO\" dan status pengiriman di tabel NR.",
+   "sev": "Sedang",
+   "src": "06_RPM req 28-29 p.39-42"
+  },
+  "R-8": {
+   "desc": "Rule: Maker Client cannot submit tindak lanjut while any Negosiasi is Draft or In Review",
+   "impl": "Disable Submit with tooltip",
+   "sev": "Rendah",
+   "src": "06_RPM p.20-21"
+  },
+  "R-9": {
+   "desc": "Checker Client per action plan (ditambahkan oleh Maker Client) tidak punya field di lampiran AP maupun UI.",
+   "impl": "Tambah chip \"Checker Client\" di AP.",
+   "sev": "Rendah",
+   "src": "06_RPM req 5 p.20; not in p.56; UI AP none"
+  },
+  "RCL-1": {
+   "desc": "The ICoFR cycle is an RCL Segmen (Trade Finance spans four BPA L1 cycles). The RCL has six BPA levels plus Produk and Segmen; the ICoFR RCM uses Siklus, Proses, Subproses. Changes A2 and C1.",
+   "impl": "Library tree Siklus, Proses, Subproses for ICoFR; the BPA path as read-only lineage.",
+   "sev": "Tinggi",
+   "src": "Contoh RCL Trade Finance, sheet Data Validation cols 1-8; RCM flowchart sheets"
+  },
+  "RCL-10": {
+   "desc": "Every control carries a COSO component; ELC rows map to the 17 principles.",
+   "impl": "COSO component on the control; principles for ELC.",
+   "sev": "Sedang",
+   "src": "Contoh RCL COSO Component; Juknis p.89"
+  },
+  "RCL-11": {
+   "desc": "Control change status (new, changed, unchanged), effective period, location and performing function are RCM attributes. Extends A5.",
+   "impl": "Add the fields; filter the MAPA control scope by change status.",
+   "sev": "Sedang",
+   "src": "RCM sheet RCM; Juknis p.20, 90-91"
+  },
+  "RCL-12": {
+   "desc": "IPO and assertion marks have three states (a, q, -); the assertion is 'Valuation and Allocation'.",
+   "impl": "Ask BRI what q means; relabel V/A.",
+   "sev": "Rendah",
+   "src": "RCM sheet RCM row 7; Juknis p.46"
+  },
+  "RCL-13": {
+   "desc": "Automated-control types are used with sub-types (journal, reconciliation, limit, calculation, interface).",
+   "impl": "Keep the four values and add a free-text sub-type.",
+   "sev": "Rendah",
+   "src": "Contoh RCL and RCM automated-control columns"
+  },
+  "RCL-14": {
+   "desc": "Key control is Y/N in the RCL and Y/T in the RCM; the prototype stores 'Key Control' in master data but Ya/Tidak in the KKE.",
+   "impl": "Store Y/T and render it as Key Control / Non-Key Control everywhere.",
+   "sev": "Rendah",
+   "src": "Contoh RCL, RCM key control columns"
+  },
+  "RCL-2": {
+   "desc": "Three code systems with crosswalk columns: RCL codes (R., MC., ITAC.), the IRMS record ID, and RCM ICoFR codes (segment.C.nn, ITAC.C.seg.nn, ITDM.C.seg.nn). Refines C2, C3.",
+   "impl": "Add the IRMS and RCM ICoFR codes; show the RCM ICoFR code on audit screens.",
+   "sev": "Tinggi",
+   "src": "Contoh RCL code columns; RCM sheet RCM"
+  },
+  "RCL-3": {
+   "desc": "ICoFR risks carry one Penilaian Risiko (Rendah/Sedang/Tinggi); RCL Impact and Likelihood are 'not to be filled'. Resolves C11.",
+   "impl": "3-level rating on ICoFR risks; base the AU risk indicator on it.",
+   "sev": "Tinggi",
+   "src": "Contoh RCL Data Validation cols 31-33; Juknis p.32-33"
+  },
+  "RCL-4": {
+   "desc": "Each control has a documented risk rating: nine qualitative factors scored 1-3 plus a quantitative threshold, combined in a 3x3 matrix. It drives the ToE sample size.",
+   "impl": "A control risk rating block on the control; used by the sample table.",
+   "sev": "Tinggi",
+   "src": "RCM sheet Risk Rating; Juknis Tabel 22"
+  },
+  "RCL-5": {
+   "desc": "Risk and control are many-to-many; most controls mitigate several risks.",
+   "impl": "Risks as a list on the control; a table here.",
+   "sev": "Tinggi",
+   "src": "Contoh RCL rows per risk x control"
+  },
+  "RCL-6": {
+   "desc": "FSLI is a BS / PL / Off-BS tree down to GL accounts in two ledgers, with significant and in-scope flags per cycle. Changes B3.",
+   "impl": "Group, GL accounts and significance on FSLI; a process summary per cycle.",
+   "sev": "Sedang",
+   "src": "RCM sheet Process Summary; Juknis p.24-25"
+  },
+  "RCL-7": {
+   "desc": "Fraud risk sits on the risk, with categories and a justification. Refines A1.",
+   "impl": "Move fraud to the risk; show it derived on the control.",
+   "sev": "Sedang",
+   "src": "RCM sheet Fraud Risk Assessment; Juknis p.32"
+  },
+  "RCL-8": {
+   "desc": "No scope-class column in the RCL: ICoFR fields are required only when 'ICOFR Risk' is Y, IT fields only for ITAC (with Cobit mapping). Changes A4, A7.",
+   "impl": "Store the flag, derive the class, hide fields that do not apply.",
+   "sev": "Sedang",
+   "src": "Contoh RCL Data Validation row 5, col 48"
+  },
+  "RCL-9": {
+   "desc": "Risk taxonomy: 8 OJK risk categories (not 10), 7 loss event types, multi-valued sub-category and impact, a Risk Owner, Risk Cause dropped. Changes A3.",
+   "impl": "Trim to 8 categories; lists for sub-category and impact; add the owner.",
+   "sev": "Sedang",
+   "src": "Contoh RCL Data Validation cols 19, 25-30"
+  },
+  "SOP-RCL-1": {
+   "desc": "Lini 3 feeds the RCL: LHA findings and ICoFR test results go to ORD/DRD as input for RCL updating and count as a Major Change trigger",
+   "impl": "On an approved KKPT with a design deficiency, offer \"Usulan pengkinian RCL ke ORD/DRD\" and list open proposals read-only on the control record (INFERRED mechanism; confirm with BRI)",
+   "sev": "Sedang",
+   "src": "M6 p.13 (Lini 2 item 2), p.14 (Lini 3 item 4), p.15 (Major Change item 6)"
+  },
+  "T-1": {
+   "desc": "Timesheet di KKPA: pencatatan waktu manual, otomatis semi-pause saat dikirim untuk approval, dan waktu tercatat setelah approval.",
+   "impl": "Sudah dibuat, tanpa tombol: durasi KKPA dihitung otomatis dari aktivitas KKPA dan KKE, dijeda saat menunggu persetujuan, berhenti saat disetujui, dibandingkan dengan target dari periode KKPA atau milestone MAPA.",
+   "sev": "",
+   "src": "TOR EWP Penugasan item 3; proposal Tabel 6.7"
+  },
+  "T-10": {
+   "desc": "Manajemen dashboard: embed id Superset dan Tableau dikonfigurasi di Reference, ditargetkan per role dan unit.",
+   "impl": "Sudah dibuat: halaman Dashboards di Reference. Yang aktif muncul di dashboard home sesuai role.",
+   "sev": "",
+   "src": "TOR Fitur General item 4"
+  },
+  "T-11": {
+   "desc": "Playground: query read-only atas data PAT, EWP, RPM.",
+   "impl": "Sudah dibuat: Playground dengan preset query read-only, dan tiap query tercatat di log.",
+   "sev": "",
+   "src": "TOR 2.2 item 3e"
+  },
+  "T-12": {
+   "desc": "Layar keterkaitan ITGC: kontrol ICoFR, aplikasi pendukung, dan status domain ITGC.",
+   "impl": "Sudah dibuat: ITGC Linkage, pemetaan domain ditandai ilustratif.",
+   "sev": "",
+   "src": "Lampiran I screen 21 (our idea)"
+  },
+  "T-13": {
+   "desc": "Peta traceability dari risiko dan kontrol sampai ke temuan dan RPM.",
+   "impl": "Sudah dibuat: peta traceability per KKPT.",
+   "sev": "",
+   "src": "Lampiran I screen 22 (our idea)"
+  },
+  "T-14": {
+   "desc": "Ekspor ringkasan untuk pelaporan Danantara (Excel dan PDF dari data dashboard).",
+   "impl": "Sudah dibuat: Ringkasan Danantara di dashboard, ekspor CSV.",
+   "sev": "",
+   "src": "Management kickoff slide 19 (new, not in TOR)"
+  },
+  "T-2": {
+   "desc": "Komentar per segmen dengan penanda catatan di MAPA, KKPA, KKPT.",
+   "impl": "Sudah dibuat: tombol catatan di setiap band section MAPA, KKPA, KKPT.",
+   "sev": "",
+   "src": "TOR EWP items 3 and 5"
+  },
+  "T-3": {
+   "desc": "LHA Auditee: dibaca berdasarkan PN atau orgeh (jabatan tertinggi), disposisi ke user atau unit berdasarkan orgeh, tampilan satu halaman, dan download dengan watermark.",
+   "impl": "Sudah dibuat: daftar LHA Auditee dan tampilan satu halaman, disposisi, dan preview watermark.",
+   "sev": "",
+   "src": "TOR Fitur General item 3; proposal Tabel 6.6"
+  },
+  "T-4": {
+   "desc": "Katalog: dokumen final PAT, EWP, RPM per modul, dengan pencarian dan download.",
+   "impl": "Sudah dibuat: Catalog dengan tab per modul, pencarian, dan tahun retensi.",
+   "sev": "",
+   "src": "TOR Catalog; proposal Tabel 6.8"
+  },
+  "T-5": {
+   "desc": "Sub-menu Meeting: daftar hadir dan notulen.",
+   "impl": "Sudah dibuat: menu Meetings, entrance meeting dari MAPA juga ikut tercantum.",
+   "sev": "",
+   "src": "TOR EWP item 4"
+  },
+  "T-6": {
+   "desc": "Tools Excel AU dan PAT Interim dengan validasi saat upload.",
+   "impl": "Sudah dibuat: simulasi pengecekan file saat upload AU dan PAT. Template-nya masih perlu versi ICoFR (J-2).",
+   "sev": "",
+   "src": "TOR 3.1.1; proposal Bab 5.4"
+  },
+  "T-7": {
+   "desc": "Tombol user guide di halaman home.",
+   "impl": "Sudah dibuat: tombol Panduan di dashboard.",
+   "sev": "",
+   "src": "TOR Fitur General item 6"
+  },
+  "T-8": {
+   "desc": "Log deteksi berbagi akun (account sharing) di Reference.",
+   "impl": "Sudah dibuat: tab Login dan device di Audit Trail menandai device yang dipakai bersama.",
+   "sev": "",
+   "src": "TOR Fitur General item 7"
+  },
+  "T-9": {
+   "desc": "Tampilan audit trail untuk login dan aktivitas.",
+   "impl": "Sudah dibuat: Audit Trail untuk approval, komentar, query, dan login.",
+   "sev": "",
+   "src": "TOR 2.2 item 4e; proposal Bab 6.6.1"
+  },
+  "WP-1": {
+   "desc": "Scoping evaluation is a set of observations per criterion, not one memo: Kriteria (SK-5), Prosedur Evaluasi SKAI, Hasil Observasi, Lini 2 value vs SKAI recalculation with Selisih, Analisis Risiko dan Dampak, Rekomendasi SKAI, Tanggapan Lini Kedua, repeat flag from the earlier phase",
+   "impl": "Build M4-1 as a record with six sections, each a list of observations with these fields; Tanggapan Lini 2 entered by Lini 2",
+   "sev": "Sedang",
+   "src": "Scoping deck slides 4, 6-16; KK Scoping, Summary Catatan SKAI, Materialitas"
+  },
+  "WP-10": {
+   "desc": "Finding fields used in practice: Judul Observasi, Akun Terkait, Nilai Terdampak, Fungsi Terkait, Pelaku Pengendali, Temuan Berulang 3 Tahun with justification; for RAO findings: BO/SBO/Unit, account or slip reference, root cause by RAO vs by the tester, follow-up plan from WHA",
+   "impl": "Add the fields; show the RAO block when the control owner is RAO (with M4-8)",
+   "sev": "Sedang",
+   "src": "L4/L6 and 3A summaries, OE WHA, OE RAO, RAA"
+  },
+  "WP-11": {
+   "desc": "Additional inputs register: documentation gaps and improvement proposals (types 1.1 to 1.3, Key to Non-Key and back, new controls) with Lini 2 response (Absorbed / Not Absorbed) and status; recommendations not agreed are \"Tidak Terkonfirmasi\" and carried to the next phase",
+   "impl": "A \"Masukan Tambahan\" list per MAPA with type, control, proposal, Lini 2 response, status; feeds L5 and the next PAT",
+   "sev": "Sedang",
+   "src": "L5, Tambahan Dokumentasi, Summary, Gap Dokumentasi, Gap Identified; Tambahan Rekomendasi deck slides 1-3"
+  },
+  "WP-12": {
+   "desc": "DoD aggregation uses OM and PM from scoping (below PM is CD, PM to OM is SD, above OM is MW, inferred), includes Lini 2 quantifications, compares with the prior year (fluctuation), and concludes separately on business-risk exposure",
+   "impl": "OM and PM from the scoping record (WP-1, M4-2); a \"Kuantifikasi Lini 2\" input list; prior-year exposure field; business-risk conclusion",
+   "sev": "Tinggi",
+   "src": "6A Summary, DoD; L8 DoD and Agregasi; KK Rating, Justifikasi Penentuan Rating"
+  },
+  "WP-13": {
+   "desc": "Quantification paper detail: completeness check of the data, method (full population, projection by error rate, loss rate, weighting with confidence level), limitations, list of questions to the auditee, regulation references, and a work status (Belum Dimulai, Penyusunan Skenario, Permintaan Data, Dalam Tahap Pekerjaan, Konfirmasi ke BPO, Completed)",
+   "impl": "Add Metode Perhitungan, Completeness Check, Limitasi, LOQ list and work status to the KKPE",
+   "sev": "Sedang",
+   "src": "6A papers (Exposure and Summary templates, LOQ sheet); L3 Summary Kuandef; L8 List Skenario"
+  },
+  "WP-14": {
+   "desc": "The rating in the 2025 workpaper differs from the SOP form in M4-37: three components (ToD/ToE results, deficiency quantification by CD/SD/MW, remediation status) combined with fixed weights, scored per control owner and averaged per Group, five classes.",
+   "impl": "Rating worksheet per auditee unit with the three components; ask BRI whether the workpaper or the SOP formula governs",
+   "sev": "Tinggi",
+   "src": "KK Rating, all sheets; Rating deck slides 2-5"
+  },
+  "WP-15": {
+   "desc": "A DCP rating workpaper and deck exist (per DCP control, impact and likelihood, weights by control owner and group, repeat findings raise likelihood, same five classes). This contradicts M4-30 and D-4, which say the LHA DCP has no rating.",
+   "impl": "Conflict with SOP M4 p.186-187: ask BRI; until then keep no rating on the LHA DCP and note the workpaper",
+   "sev": "Tinggi",
+   "src": "DCP rating workpaper and DCP rating deck (3B-6B folder)"
+  },
+  "WP-16": {
+   "desc": "Regional Office rating is by count of finding conditions in four categories, mapped to 1-5 by count band",
+   "impl": "RAO tab in the rating worksheet (with WP-14 and M4-8)",
+   "sev": "Sedang",
+   "src": "KK Rating, Rating Audit - RAO"
+  },
+  "WP-17": {
+   "desc": "LHA sections missing: Asumsi dan Limitasi; Hasil Remediasi; Kendala, Hambatan dan Langkah Selanjutnya; Daftar Lampiran with nine fixed attachments (L1 to L9)",
+   "impl": "Add three tabs and an attachment list generated from the MAPA records",
+   "sev": "Sedang",
+   "src": "LHA docx outline; L2 deck"
+  },
+  "WP-18": {
+   "desc": "Paper work status has sub-states (Pemutakhiran Kertas Kerja, Permintaan Populasi, Permintaan Data/Sample, Dalam Tahap Pekerjaan, Dalam Tahap Reviu, Completed TOD/TOE) with % per segment and WHA/RAO",
+   "impl": "Work-status field on the KKE and a progress table per segment",
+   "sev": "Sedang",
+   "src": "CU and L3, Progress dan WP TOD-TOE PLC, MASTER FILE ITAC side panel"
+  },
+  "WP-19": {
+   "desc": "Two exit-meeting audiences for the Year-End LHA: SEVP SKAI (internal) and Kantor Pusat auditees; per segment \"Telah / Belum ada Tanggapan\" and agreed commitments with target year",
+   "impl": "Exit meeting type with audience; tanggapan status per segment (with M4-10)",
+   "sev": "Rendah",
+   "src": "Exit Meeting SEVP SKAI and Kantor Pusat decks"
+  },
+  "WP-2": {
+   "desc": "Lini 3's test type per control is derived from Lini 2 inputs through a decision table: Key, Klasifikasi, TOO and CSA status and result (Lini 2 ToD for new cycles), Gap Desain and Kode Gap give TOD, TOE, Kuantifikasi Defisiensi, Kuantifikasi Defisiensi Lini 2 or Tidak ada pengujian. Lini 2 fills its columns by a deadline",
+   "impl": "Store the Lini 2 inputs per control per period (extends M4-5); compute \"Kesimpulan Pengujian Lini 3\" with the rule shown; Generate Control creates ToD, ToE only, or routes to quantification",
+   "sev": "Tinggi",
+   "src": "CU and L3, MASTER FILE, GUIDE CONDITIONS; MAPA approach rules"
+  },
+  "WP-20": {
+   "desc": "Distributed attachments carry a disclaimer page",
+   "impl": "Fixed disclaimer block in the export preview",
+   "sev": "Rendah",
+   "src": "penafian.txt"
+  },
+  "WP-3": {
+   "desc": "The unit that links finding, remediation and quantification is an observation code or deficiency theme (`SEG.nn`) spanning several controls, with a risk level; remediation status, Berita Acara and quantification scenarios hang off it",
+   "impl": "Add \"Tema Defisiensi\" (code, title, risk High/Medium/Low, controls) and link KKPT, AP and KKPE to it; subsumes L-4 \"Kode Tema\"",
+   "sev": "Tinggi",
+   "src": "L7 and 5A list, Level Kontrol, Level Tema, Sum Monitoring; 6A Summary list; L4/L6 \"Kode Defisiensi Terkait\"; MAPA deficiency-theme table"
+  },
+  "WP-4": {
+   "desc": "Remediation status comes from Lini 2 monitoring (Completed = validated by TOO, Done, On Progress, Not Started, N/A) with a Berita Acara Remediasi (status, link), a target year and completion %. It routes scope: Completed goes to remediation testing, the rest to quantification",
+   "impl": "Lini 2 status per theme (WP-3) beside the auditor status of M4-32; show the routing in MAPA scope and the PTD picker",
+   "sev": "Tinggi",
+   "src": "5A list / L7, Summary Remediasi, Level Tema, Sum Monitoring Remediasi Lini 2; MAPA status x risk table"
+  },
+  "WP-5": {
+   "desc": "Remediation testing is its own paper: agreed observation and recommendation, Status and Bukti Remediasi, design re-test on 1-2 post-remediation samples, conclusion Remediated / Belum Dapat Disimpulkan / Tidak Efektif, then a ToE on the remediated period",
+   "impl": "Add test type \"Remediasi\" to KKPA; the KKE ToD variant shows the linked finding and remediation evidence; result list adds \"Remediated\"",
+   "sev": "Tinggi",
+   "src": "5A per-control papers (TRY.C.55, ITDM.TRY.03), Kertas Kerja Rincian, Ringkasan"
+  },
+  "WP-6": {
+   "desc": "An external testing team (consultant) prepares the papers; head-office audit reviews. Each result table carries four statuses: tester (Siap di review / Membutuhkan Konsultasi / Telah di review), review (Sedang / Belum), follow-up of review notes (three values), final (Final review / Belum dapat disimpulkan)",
+   "impl": "Role \"Tim Penguji (Konsultan)\" as maker; a per-section review status strip; review notes with the three-value status (with M4-26)",
+   "sev": "Tinggi",
+   "src": "FRP WP, Kertas Kerja Rincian, TOE sheets, PwC Review Notes; 5A papers; MAPA team section"
+  },
+  "WP-7": {
+   "desc": "Population completeness is tracked across all papers: population source (Big Data, Nota Dinas, Listing Manual, Report Sistem), listing and Nodin received, completeness assured, query, count, Selisih, observation",
+   "impl": "Population-source fields on the ToE (with M4-19) and a \"Kelengkapan Populasi\" view per MAPA",
+   "sev": "Sedang",
+   "src": "COC, Overview, Scoping, Scoping Count, CQ, CBD; L2 section 2.1.5"
+  },
+  "WP-8": {
+   "desc": "Findings are confirmed with the auditee before final: Status Konfirmasi Defisiensi (Belum / Telah Terkonfirmasi) with Jadwal Konfirmasi; sample trackers split Tidak Efektif into confirmed and unconfirmed",
+   "impl": "Confirmation status and date on the KKPT; only confirmed KKPTs feed the Matriks (M4-23) and LHA",
+   "sev": "Tinggi",
+   "src": "3A Summary TOD/TOE and L4/L6, all issue lists; CU, sample tracker"
+  },
+  "WP-9": {
+   "desc": "Finding risk in the papers is High / Medium / Low, decided by three criteria (direct impact on the financial statements, urgency of the action, share of deficient samples), with a justification when overridden. Findings also carry a Nature Group (for example inaccurate execution, missing review evidence, document not provided).",
+   "impl": "Add \"Tingkat Risiko Observasi\" with the A/B/C checklist and justification, and Nature Group; keep Kategori Temuan until BRI says which one the LHA uses (with K-16, L-5)",
+   "sev": "Tinggi",
+   "src": "3A Summary TOE / L6, List of Issue OE WHA and RAO; L3 Summary Kuandef"
+  },
+  "X-1": {
+   "desc": "Rumus scoring dan tabel lookup dirujuk ke dokumen eksternal \"Daftar Kebutuhan Bisnis\" yang tidak ada di input kita: KKPT 1.6.4, 1.6.7, 1.6.8, 1.7.1, 1.19.1; PTD 1.15.2, 1.16.1, 1.17.2, 1.21.1 (logika Kotak PTD dijelaskan ulang di lampirannya, rumus KKPT tidak).",
+   "impl": "Pakai rumus ilustratif yang diberi label jelas, dan minta dokumennya.",
+   "sev": "Tinggi",
+   "src": "05_KKPT p.18-21, p.32-33; 07_PTD p.24-30"
+  },
+  "X-2": {
+   "desc": "Approve/Reject, ganti approver, review notes, reminder email, dan audit log ada di semua BRD, tapi tidak ada di satu pun sheet UI.",
+   "impl": "Satu komponen approval bersama dan tab \"Riwayat\".",
+   "sev": "Tinggi",
+   "src": "all five BRDs, approval reqs"
+  },
+  "X-3": {
+   "desc": "Integrasi DiO dan nomor surat (BA, NDPR, NDTPR, LHA).",
+   "impl": "Mock state \"Terkirim ke DiO, Nomor: ...\".",
+   "sev": "Sedang",
+   "src": "06_RPM, 08_LHA-YE, 09_LHA-DCP"
+  },
+  "X-4": {
+   "desc": "Notifications (PIC Client Owner, Maker Client, Maker Auditor)",
+   "impl": "Notification bell with role-specific items",
+   "sev": "Sedang",
+   "src": "06_RPM req 1, 4, 34, 37"
+  },
+  "X-5": {
+   "desc": "Status dokumen dan status remediasi tercampur dalam satu field, baik di KKPT maupun Action Plan.",
+   "impl": "Pakai dua status chip.",
+   "sev": "Tinggi",
+   "src": "see K-15, R-17"
+  }
+ },
+ "sources": [
+  {
+   "route": "/icofr/au",
+   "section": "Audit Universe",
+   "brd": {
+    "doc": "01",
+    "fns": [
+     2,
+     3,
+     4,
+     7,
+     9,
+     10,
+     11,
+     12
+    ],
+    "flow": "2.1.1.2 Proses Audit Universe"
+   },
+   "note": "Fn2 Sistem otomatis menampilkan audit universe; Fn3/4 button Reactivate/Deactivate; Fn7-12 section Download & Upload. Sheet only notes 'Click Button Create New Audit Universe'"
+  },
+  {
+   "route": "/icofr/au/:id",
+   "section": "Audit Universe Information",
+   "brd": {
+    "doc": "01",
+    "fns": [
+     5
+    ],
+    "flow": "2.1.1.2 Proses Audit Universe"
+   },
+   "wf": {
+    "sheet": "UI Audit Universe",
+    "band": "Audit Universe Information"
+   },
+   "note": "Fn5 membuat atau mengubah general information, section 'Audit Universe Information'"
+  },
+  {
+   "route": "/icofr/au/:id",
+   "section": "Ruang Lingkup Audit Universe",
+   "brd": {
+    "doc": "01",
+    "fns": [
+     6
+    ],
+    "flow": "2.1.1.2 Proses Audit Universe"
+   },
+   "wf": {
+    "sheet": "UI Audit Universe",
+    "band": "Ruang Lingkup Audit Universe"
+   },
+   "note": "Fn6 menentukan ruang lingkup, section 'Ruang Lingkup Audit Universe'"
+  },
+  {
+   "route": "/icofr/au/:id",
+   "section": "Persetujuan",
+   "brd": {
+    "doc": "01",
+    "fns": [
+     13,
+     14,
+     15,
+     17
+    ],
+    "flow": "2.1.1.2 Proses Audit Universe"
+   },
+   "note": "Fn13 finalisasi (Submit for Approval), Fn14 review dan approve, Fn15 Reset Audit Universe, Fn17 perbaikan berdasarkan review notes"
+  },
+  {
+   "route": "/icofr/au/:id",
+   "section": "Indikasi risiko per Business Cycle (usulan, bukan dari UI Simulasi)",
+   "usulan": "SOP Modul 6: universe disusun dari profil risiko; BRD tidak punya tampilan risiko (gap A12)",
+   "note": "Tidak ada baris BRD 01 tentang risiko per cycle; sheet tidak punya band ini"
+  },
+  {
+   "route": "/icofr/pat",
+   "section": "Perencanaan Audit Tahunan (PAT)",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     3,
+     8,
+     9,
+     10
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "note": "Fn3 menu PAT, button 'Create New PAT'; Fn8-10 template dan button 'Upload New PAT'"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Perencanaan Audit Tahunan Information",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     5
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Plan (PAT)",
+    "band": "Perencanaan Audit Tahunan Information"
+   },
+   "note": "Fn5 nama, tipe, tujuan, latar belakang, sumber informasi, section 'PAT Information'"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Rasio Bobot Rating Audit",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     4
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Plan (PAT)",
+    "band": "Rasio Bobot Rating Audit"
+   },
+   "note": "Fn4 pengaturan rasio bobot, section 'Rasio Bobot Rating Audit'"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Ruang Lingkup Objek Audit",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     6,
+     7,
+     11,
+     12,
+     13,
+     14,
+     19
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Plan (PAT)",
+    "band": "Ruang Lingkup Objek Audit"
+   },
+   "note": "Fn6/11/12/14 section 'Ruang Lingkup Objek Audit', Add/Remove Sub-Cycle, Fn19 remove aplikasi"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Memorandum Analisis Perencanaan Audit",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     28,
+     29
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Plan (PAT)",
+    "band": "Memorandum Analisis Perencanaan Audit"
+   },
+   "note": "Fn28 HOA mengelompokkan objek sebagai Project MAPA, button 'Create Project MAPA'"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Manning Analysis",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     39,
+     40,
+     41
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Plan (PAT)",
+    "band": "Manning Analysis"
+   },
+   "note": "Fn39-41 section 'Manning Analysis', button 'Perform Manning Analysis'"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Progress Memorandum Analisis Perencanaan Audit",
+   "wf": {
+    "sheet": "UI Audit Plan (PAT)",
+    "band": "Progress Memorandum Analisis Perencanaan Audit"
+   },
+   "note": "Band dengan placeholder 'Chart'; tidak ada baris BRD 02 tentang progress MAPA"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Persetujuan PAT",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     20,
+     22,
+     23,
+     24,
+     25,
+     26,
+     38,
+     42,
+     43
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "note": "Fn20 finalisasi PAT, Fn22 Kepala approve, Fn23 Reset, Fn26/38 Validated by ASQ/HOA, Fn42 SEVP SKAI approve"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Informasi tambahan BRD (tidak ada di UI Simulasi)",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     5
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "note": "Fn5 tipe, stakeholders, metode pelaksanaan PAT; band di sheet tidak punya field ini"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Permintaan Penghapusan Sub-Cycle (BRD, bukan dari UI Simulasi)",
+   "brd": {
+    "doc": "02",
+    "fns": [
+     14,
+     15,
+     16,
+     17,
+     18
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "note": "Fn14 pengurangan sub-cycle dengan justifikasi, Fn15 Kepala approve, Fn16 reset pengajuan penghapusan"
+  },
+  {
+   "route": "/icofr/pat/:id",
+   "section": "Persetujuan Penghapusan ",
+   "prefix": true,
+   "brd": {
+    "doc": "02",
+    "fns": [
+     15,
+     16
+    ],
+    "flow": "2.1.1.2 Proses Perencanaan Audit Tahunan (PAT)"
+   },
+   "note": "Panel persetujuan per permintaan penghapusan; Fn15 approve, Fn16 reset"
+  },
+  {
+   "route": "/icofr/kkpt",
+   "section": "Matriks Defisiensi dan RPM",
+   "brd": {
+    "doc": "05",
+    "fns": [],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pengembangan Temuan (KKPT)"
+   },
+   "note": "Halaman daftar: baris BRD hanya menyebut 'User menuju menu KKPT'; sheet tidak punya band daftar"
+  },
+  {
+   "route": "/icofr/kkpt/:id",
+   "section": "Kertas Kerja Pengembangan Temuan Information",
+   "brd": {
+    "doc": "05",
+    "fns": [
+     1,
+     2,
+     4,
+     7
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pengembangan Temuan (KKPT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Finding (KKPT)",
+    "band": "Kertas Kerja Pengembangan Temuan Information"
+   },
+   "note": "Fungsi 1 dan 4 ke section 'KKPT Information' (judul, tipe temuan, kondisi); 2 temuan berulang; 7 Kategori Temuan"
+  },
+  {
+   "route": "/icofr/kkpt/:id",
+   "section": "Analisis Dampak dan Kemungkinan Kejadian",
+   "brd": {
+    "doc": "05",
+    "fns": [
+     6
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pengembangan Temuan (KKPT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Finding (KKPT)",
+    "band": "Analisis Dampak dan Kemungkinan Kejadian"
+   },
+   "note": "Fungsi 6 'mengidentifikasi dampak dan kemungkinan kejadian'"
+  },
+  {
+   "route": "/icofr/kkpt/:id",
+   "section": "Analisis Akar Penyebab",
+   "brd": {
+    "doc": "05",
+    "fns": [
+     5
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pengembangan Temuan (KKPT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Finding (KKPT)",
+    "band": "Analisis Akar Penyebab"
+   },
+   "note": "Fungsi 5 'menentukan analisis pangkal permasalahan', section 'Analisis Akar Penyebab'"
+  },
+  {
+   "route": "/icofr/kkpt/:id",
+   "section": "Rekomendasi Perbaikan",
+   "brd": {
+    "doc": "05",
+    "fns": [
+     10
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pengembangan Temuan (KKPT)"
+   },
+   "wf": {
+    "sheet": "UI Audit Finding (KKPT)",
+    "band": "Rekomendasi Perbaikan"
+   },
+   "note": "Fungsi 10 'mendokumentasikan rekomendasi perbaikan dan detil action plan'"
+  },
+  {
+   "route": "/icofr/kkpt/:id",
+   "section": "Historikal Monitoring Matriks Defisiensi dan RPM",
+   "brd": {
+    "doc": "05",
+    "fns": [
+     "Lampiran 1"
+    ],
+    "flow": null
+   },
+   "wf": {
+    "sheet": "UI Audit Finding (KKPT)",
+    "band": "Historikal Monitoring KKPT"
+   },
+   "note": "Tidak ada baris bernomor; BRD Lampiran 1 mencantumkan section 'Historikal Monitoring KKPT' dengan Button Generate NDPR"
+  },
+  {
+   "route": "/icofr/kkpt/:id",
+   "section": "Tambahan dari BRD (bukan dari UI Simulasi)",
+   "brd": {
+    "doc": "05",
+    "fns": [
+     1,
+     4
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pengembangan Temuan (KKPT)"
+   },
+   "note": "Fungsi 4 'kondisi dan kriteria temuan' (Kriteria); catatan fungsi 1 menyebut tipe risiko"
+  },
+  {
+   "route": "/icofr/kkpt/:id",
+   "section": "Persetujuan Matriks Defisiensi dan RPM",
+   "brd": {
+    "doc": "05",
+    "fns": [
+     14,
+     15,
+     17,
+     18
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pengembangan Temuan (KKPT)"
+   },
+   "note": "Fungsi 14/18 KTA/MA review dan approve KKPT, 15 reset status, 17 review notes"
+  },
+  {
+   "route": "/icofr/ptd",
+   "section": "Penentuan Tingkat Defisiensi (PTD)",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     1
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "note": "Fungsi 1 'menginisiasi pembuatan PTD': menu PTD, klik 'Create New PTD'"
+  },
+  {
+   "route": "/icofr/ptd/:id",
+   "section": "Penentuan Tingkat Defisiensi Information",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     2
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "Penentuan Tingkat Defisiensi Information"
+   },
+   "note": "Fungsi 2 'pengisian general information dokumen PTD', section 'PTD Information'"
+  },
+  {
+   "route": "/icofr/ptd/:id",
+   "section": "Kertas Kerja Perhitungan Eksposur",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     3,
+     4,
+     25
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "Kertas Kerja Perhitungan Eksposur"
+   },
+   "note": "Fungsi 3 pembuatan KKPE, 4 memilih outstanding KKPT ke KKPE, 25 Remove KKPE"
+  },
+  {
+   "route": "/icofr/ptd/:id",
+   "section": "Kertas Kerja Perhitungan Tingkat Defisiensi Level KKPE",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     13,
+     15,
+     16,
+     17,
+     24
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "Kertas Kerja Perhitungan Tingkat Defisiensi Level KKPE"
+   },
+   "note": "13 auto-generate KKPTD; 15 hyperlink KKPTD-KKPE ID; 16 konklusi; 17 Generate KKPTD FSLI; 24 Remove KKPTD KKPE"
+  },
+  {
+   "route": "/icofr/ptd/:id",
+   "section": "Kertas Kerja Perhitungan Tingkat Defisiensi Level FSLI",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     18,
+     20,
+     21,
+     23
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "Kertas Kerja Perhitungan Tingkat Defisiensi Level FSLI"
+   },
+   "note": "18 KKPTD untuk seluruh FSLI; 20 section dan KKPTD-FSLI ID; 21 konklusi; 23 Remove KKPTD FSLI"
+  },
+  {
+   "route": "/icofr/ptd/:id",
+   "section": "Kertas Kerja Perhitungan Tingkat Defisiensi Level FSLI: ",
+   "prefix": true,
+   "brd": {
+    "doc": "07",
+    "fns": [
+     20,
+     21
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "Kertas Kerja Perhitungan Tingkat Defisiensi Level FSLI"
+   },
+   "note": "Fungsi 20 hasil perhitungan KKPTD-FSLI lewat hyperlink; sub-form di balik hyperlink pada sheet"
+  },
+  {
+   "route": "/icofr/ptd/:id",
+   "section": "Persetujuan PTD",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     27,
+     28,
+     30,
+     31
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "note": "Fungsi 27/30 KTA/MA review dan approve PTD, 28 Reset PTD, 31 review notes"
+  },
+  {
+   "route": "/icofr/kkpe/:id",
+   "section": "KKPE General Information",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     6
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "KKPE General Information"
+   },
+   "note": "Fungsi 6 'mendokumentasikan hasil perhitungan eksposur', hyperlink KKPE ID"
+  },
+  {
+   "route": "/icofr/kkpe/:id",
+   "section": "Informasi Eksposur",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     6
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "Informasi Eksposur"
+   },
+   "note": "Fungsi 6: FSLI terisi otomatis, amount, over/understated, Business Risk dan Other Risk"
+  },
+  {
+   "route": "/icofr/kkpe/:id",
+   "section": "Kertas Kerja Perhitungan Tingkat Defisiensi Level KKPE",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     15,
+     16
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "wf": {
+    "sheet": "UI PTD",
+    "band": "Kertas Kerja Perhitungan Tingkat Defisiensi Level KKPE"
+   },
+   "note": "Fungsi 15 Kotak 1-7 dengan justifikasi; 16 konklusi CD/SD/MW"
+  },
+  {
+   "route": "/icofr/kkpe/:id",
+   "section": "Persetujuan KKPE",
+   "brd": {
+    "doc": "07",
+    "fns": [
+     8,
+     9,
+     11,
+     12
+    ],
+    "flow": "2.1.1.2 Proses Penentuan Tingkat Defisiensi (PTD)"
+   },
+   "note": "Fungsi 8/12 KTA/MA review dan approve KKPE, 9 reset status KKPE, 11 review notes"
+  },
+  {
+   "route": "/icofr/mapa",
+   "section": "MAPA",
+   "usulan": "Daftar MAPA untuk menu MAPA; BRD dan wireframe tidak mendefinisikan halaman daftar",
+   "note": "Sheet hanya catatan 'Click Button Create New MAPA or Edit MAPA'; BRD mulai dari 'User menuju menu MAPA'"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Memorandum Analisis Perencanaan Audit Information",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     2,
+     3,
+     21
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Memorandum Analisis Perencanaan Audit Information"
+   },
+   "note": "#2 KTA Inisiator, #3 nama/tujuan/latar belakang/sumber informasi, #21 sumber daya, section 'MAPA Information'"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Tim Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     21
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Tim Audit"
+   },
+   "note": "#21 penyesuaian Sumber Daya Penugasan, button 'Register Anggota Tim Audit'"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Ruang Lingkup Objek Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     5,
+     7,
+     8
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Ruang Lingkup Objek Audit"
+   },
+   "note": "#5 analisis sub-cycle/BP, #7 Add Scope Audit, #8 Remove Scope Audit dengan justifikasi"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Ruang Lingkup Control Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     13,
+     15,
+     17,
+     18,
+     23,
+     24,
+     45
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Ruang Lingkup Control Audit"
+   },
+   "note": "Generate Control, Add/Remove Control/Aplikasi, auditor per kontrol, metode pengujian, Create Additional Control"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Program Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     31
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Program Audit"
+   },
+   "note": "#31 finalisasi MAPA: program audit otomatis (business cycle, jumlah pengendalian utama)"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Kertas Kerja Pelaksanaan Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     25,
+     26,
+     28
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Kertas Kerja Pelaksanaan Audit"
+   },
+   "note": "#25 Create New KKPA / Add Control to Existing KKPA; #26 grouping kontrol; #28 tambah kontrol ke KKPA"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Jadwal Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     19
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Jadwal Audit"
+   },
+   "note": "#19 penyesuaian detail jadwal pelaksanaan audit"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Anggaran Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     20
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Anggaran Audit"
+   },
+   "note": "#20 penyesuaian anggaran biaya audit, button 'Create Rencana Anggaran'"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Manning Analysis",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     22
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Manning Analysis"
+   },
+   "note": "#22 manning analysis, button 'Perform Manning Analysis'"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Surat Perintah Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     41
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Surat Perintah Audit"
+   },
+   "note": "#41 pembuatan SPA dan SPPA"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Surat Pemberitahuan Pelaksanaan Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     41
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Surat Pemberitahuan Pelaksanaan Audit"
+   },
+   "note": "#41 section 'Surat Pemberitahuan Pelaksanaan Audit'"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Entrance Meeting",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     44
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Entrance Meeting"
+   },
+   "note": "#44 dokumentasi hasil Entrance Meeting: ATA penanggung jawab, notulensi"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Exit Meeting",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     "Lampiran 1"
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Exit Meeting"
+   },
+   "note": "Tidak ada baris fungsi; field hanya di BRD Lampiran 1 (Notulensi Exit Meeting)"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Rincian Temuan Audit",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     "Lampiran 1"
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Engagement (MAPA)",
+    "band": "Rincian Temuan Audit"
+   },
+   "note": "Tidak ada baris fungsi; BRD Lampiran 1 sub-section 'Rincian Temuan Audit'"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Persetujuan MAPA",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     31,
+     34,
+     35,
+     36,
+     37,
+     38
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "note": "#31 finalisasi, #34 MA approve, #35 Reset MAPA, #36-37 review notes, #38 Internal Audit Head approve"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Jenis MAPA dan Adendum (tambahan BRD)",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     7,
+     34,
+     39
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "note": "#7 naik versi dokumen (adendum); #34 rantai approval MAPA Awal atau Adendum; #39 notifikasi adendum"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Permintaan Penghapusan Ruang Lingkup (tambahan BRD)",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     8,
+     9,
+     10,
+     11
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "note": "#8 pengajuan penghapusan dengan justifikasi; #9 MA approve; #10-11 reset dan pengajuan ulang"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Persetujuan Penghapusan ",
+   "prefix": true,
+   "brd": {
+    "doc": "03",
+    "fns": [
+     9,
+     10,
+     11,
+     12
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "note": "#9 MA review/approve pengurangan objek; #10 reset; #11 pengajuan ulang; #12 review notes"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Pengiriman SPA & SPPA ke DiO (tambahan BRD)",
+   "brd": {
+    "doc": "03",
+    "fns": [
+     41,
+     42
+    ],
+    "flow": "2.1.1.2 Proses Memorandum Analisis Perencanaan Audit (MAPA)"
+   },
+   "note": "#41 integrasi SPA/SPPA ke Digital Office (DiO); #42 nomor surat dari DiO"
+  },
+  {
+   "route": "/icofr/mapa/:id",
+   "section": "Laporan MAPA (modul LHA)",
+   "usulan": "Daftar laporan dari tombol Generate LHA/Rating di sheet MAPA; BRD 03 tidak punya barisnya, laporan ada di proses LHA (gap MAPA-7)",
+   "note": "Button bar sheet: Generate LHA Non-DCP Interim, Laporan Rating Audit, LHA DCP, LHA Non-DCP Year End; tanpa band"
+  },
+  {
+   "route": "/icofr/kkpa",
+   "section": "KKPA (Kertas Kerja Pelaksanaan Audit)",
+   "usulan": "Daftar KKPA untuk menu KKPA; BRD dan wireframe tidak mendefinisikan halaman daftar",
+   "note": "BRD hanya 'User menuju menu KKPA'; sheet KKPA langsung ke form detail"
+  },
+  {
+   "route": "/icofr/kkpa/:id",
+   "section": "Kertas Kerja Pelaksanaan Audit Information",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     2,
+     5
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Kertas Kerja Pelaksanaan Audit Information"
+   },
+   "note": "#2 lihat tim audit, #5 nama dan periode penugasan KKPA, section 'KKPA Information'"
+  },
+  {
+   "route": "/icofr/kkpa/:id",
+   "section": "Waktu Pengerjaan",
+   "usulan": "Komitmen tender GAP_04 T-1: timesheet KKPA (TOR EWP Penugasan item 3, proposal Tabel 6.7)",
+   "note": "Tidak ada baris BRD 04 maupun band sheet tentang timesheet"
+  },
+  {
+   "route": "/icofr/kkpa/:id",
+   "section": "Ringkasan Status Kemajuan KKPA",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     "Lampiran 1"
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Ringkasan Status Kemajuan KKPA"
+   },
+   "note": "Tidak ada baris fungsi; field Ringkasan di BRD Lampiran 1 (Jumlah ToD Efektif dst.)"
+  },
+  {
+   "route": "/icofr/kkpa/:id",
+   "section": "Ruang Lingkup Penugasan Audit ICOFR",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     1,
+     3,
+     6,
+     11,
+     20,
+     45
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Ruang Lingkup Penugasan Audit ICOFR"
+   },
+   "note": "#1 daftar kontrol diuji, #6 inisiasi subform ToD, #3/#11/#20/#45 Remove Control"
+  },
+  {
+   "route": "/icofr/kkpa/:id",
+   "section": "Kertas Kerja Pengujian",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     10,
+     19,
+     43,
+     44
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Kerta Kerja Pengujian"
+   },
+   "note": "Daftar KKE ToD/ToE; status Canceled dari pembatalan subform ToD/ToE"
+  },
+  {
+   "route": "/icofr/kkpa/:id",
+   "section": "Persetujuan KKPA",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "note": "#52 finalisasi, #53 KTA approve, #54 Reset, #55-56 review notes, #57 MA approve, #58 Approved"
+  },
+  {
+   "route": "/icofr/kkpa/:id",
+   "section": "Dokumen KKPA (BRD Lampiran 1, bukan dari UI Simulasi)",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     "Lampiran 1"
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "note": "Tidak ada baris fungsi; BRD Lampiran 1 'Button Generate Dokumen KKPA'"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "General Information",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     9,
+     29,
+     30,
+     31,
+     32
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "General Information"
+   },
+   "note": "KKE ToD: #9 detail informasi kontrol. KKE ToE: #29 populasi dan teknik sampling, #30-31 jumlah sampel, #32 adjustment"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Walkthrough",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     8,
+     9
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Walkthrough"
+   },
+   "note": "#8 walkthrough, #9 dokumentasi hasil walkthrough dan penentuan Key Control"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Pengujian Efektivitas Rancangan Pengendalian (TOD)",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     12,
+     14,
+     16,
+     17
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Pengujian Efektivitas Rancangan Pengendalian (TOD)"
+   },
+   "note": "#12 upload populasi, #14 pilih sampel, #16 hasil uji desain, #17 finalisasi ToD"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Persetujuan ToD",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     17,
+     21,
+     22,
+     23,
+     24,
+     25
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "note": "#21 KTA approve walkthrough dan ToD, #22 reset, #23-24 review notes, #25 MA approve"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Matriks Defisiensi dari KKE ini",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     26,
+     51
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "note": "#26 membuat KKPT atas ToD; #51 membuat KKPT atas ToE; sheet hanya tombol 'Create KKPT'"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Divisi/Wilayah Pengambilan Sampel",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     36,
+     37
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Divisi/Wilayah Pengambilan Sampel"
+   },
+   "note": "#36 Register Divisi/Wilayah Pengambilan Sampel; #37 PIC dan jumlah sampel per lokasi"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Sub-Sheet Pengujian Efektivitas Operasi Pengendalian (TOE)",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     33,
+     35,
+     38,
+     40
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "wf": {
+    "sheet": "UI Audit Workpapers (KKPA)",
+    "band": "Sub-Sheet Pengujian Efektivitas Operasi Pengendalian (TOE)"
+   },
+   "note": "#33 upload populasi, #35 pilih sampel, #38 subsheet per lokasi, #40 hasil uji operasi"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Tabel jumlah sampel (ilustrasi, bukan dari UI Simulasi)",
+   "usulan": "Tabel ilustrasi; BRD #30 minta hitung sampel otomatis tapi tanpa rumus (gap KKPA-4)",
+   "note": "Baris 30 tanpa section maupun rumus; tidak ada band di sheet"
+  },
+  {
+   "route": "/icofr/kke/:id",
+   "section": "Persetujuan ToE",
+   "brd": {
+    "doc": "04",
+    "fns": [
+     41,
+     46,
+     47,
+     48,
+     49,
+     50
+    ],
+    "flow": "2.1.1.2 Proses Kertas Kerja Pelaksanaan Audit (KKPA)"
+   },
+   "note": "#41 finalisasi ToE, #46 KTA approve, #47 reset, #48-49 review notes, #50 MA approve"
+  },
+  {
+   "route": "/icofr/rpm",
+   "section": "Rekomendasi & Action Plan",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     1,
+     4,
+     5
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "#1/#4 notifikasi daftar rekomendasi dan action plan; #5 Maker Client melihat daftar via menu “Rekomendasi Perbaikan” dan “Action Plan”. Tidak ada sheet daftar."
+  },
+  {
+   "route": "/icofr/rpm",
+   "section": "Inbox Klien",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     2,
+     3,
+     6,
+     7,
+     11
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "Antrean per peran: PIC Client Owner alokasi checker/maker (#2, #3), Maker Client isi (#6), Checker & Signer (#7), PIC Lini 2 (#11)."
+  },
+  {
+   "route": "/icofr/rpm/rek/:id",
+   "section": "Rekomendasi Perbaikan Information",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     5
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "wf": {
+    "sheet": "UI Rekomendasi Perbaikan",
+    "band": "Rekomendasi Perbaikan Information"
+   },
+   "note": "Band sheet sama, field sama; #5 melihat detail rekomendasi. Section dan field juga di Lampiran 1."
+  },
+  {
+   "route": "/icofr/rpm/rek/:id",
+   "section": "Stakeholders",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     2
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "wf": {
+    "sheet": "UI Rekomendasi Perbaikan",
+    "band": "Stakeholders"
+   },
+   "note": "#2 “User menuju section “Stakeholders””, PIC Client Owner menentukan checker Client; band sheet dengan Button “Add Checker Client”."
+  },
+  {
+   "route": "/icofr/rpm/rek/:id",
+   "section": "Action Plan",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     5
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "wf": {
+    "sheet": "UI Rekomendasi Perbaikan",
+    "band": "Action Plan"
+   },
+   "note": "Band sheet: tabel Nomor/Judul/Status Action Plan, Button “Create Action Plan”; #5 melihat daftar action plan per rekomendasi."
+  },
+  {
+   "route": "/icofr/rpm/rek/:id",
+   "section": "Informasi tambahan (BRD, bukan dari UI Simulasi)",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "Maker Client: #3 PIC Client Owner menentukan maker Client per action plan. MAPA dan Tipe Rekomendasi tidak ada di BRD 06 (R-4)."
+  },
+  {
+   "route": "/icofr/rpm/ap/:id",
+   "section": "Action Plan Information",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     3,
+     5,
+     38
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "wf": {
+    "sheet": "UI Action Plan",
+    "band": "Action Plan Information"
+   },
+   "note": "Band sheet sama; #3 dan #38 “User menuju section “Action Plan Information””."
+  },
+  {
+   "route": "/icofr/rpm/ap/:id",
+   "section": "Hasil Tindak Lanjut Action Plan",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     6,
+     13,
+     14
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "wf": {
+    "sheet": "UI Action Plan",
+    "band": "Hasil Tindak Lanjut Action Plan"
+   },
+   "note": "#6, #13, #14 “User menuju section “Hasil Tindak Lanjut Action Plan””: uraian client, evaluasi auditor, Kesimpulan."
+  },
+  {
+   "route": "/icofr/rpm/ap/:id",
+   "section": "Historikal Negosiasi Rekomendasi",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "wf": {
+    "sheet": "UI Action Plan",
+    "band": "Historikal Negosiasi Rekomendasi"
+   },
+   "note": "#21, #23, #28 “User menuju section “Historikal Negosiasi Rekomendasi””: negosiasi, approval KTA/MA/KAI, Berita Acara, nomor DiO."
+  },
+  {
+   "route": "/icofr/rpm/ap/:id",
+   "section": "Persetujuan Klien",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     7,
+     8,
+     9,
+     10,
+     11
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "#7 Checker & Signer Client approve, #8-#10 reset dan perbaikan, #11 PIC Lini 2. Sheet hanya punya Button “Submit For Approval”."
+  },
+  {
+   "route": "/icofr/rpm/ap/:id",
+   "section": "Informasi tambahan (BRD, bukan dari UI Simulasi)",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     11
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "PIC Lini 2 hanya bila pengendalian tidak efektif: #11 dan alur 2.1.1.2 (“dan/atau PIC Lini 2 jika ... tidak efektif”)."
+  },
+  {
+   "route": "/icofr/rpm/ap/:id",
+   "section": "Verifikasi Auditor (BRD, bukan dari UI Simulasi)",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     12,
+     14
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "#12 (manual) Maker Auditor menilai waktu cukup untuk pengujian ulang; #14 pengisian hasil evaluasi remediasi."
+  },
+  {
+   "route": "/icofr/rpm/ap/:id",
+   "section": "Persetujuan Verifikasi (Checker & Signer Auditor)",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     15,
+     16,
+     17,
+     18,
+     19
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "#15 Checker & Signer Auditor approve verifikasi, #16-#18 reset/perbaikan, #19 status AP > Rekomendasi > KKPT Closed."
+  },
+  {
+   "route": "/icofr/rpm/monitoring",
+   "section": "Monitoring Remediasi",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     30,
+     31
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "#30 (manual) paralel monitoring; #31 menampilkan action plan “Tidak Dilakukan Remediasi”/“Sedang Dalam Tahap Remediasi”. BRD menaruhnya di menu “KKPT”."
+  },
+  {
+   "route": "/icofr/rpm/monitoring",
+   "section": "Action Plan terbuka",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     31,
+     32
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "#31 daftar action plan belum selesai; #32 pilih action plan, klik “Generate NDPR”, isi reminder notes."
+  },
+  {
+   "route": "/icofr/rpm/monitoring",
+   "section": "Historikal NDPR dan NDTPR",
+   "brd": {
+    "doc": "06",
+    "fns": [
+     33,
+     34,
+     35,
+     36,
+     37
+    ],
+    "flow": "2.1.1.2 Proses Realisasi Perbaikan Manajemen (RPM)"
+   },
+   "note": "BRD section “Historikal Monitoring KKPT” (menu KKPT): nomor DiO NDPR (#33), notifikasi (#34), NDTPR (#35-#37)."
+  },
+  {
+   "route": "/icofr/lha",
+   "section": "Laporan Hasil Audit (LHA)",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 Generate LHA Non-DCP Interim/Year End; BRD 09 #1 Generate LHA DCP. BRD menaruh tombol di menu “MAPA”."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "LHA {tipe} · {nama MAPA}",
+   "tpl": "^LHA\\ .+\\ ·\\ .+$",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3,
+     13
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "Editor draf (#3) dan Final (#13, “Generate LHA Final”); DCP: BRD 09 #1, #10. Tidak ada sheet LHA (L-1)."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Informasi Laporan",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     21,
+     22
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "Penerima dan Nomor Surat DiO: #21 “Send LHA” ke pihak yang dituju, #22 nomor surat dari DiO. DCP: BRD 09 #18, #19."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Ruang Lingkup",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 default isi LHA “a. Ruang lingkup pengujian”. DCP: BRD 09 #1 section “Ruang Lingkup Pengujian ...”."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Pendekatan",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 “b. Pendekatan dan tahapan pengujian pengendalian”. DCP: BRD 09 #1."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Ringkasan Eksekutif",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 “c. Ringkasan eksekutif”. DCP: BRD 09 #1."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Rancangan Tidak Efektif",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 “d. Rincian hasil pengujian rancangan pengendalian yang tidak efektif”."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Operasi Tidak Efektif",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 “e. Rincian hasil pengujian operasi pengendalian yang tidak efektif”."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Tingkat Defisiensi",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 “f. Tingkat defisiensi untuk pengendalian yang tidak efektif (khusus LHA Year End)”. Kolom Year-End tambahan: gap L-4."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Rating Audit",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     1,
+     2
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#2 “Generate Laporan Rating Audit”, Kertas Kerja Penentuan Rating Audit (skor TOD/TOE, bobot, skor akhir); BRD di menu “MAPA”. Angka ilustrasi (L-2)."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Surat Hasil Audit",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     3
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#3 “Generate Surat Hasil Audit”: pihak dituju, periode, tanggal Exit Meeting, tujuan, jumlah temuan CD/SD/MW."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Exit Meeting",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     11,
+     12
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#11-#12 “User menuju section “Exit Meeting””: daftar hadir QR, PIC notulensi, notulensi. BRD di menu “MAPA”. DCP: BRD 09 #8-#9."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Pratinjau",
+   "usulan": "Usulan: pratinjau dokumen LHA dari isi tab",
+   "note": "Tidak ada fungsi BRD 08/09 untuk pratinjau; hanya generate draf/final (#3, #13)."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Rincian DCP Tidak Efektif",
+   "brd": {
+    "doc": "09",
+    "fns": [
+     1
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Disclosure Control and Procedure (LHA DCP)"
+   },
+   "note": "#1 section “... Rincian hasil pengujian Disclosure Control and Procedure (DCP) yang tidak efektif”."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Surat Hasil Audit DCP",
+   "brd": {
+    "doc": "09",
+    "fns": [
+     1
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Disclosure Control and Procedure (LHA DCP)"
+   },
+   "note": "#1 “Generate Surat Hasil Audit” DCP: pihak dituju, periode, exit meeting, tujuan, jumlah CD/SD/MW (sumber jumlah belum jelas, D-2)."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Persetujuan LHA Draft",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     4,
+     5,
+     6,
+     7,
+     8
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#4 Submit for Approval draf, #5 KTA approve, #6-#8 reset dan perbaikan. DCP: BRD 09 #2-#6."
+  },
+  {
+   "route": "/icofr/lha/:id",
+   "section": "Persetujuan LHA Final",
+   "brd": {
+    "doc": "08",
+    "fns": [
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20
+    ],
+    "flow": "2.1.1.2 Proses Laporan Hasil Audit Interim/Year-End (LHA Interim/Year-End)"
+   },
+   "note": "#14 submit Final, #15 KTA, #19 MA, #20 KAI dan SKAI, #16-#18 reset/perbaikan. DCP: BRD 09 #11-#17."
+  },
+  {
+   "route": "/icofr/distribusi",
+   "section": "Distribusi LHA",
+   "usulan": "TOR Fitur General item 3 · GAP_04 T-3",
+   "note": "Auditee berada di luar sistem; Lini 3 mencatat penerima, tanggal kirim, kanal, disposisi dan tanggal terima LHA final. Menggantikan LHA Auditee (TOR Fitur General item 3)."
+  },
+  {
+   "route": "/icofr/meeting",
+   "section": "Meeting",
+   "usulan": "TOR EWP item 4 · GAP_04 T-5",
+   "note": "Sub-menu daftar hadir dan notulen; menggabungkan entrance meeting MAPA. Exit meeting BRD 08 #12 ada di menu MAPA."
+  },
+  {
+   "route": "/icofr/meeting/:id",
+   "section": "{judul meeting}",
+   "tpl": "^.+$",
+   "h1only": true,
+   "usulan": "TOR EWP item 4 · GAP_04 T-5",
+   "note": "Kartu Informasi, Daftar hadir, Notulen, Tindak lanjut; tidak ada fungsi BRD untuk menu Meeting."
+  },
+  {
+   "route": "/icofr/catalog",
+   "section": "Catalog",
+   "usulan": "TOR Catalog · GAP_04 T-4",
+   "note": "Dokumen final PAT, EWP, RPM per modul, cari, unduh, retensi 30 tahun (TOR 2.1)."
+  },
+  {
+   "route": "/icofr/trace",
+   "section": "Peta Keterlacakan",
+   "usulan": "Lampiran I screen 22 (usulan kita) · GAP_04 T-13",
+   "note": "Rantai risiko dan kontrol ke temuan dan RPM per KKPT; bukan requirement BRD."
+  },
+  {
+   "route": "/icofr/itgc",
+   "section": "Keterkaitan ITGC",
+   "usulan": "Lampiran I screen 21 (usulan kita) · GAP_04 T-12",
+   "note": "Kontrol ICoFR, aplikasi pendukung, status domain ITGC; pemetaan domain ilustrasi."
+  },
+  {
+   "route": "/icofr/audit-trail",
+   "section": "Audit Trail",
+   "usulan": "TOR 2.2 item 4e · GAP_04 T-9",
+   "note": "Jejak approval, komentar, query, login. BRD 06 2.2.3 hanya mendaftar aktivitas RPM yang dicatat, bukan layar."
+  },
+  {
+   "route": "/icofr/audit-trail",
+   "section": "Login dan perangkat",
+   "usulan": "TOR Fitur General item 7 · GAP_04 T-8",
+   "note": "Tab deteksi account sharing: perangkat yang dipakai user lain."
+  },
+  {
+   "route": "/icofr/dashboards",
+   "section": "Pengelolaan Dashboard",
+   "usulan": "TOR Fitur General item 4 · GAP_04 T-10",
+   "note": "Embed id Superset/Tableau di Reference, ditargetkan per peran. BRD 2.1.3.1 Format Report bernilai TBC."
+  },
+  {
+   "route": "/icofr/playground",
+   "section": "Playground",
+   "usulan": "TOR 2.2 item 3e · GAP_04 T-11",
+   "note": "Query baca-saja preset atas PAT, EWP, RPM, tiap query dicatat."
+  },
+  {
+   "route": "/icofr/dashboard",
+   "section": "Dashboard",
+   "usulan": "Usulan; BRD 2.1.3.1 Format Report/Dashboard TBC · GAP_04 T-7, T-10, T-14",
+   "note": "Halaman grafik saja. Tombol Panduan (T-7), Ringkasan Danantara (T-14), Kelola dashboard untuk Admin/ASQ (T-10)."
+  },
+  {
+   "route": "/icofr/dashboard",
+   "section": "Dokumen per tahap",
+   "usulan": "Usulan; BRD 2.1.3.1 Format Report/Dashboard TBC",
+   "note": "Jumlah dokumen per tahap siklus audit, dari data prototipe."
+  },
+  {
+   "route": "/icofr/dashboard",
+   "section": "Tingkat defisiensi (PTD)",
+   "usulan": "Usulan; BRD 2.1.3.1 Format Report/Dashboard TBC",
+   "note": "Kesimpulan pohon keputusan PTD per skenario KKPE (CD, SD, MW)."
+  },
+  {
+   "route": "/icofr/dashboard",
+   "section": "Hasil pengujian kontrol",
+   "usulan": "Usulan; BRD 2.1.3.1 Format Report/Dashboard TBC",
+   "note": "Hasil KKE ToD dan ToE yang sudah Approved, sisanya belum disetujui."
+  },
+  {
+   "route": "/icofr/dashboard",
+   "section": "Remediasi action plan",
+   "usulan": "Usulan; BRD 2.1.3.1 Format Report/Dashboard TBC",
+   "note": "Status remediasi action plan RPM."
+  },
+  {
+   "route": "/icofr/dashboard",
+   "section": "Status dokumen dalam alur persetujuan",
+   "usulan": "Usulan; BRD 2.1.3.1 Format Report/Dashboard TBC",
+   "note": "Status semua dokumen yang punya alur persetujuan."
+  },
+  {
+   "route": "/icofr/dashboard",
+   "section": "Dashboard untuk peran Anda",
+   "usulan": "TOR Fitur General item 4 · GAP_04 T-10",
+   "note": "Embed dashboard aktif sesuai peran (mod-admin.js embedCards)."
+  },
+  {
+   "route": "/icofr/inbox",
+   "section": "Persetujuan Saya",
+   "usulan": "Usulan: antrean persetujuan lintas modul",
+   "note": "Menggabungkan langkah approval semua workflow; BRD hanya menyebut notifikasi dan reminder per modul."
+  },
+  {
+   "route": "/icofr/ref/bc",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "10",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Business Cycle (MD Business Cycle)"
+   },
+   "note": "Tab bc: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Business Cycle beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/sc",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "11",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Sub-Cycle (MD Sub-Cycle)"
+   },
+   "note": "Tab sc: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Sub-Cycle beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/bp",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "12",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Business Process (MD Business Process)"
+   },
+   "note": "Tab bp: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Business Process beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/risk",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "13",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Risiko (MD Risiko)"
+   },
+   "note": "Tab risk: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Risiko beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/ctl",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "14",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Kontrol (MD Kontrol)"
+   },
+   "note": "Tab ctl: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Kontrol beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/uk",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "15",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Unit Kerja (MD Unit Kerja)"
+   },
+   "note": "Tab uk: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Unit Kerja beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/div",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "16",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Divisi/Kantor Cabang (MD Divisi/Kantor Cabang)"
+   },
+   "note": "Tab div: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Divisi/Kantor Cabang beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/user",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "17",
+    "fns": [
+     4,
+     5
+    ],
+    "flow": "2.1.1.1 Master Data User (MD User)"
+   },
+   "note": "Tab user: integrasi MD Employee dari HRIS (#4) dan list user access matrix (#5)."
+  },
+  {
+   "route": "/icofr/ref/it",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "18",
+    "fns": [
+     2,
+     6
+    ],
+    "flow": "2.1.1.1 Master Data IT Asset (MD IT Asset)"
+   },
+   "note": "Tab it: list MD IT Asset (#2) dan integrasi dari external system (#6)."
+  },
+  {
+   "route": "/icofr/ref/fsli",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "19",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Financial Statement Line Item (MD FSLI)"
+   },
+   "note": "Tab fsli: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD FSLI beserta pemetaannya."
+  },
+  {
+   "route": "/icofr/ref/bc/:id",
+   "section": "{nama Business Cycle}",
+   "tpl": "^.+$",
+   "h1only": true,
+   "brd": {
+    "doc": "10",
+    "fns": [
+     8,
+     10
+    ],
+    "flow": "2.1.1.1 Master Data Business Cycle (MD Business Cycle)"
+   },
+   "note": "Detail Business Cycle: informasi (#8) dan pemetaan Sub-Cycle (#10)."
+  },
+  {
+   "route": "/icofr/ref/bc/:id",
+   "section": "Business Cycle",
+   "brd": {
+    "doc": "10",
+    "fns": [
+     8
+    ],
+    "flow": "2.1.1.1 Master Data Business Cycle (MD Business Cycle)"
+   },
+   "note": "#8 “User menuju section “Business Cycle Information””, penginputan informasi parameter Business Cycle."
+  },
+  {
+   "route": "/icofr/ref/bc/:id",
+   "section": "Sub-Cycle",
+   "brd": {
+    "doc": "10",
+    "fns": [
+     10
+    ],
+    "flow": "2.1.1.1 Master Data Business Cycle (MD Business Cycle)"
+   },
+   "note": "#10 “User menuju section “Pemetaan””, pemetaan Business Cycle dengan Sub-Cycle."
+  },
+  {
+   "route": "/icofr/ref/bc/:id",
+   "section": "Persetujuan",
+   "brd": {
+    "doc": "10",
+    "fns": [
+     11,
+     12,
+     13
+    ],
+    "flow": "2.1.1.1 Master Data Business Cycle (MD Business Cycle)"
+   },
+   "note": "#11 finalisasi dan Submit for Approval, #12 Reviewer & Approver, #13 perbaikan berdasarkan review notes."
+  },
+  {
+   "route": "/icofr/ref/ctl/:id",
+   "section": "{nama Kontrol}",
+   "tpl": "^.+$",
+   "h1only": true,
+   "brd": {
+    "doc": "14",
+    "fns": [
+     8,
+     9,
+     10
+    ],
+    "flow": "2.1.1.1 Master Data Kontrol (MD Kontrol)"
+   },
+   "note": "Detail Kontrol: section “Kontrol Information” (#8-#10) plus atribut SOP dan data audit Lini 3."
+  },
+  {
+   "route": "/icofr/ref/ctl/:id",
+   "section": "Informasi Kontrol",
+   "brd": {
+    "doc": "14",
+    "fns": [
+     8,
+     9
+    ],
+    "flow": "2.1.1.1 Master Data Kontrol (MD Kontrol)"
+   },
+   "note": "#8 informasi parameter Kontrol dan #9 stakeholder (Control Owner), section “Kontrol Information”."
+  },
+  {
+   "route": "/icofr/ref/ctl/:id",
+   "section": "Atribut ICoFR (dari SOP)",
+   "usulan": "SOP SO.37 Modul 6 (BRD MD Kontrol tidak memuat) · gap A1, C6",
+   "note": "Asersi, IPO, level, sifat/tipe/jenis otomatis dari SOP. FSLI terdampak menyentuh BRD 14 #13 (pemetaan FSLI)."
+  },
+  {
+   "route": "/icofr/ref/ctl/:id",
+   "section": "Risiko yang dimitigasi",
+   "brd": {
+    "doc": "13",
+    "fns": [
+     10
+    ],
+    "flow": "2.1.1.1 Master Data Risiko (MD Risiko)"
+   },
+   "note": "BRD 13 #10 pemetaan antara risiko dengan kontrol, section “Pemetaan”."
+  },
+  {
+   "route": "/icofr/ref/ctl/:id",
+   "section": "Atribut Kontrol",
+   "brd": {
+    "doc": "14",
+    "fns": [
+     10
+    ],
+    "flow": "2.1.1.1 Master Data Kontrol (MD Kontrol)"
+   },
+   "note": "#10 pendaftaran atribut kontrol untuk setiap MD Kontrol."
+  },
+  {
+   "route": "/icofr/ref/ctl/:id",
+   "section": "Data audit (Lini 3)",
+   "usulan": "Usulan: data pelaksanaan audit dipisah dari RCL · gap B2",
+   "note": "Metode pengujian, riwayat MAPA, total KKPT; tidak ada di BRD 14."
+  },
+  {
+   "route": "/icofr/ref/ctl/:id",
+   "section": "Persetujuan",
+   "brd": {
+    "doc": "14",
+    "fns": [
+     14,
+     15,
+     16
+    ],
+    "flow": "2.1.1.1 Master Data Kontrol (MD Kontrol)"
+   },
+   "note": "#14 finalisasi MD Kontrol, #15 Reviewer & Approver, #16 perbaikan berdasarkan review notes."
+  },
+  {
+   "route": "/icofr/ref",
+   "section": "Reference: Master Data",
+   "brd": {
+    "doc": "10",
+    "fns": [
+     3,
+     4
+    ],
+    "flow": "2.1.1.1 Master Data Business Cycle (MD Business Cycle)"
+   },
+   "note": "Tab bc: integrasi dari external system (Sinkronisasi dari IRMS) dan list MD Business Cycle beserta pemetaannya."
+  }
+ ],
+ "brdDocs": {
+  "01": "01 Proses Audit Universe",
+  "02": "02 Proses PAT",
+  "03": "03 Proses MAPA",
+  "04": "04 Proses KKPA",
+  "05": "05 Proses KKPT",
+  "06": "06 Proses RPM",
+  "07": "07 Proses PTD",
+  "08": "08 Proses LHA Interim dan Year End",
+  "09": "09 Proses LHA DCP",
+  "10": "10 MD Business Cycle",
+  "11": "11 MD Sub-Cycle",
+  "12": "12 MD Business Process",
+  "13": "13 MD Risiko",
+  "14": "14 MD Kontrol",
+  "15": "15 MD Unit Kerja",
+  "16": "16 MD Divisi dan Kantor Cabang",
+  "17": "17 MD User",
+  "18": "18 MD IT Asset",
+  "19": "19 MD FSLI"
+ }
+}

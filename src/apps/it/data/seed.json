@@ -1,0 +1,3244 @@
+{
+ "roles": [
+  {
+   "code": "PICAU",
+   "name": "PIC Audit Universe",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "RAAU",
+   "name": "Reviewer & Approver Audit Universe",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "ADM",
+   "name": "Admin BRISMA",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "RAMD",
+   "name": "Reviewer & Approver BRISMA",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "ASQ",
+   "name": "Divisi ASQ",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "HOA",
+   "name": "Divisi HOA",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "TLASQ",
+   "name": "Team Leader & Kepala ASQ",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "KDHOA",
+   "name": "Kepala Divisi HOA",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "SKAI",
+   "name": "SEVP SKAI",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "ATA",
+   "name": "Anggota Tim Audit (ATA)",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "KTA",
+   "name": "Ketua Tim Audit (KTA)",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "MA",
+   "name": "Manajer Audit (MA)",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "KAI",
+   "name": "Kepala Audit Intern (KAI)",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "PICO",
+   "name": "PIC Client Owner",
+   "lini": "Lini 1"
+  },
+  {
+   "code": "MKC",
+   "name": "Maker Client",
+   "lini": "Lini 1"
+  },
+  {
+   "code": "CKC",
+   "name": "Checker Client",
+   "lini": "Lini 1"
+  },
+  {
+   "code": "SGC",
+   "name": "Signer Client",
+   "lini": "Lini 1"
+  },
+  {
+   "code": "MKA",
+   "name": "Maker Auditor",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "CKA",
+   "name": "Checker Auditor",
+   "lini": "Lini 3"
+  },
+  {
+   "code": "SGA",
+   "name": "Signer Auditor",
+   "lini": "Lini 3"
+  }
+ ],
+ "users": [
+  {
+   "id": "IT-U01",
+   "name": "Rina Kusumawati",
+   "role": "PICAU",
+   "unit": "Divisi ASQ",
+   "jabatan": "Auditor Perencanaan"
+  },
+  {
+   "id": "IT-U02",
+   "name": "Hendra Wibisono",
+   "role": "RAAU",
+   "unit": "Divisi ASQ",
+   "jabatan": "Kepala Bagian"
+  },
+  {
+   "id": "IT-U03",
+   "name": "Teguh Prasetya",
+   "role": "ADM",
+   "unit": "Divisi ASQ",
+   "jabatan": "Admin Aplikasi"
+  },
+  {
+   "id": "IT-U04",
+   "name": "Yohana Simanjuntak",
+   "role": "RAMD",
+   "unit": "Divisi ASQ",
+   "jabatan": "Kepala Bagian"
+  },
+  {
+   "id": "IT-U05",
+   "name": "Lestari Handayani",
+   "role": "ASQ",
+   "unit": "Divisi ASQ",
+   "jabatan": "Auditor"
+  },
+  {
+   "id": "IT-U06",
+   "name": "Bayu Santoso",
+   "role": "HOA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Auditor"
+  },
+  {
+   "id": "IT-U07",
+   "name": "Agus Setiadi",
+   "role": "TLASQ",
+   "unit": "Divisi ASQ",
+   "jabatan": "Team Leader"
+  },
+  {
+   "id": "IT-U08",
+   "name": "Wulan Sari",
+   "role": "KDHOA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Kepala Divisi"
+  },
+  {
+   "id": "IT-U09",
+   "name": "Bambang Hartono",
+   "role": "SKAI",
+   "unit": "SKAI",
+   "jabatan": "SEVP"
+  },
+  {
+   "id": "IT-U10",
+   "name": "Dimas Pratama",
+   "role": "ATA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Auditor"
+  },
+  {
+   "id": "IT-U11",
+   "name": "Nadia Putri",
+   "role": "KTA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Ketua Tim Audit"
+  },
+  {
+   "id": "IT-U12",
+   "name": "Yusuf Hakim",
+   "role": "MA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Manajer Audit"
+  },
+  {
+   "id": "IT-U13",
+   "name": "Ratna Dewi",
+   "role": "KAI",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Kepala Audit Intern"
+  },
+  {
+   "id": "IT-U14",
+   "name": "Irfan Maulana",
+   "role": "PICO",
+   "unit": "Divisi Operasional TI",
+   "jabatan": "PIC Client Owner"
+  },
+  {
+   "id": "IT-U15",
+   "name": "Sari Wahyuni",
+   "role": "MKC",
+   "unit": "Divisi Operasional TI",
+   "jabatan": "Staf"
+  },
+  {
+   "id": "IT-U16",
+   "name": "Andi Firmansyah",
+   "role": "CKC",
+   "unit": "Divisi Operasional TI",
+   "jabatan": "Kepala Bagian"
+  },
+  {
+   "id": "IT-U17",
+   "name": "Siti Nurhaliza",
+   "role": "SGC",
+   "unit": "Divisi Operasional TI",
+   "jabatan": "Kepala Divisi"
+  },
+  {
+   "id": "IT-U18",
+   "name": "Fitri Ramadhani",
+   "role": "MKA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Auditor"
+  },
+  {
+   "id": "IT-U19",
+   "name": "Galih Saputra",
+   "role": "CKA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Ketua Tim Audit"
+  },
+  {
+   "id": "IT-U20",
+   "name": "Hana Pertiwi",
+   "role": "SGA",
+   "unit": "Divisi Audit TI",
+   "jabatan": "Manajer Audit"
+  }
+ ],
+ "workflows": {
+  "au": {
+   "maker": [
+    "PICAU"
+   ],
+   "steps": [
+    {
+     "role": "RAAU",
+     "label": "Review and approval",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "pat": {
+   "maker": [
+    "ASQ"
+   ],
+   "steps": [
+    {
+     "role": "TLASQ",
+     "label": "Validation by ASQ",
+     "onApprove": "Validated by ASQ"
+    },
+    {
+     "role": "KDHOA",
+     "label": "Validated by HOA, once every project MAPA is approved",
+     "onApprove": "Validated by HOA",
+     "auto": true
+    },
+    {
+     "role": "TLASQ",
+     "label": "Manning analysis and MAPA review",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "SKAI",
+     "label": "Approval by SEVP SKAI",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "patMapa": {
+   "maker": [
+    "HOA"
+   ],
+   "steps": [
+    {
+     "role": "KDHOA",
+     "label": "Approval by Kepala Divisi HOA",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "mapa": {
+   "maker": [
+    "KTA"
+   ],
+   "makerLabel": "KTA Inisiator",
+   "steps": [
+    {
+     "role": "MA",
+     "label": "Approval by MA",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "KAI",
+     "label": "Approval by KAI",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "mapaChange": {
+   "maker": [
+    "KTA"
+   ],
+   "steps": [
+    {
+     "role": "MA",
+     "label": "Approval by MA",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "KAI",
+     "label": "Approval by KAI",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "kkpa": {
+   "maker": [
+    "ATA"
+   ],
+   "steps": [
+    {
+     "role": "KTA",
+     "label": "Review by KTA",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "MA",
+     "label": "Approval by MA",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "kkpaKta": {
+   "maker": [
+    "KTA"
+   ],
+   "makerLabel": "KTA as tester",
+   "steps": [
+    {
+     "role": "MA",
+     "label": "Approval by MA",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "kkpt": {
+   "maker": [
+    "ATA"
+   ],
+   "makerLabel": "Auditor",
+   "steps": [
+    {
+     "role": "KTA",
+     "label": "Approver 1 (KTA)",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "MA",
+     "label": "Approver 2 (MA)",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "kkptKta": {
+   "maker": [
+    "KTA"
+   ],
+   "makerLabel": "KTA as tester",
+   "steps": [
+    {
+     "role": "MA",
+     "label": "Approver (MA)",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "lha": {
+   "maker": [
+    "KTA"
+   ],
+   "steps": [
+    {
+     "role": "MA",
+     "label": "Approval by MA",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "KAI",
+     "label": "Approval by KAI",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "rpmNeg": {
+   "maker": [
+    "MKA"
+   ],
+   "steps": [
+    {
+     "role": "KTA",
+     "label": "Approval by KTA",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "MA",
+     "label": "Approval by MA",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "rpmClient": {
+   "maker": [
+    "MKC"
+   ],
+   "steps": [
+    {
+     "role": "CKC",
+     "label": "Checker Client",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "SGC",
+     "label": "Signer Client",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "rpmEval": {
+   "maker": [
+    "MKA"
+   ],
+   "steps": [
+    {
+     "role": "CKA",
+     "label": "Checker Auditor",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "SGA",
+     "label": "Signer Auditor",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "lhm": {
+   "maker": [
+    "MKA"
+   ],
+   "steps": [
+    {
+     "role": "KTA",
+     "label": "Approval by KTA",
+     "onApprove": "In Review"
+    },
+    {
+     "role": "MA",
+     "label": "Approval by MA, then sent through DiO",
+     "onApprove": "Approved"
+    }
+   ]
+  },
+  "reminder": {
+   "maker": [
+    "MKA"
+   ],
+   "steps": []
+  },
+  "md": {
+   "maker": [
+    "ADM"
+   ],
+   "steps": [
+    {
+     "role": "RAMD",
+     "label": "Reviewer & Approver BRISMA",
+     "onApprove": "Approved"
+    }
+   ]
+  }
+ },
+ "wfCollections": [
+  {
+   "coll": "au",
+   "type": "au",
+   "label": "Audit Universe",
+   "href": "/it/au/"
+  },
+  {
+   "coll": "pat",
+   "type": "pat",
+   "label": "PAT",
+   "href": "/it/pat/"
+  },
+  {
+   "coll": "patProjects",
+   "type": "patMapa",
+   "label": "Project MAPA",
+   "href": "/it/pat/",
+   "hrefField": "pat"
+  },
+  {
+   "coll": "mapa",
+   "type": "mapa",
+   "label": "MAPA",
+   "href": "/it/mapa/"
+  },
+  {
+   "coll": "mapaChanges",
+   "type": "mapaChange",
+   "label": "MAPA Perubahan",
+   "href": "/it/mapa/",
+   "hrefField": "mapa"
+  },
+  {
+   "coll": "kkpa",
+   "type": "kkpa",
+   "label": "KK TOD / TOE",
+   "href": "/it/kkpa/"
+  },
+  {
+   "coll": "kkpt",
+   "type": "kkpt",
+   "label": "KKPT",
+   "href": "/it/kkpt/"
+  },
+  {
+   "coll": "lha",
+   "type": "lha",
+   "label": "LHA",
+   "href": "/it/lha/"
+  },
+  {
+   "coll": "negotiations",
+   "type": "rpmNeg",
+   "label": "RPM negotiation",
+   "href": "/it/rpm/",
+   "hrefField": "rec"
+  },
+  {
+   "coll": "followUps",
+   "type": "rpmClient",
+   "label": "RPM client follow-up",
+   "href": "/it/rpm/",
+   "hrefField": "rec"
+  },
+  {
+   "coll": "evaluations",
+   "type": "rpmEval",
+   "label": "RPM auditor evaluation",
+   "href": "/it/rpm/",
+   "hrefField": "rec"
+  },
+  {
+   "coll": "lhm",
+   "type": "lhm",
+   "label": "Laporan Hasil Monitoring",
+   "href": "/it/rpm/lhm/"
+  },
+  {
+   "coll": "risks",
+   "type": "md",
+   "label": "MD Risiko",
+   "href": "/it/ref/risk/"
+  },
+  {
+   "coll": "controls",
+   "type": "md",
+   "label": "MD Kontrol",
+   "href": "/it/ref/ctl/"
+  },
+  {
+   "coll": "businessProcesses",
+   "type": "md",
+   "label": "MD Business Process",
+   "href": "/it/ref/bp/"
+  },
+  {
+   "coll": "mdUsers",
+   "type": "md",
+   "label": "MD User",
+   "href": "/it/ref/user/"
+  },
+  {
+   "coll": "itAssets",
+   "type": "md",
+   "label": "MD IT Asset",
+   "href": "/it/ref/it/"
+  },
+  {
+   "coll": "regulasi",
+   "type": "md",
+   "label": "MD Regulasi",
+   "href": "/it/ref/reg/"
+  },
+  {
+   "coll": "kebijakan",
+   "type": "md",
+   "label": "MD Kebijakan Perusahaan",
+   "href": "/it/ref/kbj/"
+  },
+  {
+   "coll": "homogenitas",
+   "type": "md",
+   "label": "MD Homogenitas IT Asset",
+   "href": "/it/ref/hom/"
+  },
+  {
+   "coll": "unitKerja",
+   "type": "md",
+   "label": "MD Unit Kerja",
+   "href": "/it/ref/uk/"
+  },
+  {
+   "coll": "divisi",
+   "type": "md",
+   "label": "MD Divisi / Kantor Cabang",
+   "href": "/it/ref/div/"
+  }
+ ],
+ "risks": [
+  {
+   "id": "R.TI.CHG.1",
+   "name": "Perubahan tidak sah masuk ke produksi",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "vul1": "",
+   "vul2": "",
+   "vul3": "",
+   "impact": "",
+   "inhJust": "Penilaian dari sistem Lini 2 (contoh).",
+   "resJust": "Setelah kontrol berjalan (contoh).",
+   "riskManager": "Hendra Wibisono",
+   "desc": "Perubahan program dirilis tanpa persetujuan atau uji yang memadai.",
+   "unit": "Bagian Rilis dan Perubahan",
+   "owner": "Andi Firmansyah",
+   "cause": "Proses rilis manual tanpa jejak persetujuan.",
+   "category": "Risiko Operasional",
+   "digitalDomain": "Strategic and Compliance Risk",
+   "inhLikelihood": "Tinggi",
+   "inhImpact": "Tinggi",
+   "resLikelihood": "Ringan",
+   "resImpact": "Menengah",
+   "response": "Reduce",
+   "controls": [
+    "ITGC.CHG.01",
+    "ITGC.CHG.02"
+   ],
+   "bps": [
+    "BP-CHG"
+   ],
+   "assets": [
+    "APP-PMK",
+    "APP-GL"
+   ],
+   "nomor": "RSK-0001",
+   "inherentRisk": "Tinggi",
+   "residualRisk": "Menengah"
+  },
+  {
+   "id": "R.TI.ACC.1",
+   "name": "Akses berlebih ke data nasabah",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "vul1": "",
+   "vul2": "",
+   "vul3": "",
+   "impact": "",
+   "inhJust": "Penilaian dari sistem Lini 2 (contoh).",
+   "resJust": "Setelah kontrol berjalan (contoh).",
+   "riskManager": "Hendra Wibisono",
+   "desc": "Pengguna mempertahankan hak akses yang tidak lagi diperlukan.",
+   "unit": "Bagian Manajemen Identitas",
+   "owner": "Siti Nurhaliza",
+   "cause": "Reviu akses tidak dijalankan berkala.",
+   "category": "Risiko CIA",
+   "digitalDomain": "Workforce Risk",
+   "inhLikelihood": "Menengah",
+   "inhImpact": "Sangat Tinggi",
+   "resLikelihood": "Ringan",
+   "resImpact": "Tinggi",
+   "response": "Reduce",
+   "controls": [
+    "ITGC.ACC.01",
+    "ITGC.ACC.02"
+   ],
+   "bps": [
+    "BP-ACC"
+   ],
+   "assets": [
+    "APP-IAM"
+   ],
+   "nomor": "RSK-0002",
+   "inherentRisk": "Tinggi",
+   "residualRisk": "Menengah"
+  },
+  {
+   "id": "R.TI.OPS.1",
+   "name": "Data tidak dapat dipulihkan",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "vul1": "",
+   "vul2": "",
+   "vul3": "",
+   "impact": "",
+   "inhJust": "Penilaian dari sistem Lini 2 (contoh).",
+   "resJust": "Setelah kontrol berjalan (contoh).",
+   "riskManager": "Hendra Wibisono",
+   "desc": "Pencadangan gagal tanpa diketahui sehingga data hilang saat gangguan.",
+   "unit": "Bagian Operasi Pusat Data",
+   "owner": "Irfan Maulana",
+   "cause": "Kegagalan pencadangan tidak dipantau.",
+   "category": "Risiko Operasional",
+   "digitalDomain": "Third-party Risk",
+   "inhLikelihood": "Menengah",
+   "inhImpact": "Tinggi",
+   "resLikelihood": "Sangat Ringan",
+   "resImpact": "Tinggi",
+   "response": "Reduce",
+   "controls": [
+    "ITGC.OPS.01"
+   ],
+   "bps": [
+    "BP-OPS"
+   ],
+   "assets": [
+    "INF-DC1",
+    "INF-DRC"
+   ],
+   "nomor": "RSK-0003",
+   "inherentRisk": "Tinggi",
+   "residualRisk": "Menengah"
+  },
+  {
+   "id": "R.TI.PMK.1",
+   "name": "Pencairan melebihi plafon",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "vul1": "",
+   "vul2": "",
+   "vul3": "",
+   "impact": "",
+   "inhJust": "Penilaian dari sistem Lini 2 (contoh).",
+   "resJust": "Setelah kontrol berjalan (contoh).",
+   "riskManager": "Hendra Wibisono",
+   "desc": "Dana dicairkan di atas plafon yang disetujui.",
+   "unit": "Bagian Operasi Pusat Data",
+   "owner": "Andi Firmansyah",
+   "cause": "Validasi plafon tidak berjalan di sistem.",
+   "category": "Risiko Finansial",
+   "digitalDomain": "Emerging Technology Risk",
+   "inhLikelihood": "Ringan",
+   "inhImpact": "Sangat Tinggi",
+   "resLikelihood": "Sangat Ringan",
+   "resImpact": "Menengah",
+   "response": "Reduce",
+   "controls": [
+    "ITAC.PMK.01",
+    "ITAC.PMK.02"
+   ],
+   "bps": [
+    "BP-PMK"
+   ],
+   "assets": [
+    "APP-PMK",
+    "DB-PMK"
+   ],
+   "nomor": "RSK-0004",
+   "inherentRisk": "Tinggi",
+   "residualRisk": "Ringan"
+  }
+ ],
+ "controls": [
+  {
+   "id": "ITGC.CHG.01",
+   "name": "Persetujuan perubahan sebelum rilis",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "cobit": "BAI06",
+   "icofrRef": "",
+   "attr": "Permintaan perubahan tercatat\nDisetujui pemilik bisnis sebelum rilis\nHasil uji pengguna terlampir",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Setiap perubahan aplikasi disetujui pemilik bisnis sebelum dipindah ke produksi.",
+   "design": "Manual",
+   "key": "Ya",
+   "type": "Preventif",
+   "freq": "Ad hoc",
+   "coso": "Control Activity",
+   "nature": "Manual",
+   "scope": "ITGC",
+   "itgcArea": "Program Changes",
+   "units": [
+    "UK-SDLC"
+   ],
+   "nomor": "CTL-0001"
+  },
+  {
+   "id": "ITGC.CHG.02",
+   "name": "Pemisahan lingkungan pengembangan dan produksi",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "cobit": "BAI07",
+   "icofrRef": "",
+   "attr": "Akun pengembang tidak punya hak ubah di produksi\nPerubahan konfigurasi akses tercatat",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Pengembang tidak punya akses ubah ke produksi.",
+   "design": "Otomatis",
+   "key": "Ya",
+   "type": "Preventif",
+   "freq": "Beberapa kali per hari",
+   "coso": "Control Activity",
+   "nature": "Otomatis",
+   "autoType": "Restricted Access",
+   "scope": "ITGC",
+   "itgcArea": "Program Changes",
+   "units": [
+    "UK-SDLC"
+   ],
+   "nomor": "CTL-0002"
+  },
+  {
+   "id": "ITGC.ACC.01",
+   "name": "Reviu hak akses berkala",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "cobit": "DSS05",
+   "icofrRef": "",
+   "attr": "Reviu dilakukan setiap triwulan\nHak akses tidak sesuai ditindaklanjuti",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Pemilik aplikasi mereviu hak akses pengguna setiap triwulan.",
+   "design": "Manual",
+   "key": "Ya",
+   "type": "Detektif",
+   "freq": "Triwulanan",
+   "coso": "Monitoring Activity",
+   "nature": "Manual",
+   "scope": "ITGC",
+   "itgcArea": "Access to Program and Data",
+   "units": [
+    "UK-IAM"
+   ],
+   "nomor": "CTL-0003"
+  },
+  {
+   "id": "ITGC.ACC.02",
+   "name": "Pencabutan akses pegawai keluar",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "cobit": "DSS05",
+   "icofrRef": "",
+   "attr": "Akses dicabut paling lambat satu hari kerja",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Akses dicabut paling lambat satu hari kerja setelah pegawai keluar.",
+   "design": "Manual",
+   "key": "Tidak",
+   "type": "Preventif",
+   "freq": "Ad hoc",
+   "coso": "Control Activity",
+   "nature": "Manual",
+   "scope": "ITGC",
+   "itgcArea": "Access to Program and Data",
+   "units": [
+    "UK-IAM"
+   ],
+   "nomor": "CTL-0004"
+  },
+  {
+   "id": "ITGC.OPS.01",
+   "name": "Pemantauan pencadangan harian",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "cobit": "DSS04",
+   "icofrRef": "",
+   "attr": "Hasil pencadangan diperiksa setiap hari\nKegagalan ditindaklanjuti",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Operator memeriksa hasil pencadangan setiap hari dan menindaklanjuti kegagalan.",
+   "design": "Manual",
+   "key": "Ya",
+   "type": "Detektif",
+   "freq": "Harian",
+   "coso": "Monitoring Activity",
+   "nature": "Manual",
+   "scope": "ITGC",
+   "itgcArea": "Computer Operations",
+   "units": [
+    "UK-DC",
+    "UK-DRC"
+   ],
+   "nomor": "CTL-0005"
+  },
+  {
+   "id": "ITAC.PMK.01",
+   "name": "Batas plafon otomatis",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "cobit": "",
+   "icofrRef": "",
+   "attr": "Sistem menolak pencairan di atas plafon",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Sistem menolak pencairan di atas plafon yang disetujui.",
+   "design": "Otomatis",
+   "key": "Ya",
+   "type": "Preventif",
+   "freq": "Beberapa kali per hari",
+   "coso": "Control Activity",
+   "nature": "Otomatis",
+   "autoType": "Automated Control",
+   "scope": "ITAC",
+   "units": [
+    "UK-DC"
+   ],
+   "nomor": "CTL-0006"
+  },
+  {
+   "id": "ITAC.PMK.02",
+   "name": "Perhitungan angsuran otomatis",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari IRMS"
+    }
+   ],
+   "cobit": "",
+   "icofrRef": "",
+   "attr": "Angsuran sesuai rumus plafon, tenor dan margin",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Sistem menghitung angsuran dari plafon, tenor dan margin.",
+   "design": "Otomatis",
+   "key": "Tidak",
+   "type": "Preventif",
+   "freq": "Beberapa kali per hari",
+   "coso": "Control Activity",
+   "nature": "Otomatis",
+   "autoType": "Automated Calculation",
+   "scope": "ITAC",
+   "units": [
+    "UK-DC"
+   ],
+   "nomor": "CTL-0007"
+  },
+  {
+   "id": "ITGC.CHG.03",
+   "name": "Uji regresi sebelum rilis",
+   "status": "In Review",
+   "step": 0,
+   "active": "Aktif",
+   "source": "BRISMA",
+   "history": [
+    {
+     "at": "2026-12-02 10:15",
+     "role": "ADM",
+     "user": "Teguh Prasetya",
+     "action": "Submit for Approval",
+     "note": "Dibuat di BRISMA"
+    }
+   ],
+   "cobit": "BAI06",
+   "icofrRef": "",
+   "attr": "Permintaan perubahan tercatat\nDisetujui pemilik bisnis sebelum rilis\nHasil uji pengguna terlampir",
+   "program": "",
+   "docs": "",
+   "minutes": 20,
+   "compliance": "Ya",
+   "todRating": "-",
+   "toeRating": "-",
+   "openFindings": 0,
+   "totalFindings": 0,
+   "desc": "Perubahan besar diuji regresi oleh tim uji sebelum rilis.",
+   "design": "Manual",
+   "key": "Tidak",
+   "type": "Preventif",
+   "freq": "Ad hoc",
+   "coso": "Control Activity",
+   "nature": "Manual",
+   "scope": "ITGC",
+   "itgcArea": "Program Changes",
+   "units": [
+    "UK-SDLC"
+   ],
+   "nomor": "CTL-0008"
+  }
+ ],
+ "businessProcesses": [
+  {
+   "id": "BP-PMK",
+   "name": "Pencairan Pembiayaan Mikro",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Dari persetujuan sampai dana diterima nasabah.",
+   "manager": "Irfan Maulana",
+   "owner": "Andi Firmansyah",
+   "assets": [
+    "APP-PMK",
+    "DB-PMK"
+   ],
+   "nomor": "BP-0001",
+   "avgResidual": "Ringan",
+   "maxResidual": "Ringan"
+  },
+  {
+   "id": "BP-CHG",
+   "name": "Pengelolaan Perubahan Aplikasi",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Permintaan, uji dan rilis perubahan.",
+   "manager": "Andi Firmansyah",
+   "owner": "Siti Nurhaliza",
+   "assets": [
+    "APP-PMK",
+    "APP-GL"
+   ],
+   "nomor": "BP-0002",
+   "avgResidual": "Menengah",
+   "maxResidual": "Menengah"
+  },
+  {
+   "id": "BP-ACC",
+   "name": "Pengelolaan Akses Pengguna",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Pemberian, perubahan dan pencabutan akses.",
+   "manager": "Siti Nurhaliza",
+   "owner": "Irfan Maulana",
+   "assets": [
+    "APP-IAM"
+   ],
+   "nomor": "BP-0003",
+   "avgResidual": "Menengah",
+   "maxResidual": "Menengah"
+  },
+  {
+   "id": "BP-OPS",
+   "name": "Operasi dan Pencadangan Data",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Penjadwalan batch dan pencadangan.",
+   "manager": "Irfan Maulana",
+   "owner": "Sari Wahyuni",
+   "assets": [
+    "INF-DC1",
+    "INF-DRC"
+   ],
+   "nomor": "BP-0004",
+   "avgResidual": "Menengah",
+   "maxResidual": "Menengah"
+  }
+ ],
+ "mdUsers": [
+  {
+   "id": "30010021",
+   "name": "Dimas Pratama",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "HRIS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari HRIS"
+    }
+   ],
+   "unit": "Bagian Rilis dan Perubahan",
+   "menus": [
+    "MAPA",
+    "KKPA",
+    "KKPT"
+   ],
+   "authority": [
+    "Create",
+    "Read",
+    "Update"
+   ],
+   "nomor": "USR-0001"
+  },
+  {
+   "id": "30010022",
+   "name": "Nadia Putri",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "HRIS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari HRIS"
+    }
+   ],
+   "unit": "Bagian Rilis dan Perubahan",
+   "menus": [
+    "MAPA",
+    "KKPA",
+    "KKPT",
+    "LHA"
+   ],
+   "authority": [
+    "Create",
+    "Read",
+    "Update"
+   ],
+   "nomor": "USR-0002"
+  },
+  {
+   "id": "30010023",
+   "name": "Rina Kusumawati",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "HRIS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari HRIS"
+    }
+   ],
+   "unit": "Bagian Manajemen Identitas",
+   "menus": [
+    "Audit Universe",
+    "PAT"
+   ],
+   "authority": [
+    "Create",
+    "Read",
+    "Update"
+   ],
+   "nomor": "USR-0003"
+  },
+  {
+   "id": "30010024",
+   "name": "Teguh Prasetya",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "HRIS",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari HRIS"
+    }
+   ],
+   "unit": "Bagian Operasi Pusat Data",
+   "menus": [
+    "Master Data"
+   ],
+   "authority": [
+    "Create",
+    "Read",
+    "Update",
+    "Delete"
+   ],
+   "nomor": "USR-0004"
+  }
+ ],
+ "itAssets": [
+  {
+   "id": "APP-PMK",
+   "name": "Aplikasi Pembiayaan Mikro",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Pengajuan dan pencairan pembiayaan mikro.",
+   "itType": "Aplikasi",
+   "owner": "Andi Firmansyah",
+   "customer": "Ya",
+   "nonApps": [
+    "INF-DC1",
+    "DB-PMK"
+   ],
+   "nomor": "ITA-0001"
+  },
+  {
+   "id": "APP-GL",
+   "name": "Aplikasi Buku Besar",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Pencatatan jurnal dan buku besar.",
+   "itType": "Aplikasi",
+   "owner": "Andi Firmansyah",
+   "customer": "Tidak",
+   "nonApps": [
+    "INF-DC1"
+   ],
+   "nomor": "ITA-0002"
+  },
+  {
+   "id": "APP-IAM",
+   "name": "Aplikasi Manajemen Akses",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Permintaan, persetujuan dan reviu akses.",
+   "itType": "Aplikasi",
+   "owner": "Siti Nurhaliza",
+   "customer": "Tidak",
+   "nonApps": [],
+   "nomor": "ITA-0003"
+  },
+  {
+   "id": "INF-DC1",
+   "name": "Pusat Data Utama",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Ruang server dan jaringan inti.",
+   "itType": "Non-Aplikasi",
+   "nonAppType": "Infrastruktur - Main Site - Data Center",
+   "owner": "Irfan Maulana",
+   "customer": "Ya",
+   "nonApps": [],
+   "nomor": "ITA-0004"
+  },
+  {
+   "id": "INF-DRC",
+   "name": "Pusat Data Cadangan",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Situs pemulihan bencana.",
+   "itType": "Non-Aplikasi",
+   "nonAppType": "Infrastruktur - Backup Site - Data Center",
+   "owner": "Sari Wahyuni",
+   "customer": "Ya",
+   "nonApps": [],
+   "nomor": "ITA-0005"
+  },
+  {
+   "id": "DB-PMK",
+   "name": "Basis Data Pembiayaan Mikro",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Basis data transaksi pembiayaan.",
+   "itType": "Non-Aplikasi",
+   "nonAppType": "Data / Informasi",
+   "owner": "Andi Firmansyah",
+   "customer": "Ya",
+   "nonApps": [],
+   "nomor": "ITA-0006"
+  }
+ ],
+ "regulasi": [
+  {
+   "id": "REG-TI-01",
+   "name": "Ketentuan penyelenggaraan TI bank (contoh)",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "year": 2022,
+   "desc": "Regulasi contoh tentang tata kelola dan operasional TI.",
+   "owner": "Wulan Sari",
+   "bps": [
+    "BP-CHG",
+    "BP-OPS"
+   ],
+   "assets": [
+    "APP-PMK",
+    "INF-DC1"
+   ],
+   "nomor": "REG-0001"
+  },
+  {
+   "id": "REG-TI-02",
+   "name": "Ketentuan perlindungan data nasabah (contoh)",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "year": 2024,
+   "desc": "Regulasi contoh tentang kerahasiaan dan akses data.",
+   "owner": "Wulan Sari",
+   "bps": [
+    "BP-ACC"
+   ],
+   "assets": [
+    "APP-IAM",
+    "DB-PMK"
+   ],
+   "nomor": "REG-0002"
+  },
+  {
+   "id": "REG-TI-03",
+   "name": "Ketentuan ketahanan operasional digital (contoh)",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "year": 2025,
+   "desc": "Regulasi contoh tentang pemulihan bencana.",
+   "owner": "Bambang Hartono",
+   "bps": [
+    "BP-OPS"
+   ],
+   "assets": [
+    "INF-DRC"
+   ],
+   "nomor": "REG-0003"
+  }
+ ],
+ "kebijakan": [
+  {
+   "id": "KBJ-CHG",
+   "name": "Kebijakan manajemen perubahan TI (contoh)",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "year": 2023,
+   "desc": "Kebijakan contoh tentang persetujuan dan uji perubahan.",
+   "nomor": "KBJ-0001"
+  },
+  {
+   "id": "KBJ-IAM",
+   "name": "Kebijakan pengelolaan akses (contoh)",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "year": 2024,
+   "desc": "Kebijakan contoh tentang pemberian dan reviu akses.",
+   "nomor": "KBJ-0002"
+  },
+  {
+   "id": "KBJ-BCP",
+   "name": "Kebijakan kelangsungan layanan TI (contoh)",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "year": 2025,
+   "desc": "Kebijakan contoh tentang pencadangan dan pemulihan.",
+   "nomor": "KBJ-0003"
+  },
+  {
+   "id": "KBJ-LOG",
+   "name": "Kebijakan pencatatan log (contoh)",
+   "nomor": "KBJ-0004",
+   "status": "New",
+   "step": -1,
+   "active": "Aktif",
+   "source": "BRISMA",
+   "year": 2026,
+   "desc": "",
+   "history": []
+  }
+ ],
+ "homogenitas": [
+  {
+   "id": "HOM-APP",
+   "name": "Aplikasi kelompok pengembang yang sama",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Aplikasi yang dibangun dan dirilis oleh tim dengan prosedur perubahan yang sama.",
+   "assets": [
+    "APP-PMK",
+    "APP-GL"
+   ],
+   "nomor": "HOM-0001"
+  },
+  {
+   "id": "HOM-DC",
+   "name": "Pusat data dengan prosedur operasi yang sama",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Situs utama dan cadangan yang dijalankan dengan prosedur yang sama.",
+   "assets": [
+    "INF-DC1",
+    "INF-DRC"
+   ],
+   "nomor": "HOM-0002"
+  }
+ ],
+ "unitKerja": [
+  {
+   "id": "UK-DC",
+   "name": "Bagian Operasi Pusat Data",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Operasi harian pusat data utama.",
+   "controlOwner": "Irfan Maulana",
+   "manager": "Andi Firmansyah",
+   "divs": [
+    "DOT"
+   ],
+   "nomor": "UK-0001"
+  },
+  {
+   "id": "UK-DRC",
+   "name": "Bagian Pusat Pemulihan Bencana",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Operasi situs cadangan.",
+   "controlOwner": "Sari Wahyuni",
+   "manager": "Irfan Maulana",
+   "divs": [
+    "DOT"
+   ],
+   "nomor": "UK-0002"
+  },
+  {
+   "id": "UK-SDLC",
+   "name": "Bagian Rilis dan Perubahan",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Mengelola perubahan dan rilis aplikasi.",
+   "controlOwner": "Andi Firmansyah",
+   "manager": "Siti Nurhaliza",
+   "divs": [
+    "DPA"
+   ],
+   "nomor": "UK-0003"
+  },
+  {
+   "id": "UK-IAM",
+   "name": "Bagian Manajemen Identitas",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Pemberian dan pencabutan akses pengguna.",
+   "controlOwner": "Siti Nurhaliza",
+   "manager": "Irfan Maulana",
+   "divs": [
+    "DKI"
+   ],
+   "nomor": "UK-0004"
+  },
+  {
+   "id": "UK-SMG",
+   "name": "Unit Layanan TI Cabang Semarang",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Dukungan TI di kantor cabang contoh.",
+   "controlOwner": "Sari Wahyuni",
+   "manager": "Irfan Maulana",
+   "divs": [
+    "KC-SMG"
+   ],
+   "nomor": "UK-0005"
+  }
+ ],
+ "divisi": [
+  {
+   "id": "DOT",
+   "name": "Divisi Operasional TI",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Menjalankan pusat data dan layanan TI harian.",
+   "pic": "Irfan Maulana",
+   "nomor": "DIV-0001"
+  },
+  {
+   "id": "DPA",
+   "name": "Divisi Pengembangan Aplikasi",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Membangun dan memelihara aplikasi bisnis.",
+   "pic": "Andi Firmansyah",
+   "nomor": "DIV-0002"
+  },
+  {
+   "id": "DKI",
+   "name": "Divisi Keamanan Informasi",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Mengelola akses, kriptografi dan pemantauan keamanan.",
+   "pic": "Siti Nurhaliza",
+   "nomor": "DIV-0003"
+  },
+  {
+   "id": "KC-SMG",
+   "name": "Kantor Cabang Semarang Contoh",
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "source": "Sistem eksternal",
+   "history": [
+    {
+     "at": "2026-11-20 09:00",
+     "role": "RAMD",
+     "user": "Yohana Simanjuntak",
+     "action": "Approve",
+     "note": "Diterima dari Sistem eksternal"
+    }
+   ],
+   "desc": "Kantor cabang contoh untuk prototipe.",
+   "pic": "Sari Wahyuni",
+   "nomor": "DIV-0004"
+  }
+ ],
+ "mdSync": [],
+ "au": [
+  {
+   "id": "AU-IT-2027-001",
+   "nomor": "AU/IT/2027/001",
+   "name": "Pembiayaan Mikro Digital",
+   "desc": "Pencairan pembiayaan mikro beserta aplikasi dan basis datanya.",
+   "type": "Information Technology",
+   "year": 2027,
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "bps": [
+    "BP-PMK"
+   ],
+   "assets": [
+    "APP-PMK",
+    "DB-PMK"
+   ],
+   "bank": {
+    "pojk": 4,
+    "rr": 4,
+    "rcsa": 3,
+    "year": 2026
+   },
+   "concerns": [
+    {
+     "id": "MC-1",
+     "topic": "Lonjakan pencairan akhir tahun",
+     "desc": "Volume pencairan naik tajam dan perlu dipastikan kontrol plafon tetap berjalan.",
+     "by": "Bambang Hartono",
+     "date": "2027-01-15"
+    },
+    {
+     "id": "MC-2",
+     "topic": "Keluhan nasabah atas angsuran",
+     "desc": "Beberapa keluhan perhitungan angsuran tidak sesuai.",
+     "by": "Bambang Hartono",
+     "date": "2027-02-03"
+    }
+   ],
+   "external": [],
+   "internal": [],
+   "naf": [
+    {
+     "id": "NAF-1",
+     "title": "Uji kontrol plafon setelah migrasi",
+     "desc": "Usulan dari audit sebelumnya.",
+     "from": "Nadia Putri",
+     "to": "Divisi Audit TI",
+     "sent": "2027-01-25",
+     "due": "2027-06-30",
+     "priority": "Tinggi"
+    }
+   ],
+   "changes": [
+    {
+     "id": "PS-1",
+     "title": "Migrasi basis data pembiayaan",
+     "desc": "Basis data dipindah ke klaster baru.",
+     "date": "2027-01-20"
+    },
+    {
+     "id": "PS-2",
+     "title": "Fitur pencairan instan",
+     "desc": "Pencairan tanpa verifikasi manual untuk plafon kecil.",
+     "date": "2027-03-05"
+    }
+   ],
+   "history": [
+    {
+     "at": "2026-11-25 14:00",
+     "role": "RAAU",
+     "user": "Hendra Wibisono",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-11-25 08:30",
+     "role": "PICAU",
+     "user": "Rina Kusumawati",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "AU-IT-2027-002",
+   "nomor": "AU/IT/2027/002",
+   "name": "Pengelolaan Perubahan Aplikasi Inti",
+   "desc": "Proses perubahan dan rilis aplikasi buku besar.",
+   "type": "Information Technology",
+   "year": 2027,
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "bps": [
+    "BP-CHG"
+   ],
+   "assets": [
+    "APP-GL"
+   ],
+   "bank": {
+    "pojk": 4,
+    "rr": 3,
+    "rcsa": 4,
+    "year": 2026
+   },
+   "concerns": [],
+   "external": [
+    {
+     "rating": 3,
+     "year": 2025,
+     "note": "Auditor eksternal mencatat dokumentasi uji belum lengkap."
+    }
+   ],
+   "internal": [],
+   "naf": [],
+   "changes": [],
+   "history": [
+    {
+     "at": "2026-11-25 14:00",
+     "role": "RAAU",
+     "user": "Hendra Wibisono",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-11-25 08:30",
+     "role": "PICAU",
+     "user": "Rina Kusumawati",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "AU-IT-2027-003",
+   "nomor": "AU/IT/2027/003",
+   "name": "Pengelolaan Akses Pengguna",
+   "desc": "Pemberian, reviu dan pencabutan akses aplikasi.",
+   "type": "Information Technology",
+   "year": 2027,
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "bps": [
+    "BP-ACC"
+   ],
+   "assets": [
+    "APP-IAM"
+   ],
+   "bank": {
+    "pojk": 2,
+    "rr": 2,
+    "rcsa": 3,
+    "year": 2026
+   },
+   "concerns": [],
+   "external": [],
+   "internal": [],
+   "naf": [
+    {
+     "id": "NAF-2",
+     "title": "Reviu akses pengguna istimewa",
+     "desc": "Usulan dari tim audit cabang.",
+     "from": "Dimas Pratama",
+     "to": "Divisi Audit TI",
+     "sent": "2027-02-20",
+     "due": "2027-09-30",
+     "priority": "Sedang"
+    }
+   ],
+   "changes": [
+    {
+     "id": "PS-3",
+     "title": "Pergantian penyedia layanan identitas",
+     "desc": "Layanan identitas pindah ke penyedia baru.",
+     "date": "2027-02-14"
+    }
+   ],
+   "history": [
+    {
+     "at": "2026-11-25 14:00",
+     "role": "RAAU",
+     "user": "Hendra Wibisono",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-11-25 08:30",
+     "role": "PICAU",
+     "user": "Rina Kusumawati",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "AU-IT-2027-004",
+   "nomor": "AU/IT/2027/004",
+   "name": "Operasi Pusat Data dan Pencadangan",
+   "desc": "Operasi harian, penjadwalan batch dan pencadangan data.",
+   "type": "Information Technology",
+   "year": 2027,
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "bps": [
+    "BP-OPS"
+   ],
+   "assets": [
+    "INF-DC1",
+    "INF-DRC"
+   ],
+   "bank": {
+    "pojk": 2,
+    "rr": 1,
+    "rcsa": 2,
+    "year": 2026
+   },
+   "concerns": [],
+   "external": [],
+   "internal": [],
+   "naf": [],
+   "changes": [],
+   "history": [
+    {
+     "at": "2026-11-25 14:00",
+     "role": "RAAU",
+     "user": "Hendra Wibisono",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-11-25 08:30",
+     "role": "PICAU",
+     "user": "Rina Kusumawati",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "AU-IT-2027-005",
+   "nomor": "AU/IT/2027/005",
+   "name": "Aplikasi Buku Besar",
+   "desc": "Aplikasi pencatatan jurnal dan buku besar.",
+   "type": "Information Technology",
+   "year": 2027,
+   "status": "In Review",
+   "step": 0,
+   "active": "Aktif",
+   "bps": [],
+   "assets": [
+    "APP-GL"
+   ],
+   "bank": {
+    "pojk": 3,
+    "rr": 3,
+    "rcsa": 3,
+    "year": 2026
+   },
+   "concerns": [],
+   "external": [],
+   "internal": [],
+   "naf": [],
+   "changes": [],
+   "history": [
+    {
+     "at": "2027-03-10 09:20",
+     "role": "PICAU",
+     "user": "Rina Kusumawati",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "AU-IT-2027-006",
+   "nomor": "AU/IT/2027/006",
+   "name": "Layanan TI Kantor Cabang",
+   "desc": "",
+   "type": "Information Technology",
+   "year": 2027,
+   "status": "New",
+   "step": -1,
+   "active": "Aktif",
+   "bps": [],
+   "assets": [],
+   "bank": {},
+   "concerns": [],
+   "external": [],
+   "internal": [],
+   "naf": [],
+   "changes": [],
+   "history": []
+  },
+  {
+   "id": "AU-NIT-2027-001",
+   "nomor": "AU/NIT/2027/001",
+   "name": "Operasional Kantor Cabang",
+   "desc": "Audit Universe non-TI, tercatat untuk perbandingan.",
+   "type": "Non-Information Technology",
+   "year": 2027,
+   "status": "Approved",
+   "step": -1,
+   "active": "Aktif",
+   "bps": [],
+   "assets": [],
+   "bank": {},
+   "concerns": [],
+   "external": [],
+   "internal": [],
+   "naf": [],
+   "changes": [],
+   "history": [
+    {
+     "at": "2026-11-25 14:00",
+     "role": "RAAU",
+     "user": "Hendra Wibisono",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-11-25 08:30",
+     "role": "PICAU",
+     "user": "Rina Kusumawati",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "pat": [
+  {
+   "id": "PAT-IT-2027",
+   "nomor": "PAT/IT/2027/001",
+   "name": "PAT Audit TI 2027",
+   "year": 2027,
+   "objectives": "Memberi keyakinan atas pengendalian TI yang menopang layanan inti dan memberi saran atas risiko yang belum termitigasi.",
+   "background": "Disusun dari Audit Universe 2027 yang telah dikunci, menurut hasil MARCI.",
+   "sources": "Audit Universe 2027, MD Regulasi, diskusi dengan Lini 1 dan Lini 2.",
+   "method": "Waterfall",
+   "period": "2027-01-01 s.d. 2027-12-31",
+   "weights": {
+    "effectiveness": 70,
+    "inherent": 30
+   },
+   "objects": [
+    {
+     "id": "AD-bp-BP-PMK",
+     "sheet": "IT Advisory",
+     "kind": "bp",
+     "ref": "BP-PMK",
+     "from": [
+      "AU-IT-2027-001"
+     ],
+     "inScope": true,
+     "theme": "T2"
+    },
+    {
+     "id": "AD-it-APP-PMK",
+     "sheet": "IT Advisory",
+     "kind": "it",
+     "ref": "APP-PMK",
+     "from": [
+      "AU-IT-2027-001"
+     ],
+     "inScope": true,
+     "theme": "T2"
+    },
+    {
+     "id": "AD-it-INF-DC1",
+     "sheet": "IT Advisory",
+     "kind": "it",
+     "ref": "INF-DC1",
+     "from": [
+      "AU-IT-2027-001"
+     ],
+     "via": "APP-PMK",
+     "inScope": true,
+     "theme": "T2"
+    },
+    {
+     "id": "AD-it-DB-PMK",
+     "sheet": "IT Advisory",
+     "kind": "it",
+     "ref": "DB-PMK",
+     "from": [
+      "AU-IT-2027-001"
+     ],
+     "via": "APP-PMK",
+     "inScope": true,
+     "theme": "T2"
+    },
+    {
+     "id": "AS-bp-BP-CHG",
+     "sheet": "IT Assurance",
+     "kind": "bp",
+     "ref": "BP-CHG",
+     "from": [
+      "AU-IT-2027-002"
+     ],
+     "inScope": true,
+     "theme": "T1"
+    },
+    {
+     "id": "AS-it-APP-GL",
+     "sheet": "IT Assurance",
+     "kind": "it",
+     "ref": "APP-GL",
+     "from": [
+      "AU-IT-2027-002"
+     ],
+     "inScope": true,
+     "theme": "T1"
+    },
+    {
+     "id": "AS-it-INF-DC1",
+     "sheet": "IT Assurance",
+     "kind": "it",
+     "ref": "INF-DC1",
+     "from": [
+      "AU-IT-2027-002"
+     ],
+     "via": "APP-GL",
+     "inScope": false,
+     "outReason": "Diaudit bersama tema pusat data tahun lalu"
+    },
+    {
+     "id": "AS-bp-BP-ACC",
+     "sheet": "IT Assurance",
+     "kind": "bp",
+     "ref": "BP-ACC",
+     "from": [
+      "AU-IT-2027-003"
+     ],
+     "inScope": true,
+     "theme": "T3"
+    },
+    {
+     "id": "AS-it-APP-IAM",
+     "sheet": "IT Assurance",
+     "kind": "it",
+     "ref": "APP-IAM",
+     "from": [
+      "AU-IT-2027-003"
+     ],
+     "inScope": true,
+     "theme": "T3"
+    }
+   ],
+   "themes": [
+    {
+     "id": "T1",
+     "name": "Perubahan aplikasi",
+     "period": "Triwulan II",
+     "type": "IT Assurance"
+    },
+    {
+     "id": "T2",
+     "name": "Pembiayaan mikro digital",
+     "period": "Triwulan III",
+     "type": "IT Advisory"
+    },
+    {
+     "id": "T3",
+     "name": "Akses pengguna",
+     "period": "Triwulan III",
+     "type": "IT Assurance"
+    }
+   ],
+   "status": "Validated by ASQ",
+   "step": 1,
+   "history": [
+    {
+     "at": "2026-12-01 10:00",
+     "role": "TLASQ",
+     "user": "Agus Setiadi",
+     "action": "Approve (Validated by ASQ)",
+     "note": ""
+    },
+    {
+     "at": "2026-11-28 15:30",
+     "role": "ASQ",
+     "user": "Lestari Handayani",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "patProjects": [
+  {
+   "id": "PRJ-2027-001",
+   "nomor": "PRJ/IT/2027/001",
+   "name": "Perubahan aplikasi",
+   "pat": "PAT-IT-2027",
+   "theme": "T1",
+   "objects": [
+    "AS-bp-BP-CHG",
+    "AS-it-APP-GL"
+   ],
+   "ma": "Yusuf Hakim",
+   "ktas": [
+    "Nadia Putri"
+   ],
+   "atas": [
+    "Dimas Pratama",
+    "Fitri Ramadhani"
+   ],
+   "start": "2027-04-05",
+   "end": "2027-05-28",
+   "budget": [
+    {
+     "tipe": "Biaya Perjalanan Dinas",
+     "jumlah": 18000000
+    },
+    {
+     "tipe": "Biaya Selama Kegiatan",
+     "jumlah": 7500000
+    }
+   ],
+   "planningDays": 10,
+   "status": "Approved",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-12-03 11:00",
+     "role": "KDHOA",
+     "user": "Wulan Sari",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-12-02 16:00",
+     "role": "HOA",
+     "user": "Bayu Santoso",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "PRJ-2027-002",
+   "nomor": "PRJ/IT/2027/002",
+   "name": "Pembiayaan mikro digital",
+   "pat": "PAT-IT-2027",
+   "theme": "T2",
+   "objects": [
+    "AD-bp-BP-PMK",
+    "AD-it-APP-PMK",
+    "AD-it-INF-DC1",
+    "AD-it-DB-PMK"
+   ],
+   "ma": "Yusuf Hakim",
+   "ktas": [
+    "Galih Saputra"
+   ],
+   "atas": [
+    "Fitri Ramadhani"
+   ],
+   "start": "2027-07-05",
+   "end": "2027-08-20",
+   "budget": [
+    {
+     "tipe": "Biaya Perjalanan Dinas",
+     "jumlah": 12000000
+    },
+    {
+     "tipe": "Biaya Selama Kegiatan",
+     "jumlah": 5000000
+    }
+   ],
+   "planningDays": 8,
+   "status": "In Review",
+   "step": 0,
+   "history": [
+    {
+     "at": "2026-12-04 09:15",
+     "role": "HOA",
+     "user": "Bayu Santoso",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "id": "PRJ-2027-003",
+   "nomor": "PRJ/IT/2027/003",
+   "name": "Akses pengguna",
+   "pat": "PAT-IT-2027",
+   "theme": "T3",
+   "objects": [
+    "AS-bp-BP-ACC",
+    "AS-it-APP-IAM"
+   ],
+   "ma": "Yusuf Hakim",
+   "ktas": [
+    "Nadia Putri"
+   ],
+   "atas": [
+    "Dimas Pratama"
+   ],
+   "start": "2027-08-02",
+   "end": "2027-09-10",
+   "budget": [
+    {
+     "tipe": "Biaya Selama Kegiatan",
+     "jumlah": 6000000
+    }
+   ],
+   "planningDays": 8,
+   "status": "Approved",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-12-03 11:20",
+     "role": "KDHOA",
+     "user": "Wulan Sari",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-12-02 16:30",
+     "role": "HOA",
+     "user": "Bayu Santoso",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "auLock": [
+  2027
+ ],
+ "mapa": [
+  {
+   "id": "MAPA-IT-2027-001",
+   "nomor": "MAPA/IT/2027/001",
+   "name": "Perubahan aplikasi",
+   "pat": "PAT-IT-2027",
+   "project": "PRJ-2027-001",
+   "year": 2027,
+   "method": "Waterfall",
+   "ma": "Yusuf Hakim",
+   "ktaInisiator": "Nadia Putri",
+   "kta": "Nadia Putri",
+   "atas": [
+    "Dimas Pratama",
+    "Fitri Ramadhani"
+   ],
+   "objectives": "Memberi keyakinan atas pengendalian TI yang menopang layanan inti dan memberi saran atas risiko yang belum termitigasi.",
+   "background": "Disusun dari Audit Universe 2027 yang telah dikunci, menurut hasil MARCI.",
+   "sources": "Audit Universe 2027, MD Regulasi, diskusi dengan Lini 1 dan Lini 2.",
+   "objects": [
+    {
+     "id": "AS-bp-BP-CHG",
+     "sheet": "IT Assurance",
+     "kind": "bp",
+     "ref": "BP-CHG",
+     "from": [
+      "AU-IT-2027-002"
+     ],
+     "inScope": true,
+     "theme": "T1"
+    },
+    {
+     "id": "AS-it-APP-GL",
+     "sheet": "IT Assurance",
+     "kind": "it",
+     "ref": "APP-GL",
+     "from": [
+      "AU-IT-2027-002"
+     ],
+     "inScope": true,
+     "theme": "T1"
+    }
+   ],
+   "scopeAnalysis": "Aplikasi buku besar menopang pencatatan keuangan; perubahan program menjadi fokus karena temuan berulang di tahun sebelumnya (contoh).",
+   "controls": [
+    {
+     "id": "ITGC.CHG.01",
+     "bp": "BP-CHG",
+     "level": "Sedang",
+     "inScope": true,
+     "owner": "Andi Firmansyah",
+     "program": "",
+     "auditor": "Dimas Pratama",
+     "kkpa": "KKPA-IT-2027-001"
+    },
+    {
+     "id": "ITGC.CHG.02",
+     "bp": "BP-CHG",
+     "level": "Sedang",
+     "inScope": true,
+     "owner": "Andi Firmansyah",
+     "program": "",
+     "auditor": "Nadia Putri",
+     "kkpa": "KKPA-IT-2027-002"
+    }
+   ],
+   "homogeneity": "Aplikasi buku besar diuji sendiri; tidak ada aset lain dari kelompok homogenitasnya dalam lingkup.",
+   "schedule": [
+    {
+     "name": "Penyusunan MAPA",
+     "start": "2027-04-05",
+     "end": "2027-04-09"
+    },
+    {
+     "name": "Entrance Meeting",
+     "start": "2027-04-12",
+     "end": "2027-04-12"
+    },
+    {
+     "name": "Pelaksanaan Audit",
+     "start": "2027-04-13",
+     "end": "2027-05-14"
+    },
+    {
+     "name": "Exit Meeting",
+     "start": "2027-05-17",
+     "end": "2027-05-17"
+    },
+    {
+     "name": "Penyusunan LHA",
+     "start": "2027-05-18",
+     "end": "2027-05-26"
+    },
+    {
+     "name": "Wrap-up Meeting",
+     "start": "2027-05-28",
+     "end": "2027-05-28"
+    }
+   ],
+   "budget": [
+    {
+     "tipe": "Biaya Perjalanan Dinas",
+     "jumlah": 18000000
+    },
+    {
+     "tipe": "Biaya Selama Kegiatan",
+     "jumlah": 7500000
+    }
+   ],
+   "manningInput": {
+    "target": 40,
+    "ma": 10,
+    "kta": 25,
+    "ata": 65,
+    "planningDays": 10
+   },
+   "entrance": {
+    "attendees": [
+     {
+      "name": "Andi Firmansyah",
+      "unit": "Bagian Rilis dan Perubahan",
+      "at": "09:02",
+      "via": "QR"
+     },
+     {
+      "name": "Siti Nurhaliza",
+      "unit": "Bagian Manajemen Identitas",
+      "at": "09:05",
+      "via": "QR"
+     }
+    ],
+    "notulenBy": "Dimas Pratama",
+    "notulen": "Tim audit memaparkan ruang lingkup, jadwal dan permintaan data; auditee menyepakati jadwal pengujian (contoh).",
+    "approvedBy": "Andi Firmansyah",
+    "approvedAt": "2026-12-05"
+   },
+   "status": "Approved",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-12-04 15:00",
+     "role": "KAI",
+     "user": "Ratna Dewi",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-12-04 10:00",
+     "role": "MA",
+     "user": "Yusuf Hakim",
+     "action": "Approve",
+     "note": ""
+    },
+    {
+     "at": "2026-12-03 16:00",
+     "role": "KTA",
+     "user": "Nadia Putri",
+     "action": "Submit for Approval",
+     "note": ""
+    },
+    {
+     "at": "2026-12-03 10:30",
+     "role": "KTA",
+     "user": "Nadia Putri",
+     "action": "Create MAPA",
+     "note": "Dari PRJ/IT/2027/001"
+    }
+   ]
+  }
+ ],
+ "kkpa": [
+  {
+   "id": "KKPA-IT-2027-001",
+   "nomor": "KKPA/IT/2027/001",
+   "name": "Pengelolaan Perubahan Aplikasi",
+   "mapa": "MAPA-IT-2027-001",
+   "bp": "BP-CHG",
+   "auditor": "Dimas Pratama",
+   "kta": "Nadia Putri",
+   "byKta": false,
+   "controls": [
+    "ITGC.CHG.01"
+   ],
+   "kkes": [
+    {
+     "ctl": "ITGC.CHG.01",
+     "level": "Sedang",
+     "attrs": [
+      {
+       "id": "A1",
+       "desc": "Permintaan perubahan tercatat",
+       "inScope": true
+      },
+      {
+       "id": "A2",
+       "desc": "Disetujui pemilik bisnis sebelum rilis",
+       "inScope": true
+      },
+      {
+       "id": "A3",
+       "desc": "Hasil uji pengguna terlampir",
+       "inScope": true
+      }
+     ],
+     "tod": {
+      "population": 12,
+      "periodStart": "2026-01-01",
+      "periodEnd": "2026-12-31",
+      "popDesc": "Daftar rilis ke produksi dari aplikasi tiket perubahan (contoh).",
+      "technique": "Inspeksi",
+      "rows": [
+       {
+        "id": "S1",
+        "ref": "Sampel 1",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S2",
+        "ref": "Sampel 2",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S3",
+        "ref": "Sampel 3",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S4",
+        "ref": "Sampel 4",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S5",
+        "ref": "Sampel 5",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S6",
+        "ref": "Sampel 6",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S7",
+        "ref": "Sampel 7",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S8",
+        "ref": "Sampel 8",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S9",
+        "ref": "Sampel 9",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S10",
+        "ref": "Sampel 10",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S11",
+        "ref": "Sampel 11",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       },
+       {
+        "id": "S12",
+        "ref": "Sampel 12",
+        "results": {
+         "A1": "Efektif",
+         "A2": "Efektif",
+         "A3": "Efektif"
+        }
+       }
+      ],
+      "explanation": "Seluruh rilis sampel memiliki tiket, persetujuan dan hasil uji (contoh)."
+     },
+     "toe": [
+      {
+       "population": 12,
+       "periodStart": "2026-01-01",
+       "periodEnd": "2026-12-31",
+       "popDesc": "Daftar rilis ke produksi dari aplikasi tiket perubahan (contoh).",
+       "technique": "Inspeksi",
+       "rows": [
+        {
+         "id": "S1",
+         "ref": "Sampel 1",
+         "results": {
+          "A1": "Efektif",
+          "A2": "Efektif",
+          "A3": "Efektif"
+         }
+        },
+        {
+         "id": "S2",
+         "ref": "Sampel 2",
+         "results": {
+          "A1": "Efektif",
+          "A2": "Efektif",
+          "A3": "Efektif"
+         }
+        },
+        {
+         "id": "S3",
+         "ref": "Sampel 3",
+         "results": {
+          "A1": "Efektif",
+          "A2": "Non-efektif",
+          "A3": "Efektif"
+         }
+        },
+        {
+         "id": "S4",
+         "ref": "Sampel 4",
+         "results": {
+          "A1": "Efektif",
+          "A2": "Efektif",
+          "A3": "Efektif"
+         }
+        },
+        {
+         "id": "S5",
+         "ref": "Sampel 5",
+         "results": {
+          "A1": "Efektif",
+          "A2": "Efektif",
+          "A3": "Efektif"
+         }
+        },
+        {
+         "id": "S6",
+         "ref": "Sampel 6",
+         "results": {
+          "A1": "Efektif",
+          "A2": "Efektif",
+          "A3": "Efektif"
+         }
+        },
+        {
+         "id": "S7",
+         "ref": "Sampel 7",
+         "results": {}
+        },
+        {
+         "id": "S8",
+         "ref": "Sampel 8",
+         "results": {}
+        },
+        {
+         "id": "S9",
+         "ref": "Sampel 9",
+         "results": {}
+        },
+        {
+         "id": "S10",
+         "ref": "Sampel 10",
+         "results": {}
+        },
+        {
+         "id": "S11",
+         "ref": "Sampel 11",
+         "results": {}
+        },
+        {
+         "id": "S12",
+         "ref": "Sampel 12",
+         "results": {}
+        }
+       ],
+       "unit": "UK-SDLC",
+       "sampling": "Random"
+      }
+     ],
+     "toeDecision": {
+      "needed": true,
+      "note": "Risiko bawaan Tinggi dan kontrol kunci; pengujian operasi diperlukan."
+     },
+     "kkpt": {
+      "toe": "KKPT-IT-2027-001"
+     }
+    }
+   ],
+   "status": "New",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-12-03 11:00",
+     "role": "KTA",
+     "user": "Nadia Putri",
+     "action": "Create KKPA",
+     "note": "Dari MAPA/IT/2027/001"
+    }
+   ]
+  },
+  {
+   "id": "KKPA-IT-2027-002",
+   "nomor": "KKPA/IT/2027/002",
+   "name": "Pengelolaan Perubahan Aplikasi (otomatis)",
+   "mapa": "MAPA-IT-2027-001",
+   "bp": "BP-CHG",
+   "auditor": "Nadia Putri",
+   "kta": "Nadia Putri",
+   "byKta": true,
+   "controls": [
+    "ITGC.CHG.02"
+   ],
+   "kkes": [
+    {
+     "ctl": "ITGC.CHG.02",
+     "level": "Sedang",
+     "attrs": [
+      {
+       "id": "A1",
+       "desc": "Akun pengembang tidak punya hak ubah di produksi",
+       "inScope": true
+      },
+      {
+       "id": "A2",
+       "desc": "Perubahan konfigurasi akses tercatat",
+       "inScope": true
+      }
+     ],
+     "tod": {
+      "population": 0,
+      "periodStart": "",
+      "periodEnd": "",
+      "popDesc": "",
+      "technique": "",
+      "rows": []
+     },
+     "toe": []
+    }
+   ],
+   "status": "New",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-12-03 11:05",
+     "role": "KTA",
+     "user": "Nadia Putri",
+     "action": "Create KKPA",
+     "note": "Dari MAPA/IT/2027/001"
+    }
+   ]
+  }
+ ],
+ "kkpt": [
+  {
+   "id": "KKPT-IT-2027-001",
+   "nomor": "KKPT/IT/2027/001",
+   "kkpa": "KKPA-IT-2027-001",
+   "mapa": "MAPA-IT-2027-001",
+   "ctl": "ITGC.CHG.01",
+   "source": "TOE",
+   "year": 2027,
+   "auditor": "Dimas Pratama",
+   "kta": "Nadia Putri",
+   "byKta": false,
+   "owner": "Andi Firmansyah",
+   "counts": {
+    "population": 12,
+    "tested": 6,
+    "failed": 1
+   },
+   "name": "Rilis ke produksi tanpa persetujuan pemilik bisnis",
+   "fraudType": "Non-Fraud",
+   "fraudAnalysis": "",
+   "condition": "Satu dari enam rilis yang diuji dipindah ke produksi tanpa persetujuan pemilik bisnis (contoh).",
+   "criteria": "Kebijakan manajemen perubahan TI mewajibkan persetujuan pemilik bisnis sebelum rilis (contoh).",
+   "cause": [
+    "Proses",
+    "Prosedur tidak dijalankan",
+    "Pengecualian tanpa persetujuan"
+   ],
+   "causeNarrative": "",
+   "impact": {
+    "types": {},
+    "note": ""
+   },
+   "likelihoodNote": "",
+   "recs": [],
+   "status": "New",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-12-05 14:00",
+     "role": "ATA",
+     "user": "Dimas Pratama",
+     "action": "Create KKPT",
+     "note": "Dari KKPA/IT/2027/001, ITGC.CHG.01 TOE"
+    }
+   ]
+  },
+  {
+   "id": "KKPT-IT-2026-004",
+   "nomor": "KKPT/IT/2026/004",
+   "kkpa": "KKPA-IT-2026-002",
+   "mapa": "MAPA-IT-2026-001",
+   "ctl": "ITGC.CHG.01",
+   "source": "TOE",
+   "year": 2026,
+   "auditor": "Dimas Pratama",
+   "kta": "Nadia Putri",
+   "byKta": false,
+   "owner": "Andi Firmansyah",
+   "counts": {
+    "population": 10,
+    "tested": 10,
+    "failed": 2
+   },
+   "name": "Persetujuan perubahan tidak terdokumentasi",
+   "fraudType": "Non-Fraud",
+   "fraudAnalysis": "",
+   "condition": "Dua rilis tanpa bukti persetujuan (contoh).",
+   "criteria": "Kebijakan manajemen perubahan TI (contoh).",
+   "cause": [
+    "Proses",
+    "Prosedur tidak dijalankan",
+    "Pemantauan tidak berjalan"
+   ],
+   "causeNarrative": "",
+   "impact": {
+    "types": {
+     "Teknologi Informasi": 3
+    },
+    "note": ""
+   },
+   "likelihoodNote": "",
+   "recs": [
+    {
+     "id": "R1",
+     "nomor": "KKPT/IT/2026/004/R1",
+     "title": "Terapkan bukti persetujuan pada setiap rilis",
+     "desc": "Setiap rilis menyimpan bukti persetujuan pemilik bisnis di tiket perubahan (contoh).",
+     "picOwner": "Andi Firmansyah",
+     "maker": "Fitri Ramadhani",
+     "checker": "Galih Saputra",
+     "signer": "Hana Pertiwi",
+     "status": "Partially Closed",
+     "actionPlans": [
+      {
+       "id": "A1",
+       "nomor": "KKPT/IT/2026/004/R1/A1",
+       "title": "Tambah kolom persetujuan di tiket",
+       "desc": "Kolom wajib di aplikasi tiket (contoh).",
+       "output": "Kolom persetujuan aktif",
+       "start": "2026-06-01",
+       "end": "2026-09-30",
+       "status": "Memadai"
+      },
+      {
+       "id": "A2",
+       "nomor": "KKPT/IT/2026/004/R1/A2",
+       "title": "Reviu bulanan rilis tanpa persetujuan",
+       "desc": "Atasan mereviu daftar rilis setiap bulan (contoh).",
+       "output": "Laporan reviu bulanan",
+       "start": "2026-07-01",
+       "end": "2026-12-20",
+       "status": "Dalam Pemantauan"
+      }
+     ]
+    }
+   ],
+   "status": "Approved",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-05-20 10:00",
+     "role": "MA",
+     "user": "Yusuf Hakim",
+     "action": "Approve",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "kkpaSettings": {
+  "todModel": "BRD",
+  "toeGate": "BRD"
+ },
+ "lha": [],
+ "followUps": [
+  {
+   "id": "TL-IT-2026-001",
+   "nomor": "TL/IT/2026/001",
+   "name": "Tindak lanjut A2: reviu bulanan rilis",
+   "rec": "KKPT-IT-2026-004",
+   "recId": "R1",
+   "ap": "A2",
+   "apNomor": "KKPT/IT/2026/004/R1/A2",
+   "uraian": "Reviu bulanan Oktober dan November sudah dijalankan; laporan terlampir (contoh).",
+   "evidence": "reviu-rilis-okt-nov.pdf",
+   "status": "In Review",
+   "step": 0,
+   "history": [
+    {
+     "at": "2026-12-02 09:30",
+     "role": "MKC",
+     "user": "Sari Wahyuni",
+     "action": "Submit for Approval",
+     "note": ""
+    }
+   ]
+  }
+ ],
+ "evaluations": [],
+ "negotiations": [],
+ "lhm": [],
+ "reminders": []
+}

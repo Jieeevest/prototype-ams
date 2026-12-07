@@ -1,0 +1,240 @@
+{
+ "gaps": {
+  "8MAPA-1": {
+   "desc": "SOP Modul 4 has the ATA draft the MAPA and the KTA review and set it before the MA approves and the Internal Audit Head ratifies. The BRD starts at the KTA and has no ATA step.",
+   "impl": "The BRD chain: KTA, then MA, then KAI. The last steps match if KAI is the Internal Audit Head.",
+   "sev": "Medium",
+   "src": "BRD TI 03 p.10, 55-58; SOP Modul 4 p.44-48"
+  },
+  "8MAPA-2": {
+   "desc": "SOP Modul 4 has the MA approve a MAPA change, and adds the Internal Audit Head only when time, budget or headcount change. The BRD sends every change through MA and KAI.",
+   "impl": "The BRD chain: every change goes to MA, then KAI.",
+   "sev": "High",
+   "src": "BRD TI 03 p.11, 65; SOP Modul 4 p.42"
+  },
+  "8KKPT-14": {
+   "desc": "SOP Modul 4 records the deficiency agreement with the auditee in a signed Berita Acara. The BRD agrees findings with the client outside the system, with no document.",
+   "impl": "No agreement document or chain yet; the KKPT chain is KTA, then MA.",
+   "sev": "High",
+   "src": "BRD TI 05 p.24; SOP Modul 4 p.79, 94"
+  },
+  "8KKPT-15": {
+   "desc": "SOP Modul 4 has the MA approve the deficiency agreement and the Internal Audit Head ratify it. The BRD KKPT chain stops at the MA.",
+   "impl": "The BRD chain: KTA, then MA.",
+   "sev": "High",
+   "src": "BRD TI 05 p.8; SOP Modul 4 p.80, 86"
+  },
+  "8LHA-1": {
+   "desc": "SOP Modul 4 has the LHA approved by the MA, the Internal Audit Head and the Kepala SKAI. The BRD stops at KAI, one level short.",
+   "impl": "The BRD chain: KTA, then MA, then KAI.",
+   "sev": "High",
+   "src": "BRD TI 06 p.8; SOP Modul 4 p.183-184"
+  },
+  "8RPM-8": {
+   "desc": "SOP Modul 4 adds a ratification by the Internal Audit Head after the MA on a re-agreement. The BRD stops at the MA.",
+   "impl": "The BRD chain: Maker Auditor, then KTA, then MA.",
+   "sev": "High",
+   "src": "BRD TI 07 p.8, 22-24; SOP Modul 4 p.154-155"
+  },
+  "8RPM-9": {
+   "desc": "SOP Modul 4 has the Internal Audit Head ratify the monitoring report after the MA. The BRD stops at the MA.",
+   "impl": "The BRD chain: Maker Auditor, then KTA, then MA, who sends it through DiO.",
+   "sev": "High",
+   "src": "BRD TI 07 p.9, 41-45; SOP Modul 4 p.154, 158-159"
+  },
+  "8RPM-11": {
+   "desc": "The RCL SOP gives the Kepala Audit Intern approval of the reminder letter in DiO. The BRD names no approver.",
+   "impl": "No approval step; the Maker Auditor sends the letter.",
+   "sev": "Medium",
+   "src": "BRD TI 07 p.34-37; RCL SOP Modul 6 p.35"
+  },
+  "8MD-1": {
+   "desc": "The RCL SOP keeps risks and controls in IRMS, entered by ORD and DRD, as the single source. The BRD has the BRISMA Admin create and change them, or an unnamed external system.",
+   "impl": "Risks and controls arrive with IRMS as their source and its fields read only; the Admin may still edit, as the BRD writes.",
+   "sev": "High",
+   "src": "BRD TI 08 p.5-9; RCL SOP Modul 6 p.9, 14, 38, 46-47"
+  },
+  "8MD-15": {
+   "desc": "The RCL SOP classes a risk or control as ICOFR, ITGC, ITAC or Non-ICOFR, and SOP Modul 4 splits ITGC into four areas. The BRD has neither field.",
+   "impl": "Kelas Ruang Lingkup and Area ITGC are added in a section marked as from the SOP.",
+   "sev": "High",
+   "src": "BRD TI 09 p.25; RCL SOP Modul 6 p.25, 32-33, 54; SOP Modul 4 p.8, 15-17"
+  },
+  "8MD-16": {
+   "desc": "The SOPs know five control natures: Manual, Otomatis, ITDM - EUC, ITDM - IPE and MRC. The BRD Desain Kontrol has only Manual and Otomatis.",
+   "impl": "Sifat Kontrol carries the five values beside the BRD field.",
+   "sev": "Medium",
+   "src": "BRD TI 09 p.25; RCL SOP Modul 6 p.54; SOP Modul 4 p.90"
+  },
+  "8MD-17": {
+   "desc": "The SOPs type an automated control as Automated Control, Automated Calculation, Restricted Access or Interface. The BRD has no such field.",
+   "impl": "Jenis Kontrol Otomatis shows when the nature is Otomatis.",
+   "sev": "Medium",
+   "src": "RCL SOP Modul 6 p.55; SOP Modul 4 p.90"
+  },
+  "8MD-46": {
+   "desc": "SOP Modul 4 maps the four ITGC areas to COBIT 2019 objectives. The BRD COBIT Reference dropdown has no list.",
+   "impl": "COBIT Reference offers the objectives SOP Modul 4 names.",
+   "sev": "Medium",
+   "src": "BRD TI 09 p.25; SOP Modul 4 p.15-17"
+  },
+  "8MD-34": {
+   "desc": "SOP Modul 4 judges homogeneity per population during a test, on six factors. The BRD keeps homogeneity as a master data list of IT assets.",
+   "impl": "The list stays as the BRD writes it, marked as an aid to the auditor.",
+   "sev": "Medium",
+   "src": "BRD TI 15 p.4, 25; SOP Modul 4 p.97-100"
+  },
+  "A-D-AU-1": {
+   "desc": "BRD 01 defers every score formula to \"Daftar Kebutuhan Bisnis Audit Universe\", which is not in our material. Only the component ratios and vulnerability as their highest are stated.",
+   "impl": "The BRD ratios and maximum are built; impact, the thresholds and the weights are illustrative and shown on the Scores step.",
+   "sev": "High",
+   "src": "BRD TI 01 p.20-40, 50-52"
+  },
+  "A-N1": {
+   "desc": "The BRD names the four MARCI quadrants (Mitigate, Assurance, Redeploy, Cumulative Impact) but not which scores give which.",
+   "impl": "The quadrants follow the common MARCI chart: high impact with high vulnerability is Mitigate, high impact with low vulnerability is Assurance, low with low is Redeploy, low impact with high vulnerability is Cumulative Impact.",
+   "sev": "High",
+   "src": "BRD TI 01 p.8-9, 23, 40-41"
+  },
+  "A-D-PAT-14": {
+   "desc": "The PAT BRD turns Assurance and Cumulative Impact into assurance work and Mitigate into advisory; no rule uses Redeploy.",
+   "impl": "Redeploy shows \"no work\" for next year until BRI says otherwise.",
+   "sev": "Medium",
+   "src": "BRD TI 02 p.19-20"
+  },
+  "8AU-5": {
+   "desc": "The RCL SOP keeps risks and controls in IRMS and RCSA with Lini 1; the BRD reads bank risk from an unnamed Lini 2 system, for example Archer.",
+   "impl": "The three bank risk values are entered by hand in the prototype.",
+   "sev": "High",
+   "src": "BRD TI 01 p.22, 30-32; RCL SOP Modul 6 p.9, 13, 38"
+  },
+  "8KKPA-3": {
+   "desc": "The BRD sizes samples by population and control frequency but gives no table. SOP Modul 4 sizes them by frequency and the control risk level (Rendah, Sedang, Tinggi), with one sample for an automated control.",
+   "impl": "Manning uses the SOP Modul 4 table, labelled; the risk level is read from the residual risk of the control risks until BRI names its source.",
+   "sev": "High",
+   "src": "BRD TI 02 p.45-46; BRD TI 04; SOP Modul 4 p.101"
+  },
+  "8MD-2": {
+   "desc": "The RCL SOP has risks and controls identified by the process owner, validated by Lini 2, approved by the unit head and finalised by ORD or DRD, with SKAI giving input only. The BRD has the BRISMA Admin maintain them and a BRISMA reviewer approve.",
+   "impl": "The BRD chain: Admin BRISMA, then Reviewer & Approver BRISMA.",
+   "sev": "High",
+   "src": "BRD TI 08 p.7-8; RCL SOP Modul 6 p.10-11, 45-46"
+  },
+  "8MAPA-9": {
+   "desc": "SOP Modul 4 tests operating effectiveness only on key controls whose design was found effective, and the RCL carries a Key Control flag. The BRD MAPA shows every control in scope for both tests and has no key control flag.",
+   "impl": "The MAPA shows MD Kontrol's key control flag and nature beside each control for information; the TOE rule comes with the KKPA.",
+   "sev": "High",
+   "src": "BRD TI 03 p.75; SOP Modul 4 p.37, 97; RCL SOP Modul 6 p.30"
+  },
+  "8MAPA-12": {
+   "desc": "The BRD refuses an object already in another PAT or MAPA of the same year. SOP Modul 4 lets SKAI consolidate units, applications and processes into one year, and the RCL is shared, so one test could serve both the IT and the ICoFR audit.",
+   "impl": "The BRD block: an object already in another MAPA of the year is refused, naming that MAPA.",
+   "sev": "High",
+   "src": "BRD TI 03 p.24, 26, 29; SOP Modul 4 p.36"
+  },
+  "8MAPA-13": {
+   "desc": "The BRD reads homogeneity from a master data group per IT asset at MAPA time. SOP Modul 4 judges it per test population on six factors when the TOE population is set.",
+   "impl": "The BRD check: the MD Homogenitas groups are listed, the KTA writes a conclusion, and two assets in one group give a warning at submit.",
+   "sev": "Medium",
+   "src": "BRD TI 03 p.39-41, 54; SOP Modul 4 p.97-101"
+  },
+  "8MAPA-15": {
+   "desc": "The BRD manning formula counts samples by frequency only and its last line divides manhours by target mandays, which gives hours per day rather than people. SOP Modul 4 has no formula and sizes samples by frequency and risk level.",
+   "impl": "The shared sample engine (SOP Modul 4 table, labelled), and the last line read as people: percentage of manhours over target mandays times 8, rounded up. The percentages are illustrative.",
+   "sev": "Medium",
+   "src": "BRD TI 03 p.44-47, 76; SOP Modul 4 p.41, 101"
+  },
+  "8MAPA-20": {
+   "desc": "The BRD attendance form asks each attendee for their Personal Number and Password. SOP Modul 4 accepts attendance by QR code or screenshot; a password should never be typed into a form.",
+   "impl": "Attendance by QR check-in with name and unit only. The Auditee head who approves the berita acara has no AMS role, so the approval is recorded by name.",
+   "sev": "High",
+   "src": "BRD TI 03 p.62-63, 77; SOP Modul 4 p.56-61"
+  },
+  "8KKPA-1": {
+   "desc": "The BRD tests design per sample and per attribute, outside the system, like an operating test. SOP Modul 4 tests design by a walkthrough with one sample, judges six design factors, and picks the procedure by the nature of the control.",
+   "impl": "The BRD model by default; the SOP setting sets the TOD sample to one. The walkthrough record and six factors are not built.",
+   "sev": "High",
+   "src": "BRD TI 04 p.8, 25-28; SOP Modul 4 p.70-75, 89-91"
+  },
+  "8KKPA-2": {
+   "desc": "In the BRD the auditor reads the inherent risk and decides whether an operating test is needed. In SOP Modul 4 only key controls whose design test is Efektif go on to the operating test.",
+   "impl": "The BRD decision with a note by default; the SOP setting decides by key control and TOD result.",
+   "sev": "High",
+   "src": "BRD TI 04 p.8, 29; SOP Modul 4 p.77-78, 97"
+  },
+  "8KKPT-1": {
+   "desc": "The BRD calls a finding repeated when the control owner, the control, the homogeneity of the IT asset and other policy aspects match the previous period. SOP Modul 4 asks for the same deficiency condition, the same risk or control, and the same control owner.",
+   "impl": "An approved KKPT of an earlier year on the same control with the same control owner; homogeneity and policy aspects are not checked.",
+   "sev": "Low",
+   "src": "BRD TI 05 p.13-14; SOP Modul 4 p.79, 109"
+  },
+  "8KKPT-3": {
+   "desc": "The BRD likelihood formula multiplies the share of failed samples by the population, which gives a count, not a percentage, before comparing it with percentage bands. SOP Modul 4 uses failed over tested samples.",
+   "impl": "Failed over tested samples on the BRD bands (10, 25, 50 and 75 percent).",
+   "sev": "High",
+   "src": "BRD TI 05 p.39; SOP Modul 4 p.175, 179"
+  },
+  "8KKPT-4": {
+   "desc": "The BRD is unclear which source gets the computed likelihood, design or operating findings. SOP Modul 4 computes it for operating tests and scores design findings on a qualitative scale.",
+   "impl": "Computed for a TOE finding; the auditor scores a TOD finding.",
+   "sev": "Medium",
+   "src": "BRD TI 05 p.17-18, 39; SOP Modul 4 p.176, 179"
+  },
+  "8KKPT-7": {
+   "desc": "The BRD averages the financial and non-financial impact scores and does not say how several non-financial types combine. The RCL takes the highest; SOP Modul 4 is silent.",
+   "impl": "The highest non-financial type, then the rounded average with the financial score. Illustrative until BRI rules.",
+   "sev": "High",
+   "src": "BRD TI 05 p.16-17; RCL SOP Modul 5 p.87"
+  },
+  "8KKPT-8": {
+   "desc": "The BRD maps the average of impact and likelihood to Major, Moderate or Minor without thresholds. SOP Modul 4 has no such categories.",
+   "impl": "Illustrative thresholds: an average of 4 or more is Major, 2.5 or more Moderate.",
+   "sev": "High",
+   "src": "BRD TI 05 p.19; SOP Modul 4 p.170-171, 217"
+  },
+  "8KKPT-12": {
+   "desc": "The BRD has one root cause path in three cascading levels from unnamed lists. SOP Modul 4 codes causes as People, Process or System, and the RCL allows more than one cause.",
+   "impl": "One three-level path from an illustrative list.",
+   "sev": "Medium",
+   "src": "BRD TI 05 p.15-16, 40; SOP Modul 4 p.93; RCL SOP Modul 6 p.21"
+  },
+  "8KKPT-17": {
+   "desc": "The BRD rates per control owner from the highest KKPT score and the inherent risk. SOP Modul 4 averages TOD and TOE scores per group or unit with 70/30 weights.",
+   "impl": "Not built until BRI rules.",
+   "sev": "High",
+   "src": "BRD TI 05 p.29-30; SOP Modul 4 p.175-182, 209-210"
+  },
+  "8LHA-7": {
+   "desc": "The BRD attendance form for the pre-exit and exit meetings asks each attendee for their Personal Number and Password. SOP Modul 4 accepts attendance by QR code or screenshot; a password should never be typed into a form.",
+   "impl": "Attendance by QR check-in with name and unit only, as at the entrance meeting.",
+   "sev": "High",
+   "src": "BRD TI 06 p.14-17, 40-41; SOP Modul 4 p.61"
+  },
+  "8LHA-8": {
+   "desc": "The BRD records the budget actually spent when the LHA is compiled. SOP Modul 4 has no such step in the report.",
+   "impl": "Kept, as a BRD requirement: realisation lines on the LHA, shown against the MAPA plan.",
+   "sev": "Low",
+   "src": "BRD TI 06 p.12-13"
+  },
+  "8LHA-13": {
+   "desc": "The BRD puts the audit rating per recipient in the Surat Hasil Audit; its rating contradicts SOP Modul 4, as for the KKPT.",
+   "impl": "Not built until BRI rules on the rating.",
+   "sev": "High",
+   "src": "BRD TI 06 p.17-19, 43; SOP Modul 4 p.209-210"
+  },
+  "8RPM-1": {
+   "desc": "SOP Modul 4 follows remediation with seven sub-statuses and lets management accept a risk as Remediasi Ditangguhkan. The BRD has only Dalam Pemantauan, Memadai and Tidak Memadai.",
+   "impl": "The BRD statuses, derived as the BRD writes; the sub-statuses and risk acceptance are not built.",
+   "sev": "High",
+   "src": "BRD TI 07 p.32-34; SOP Modul 4 p.148-149, 166"
+  },
+  "8RPM-4": {
+   "desc": "SOP Modul 4 calls a remediation adequate only when it solves the issue and the remediation is validated effective by Department ICOFR or Audit Intern. In the BRD the auditors conclude Memadai from the client follow-up.",
+   "impl": "The BRD evaluation; no validation of the remediation.",
+   "sev": "High",
+   "src": "BRD TI 07 p.30-32; SOP Modul 4 p.149"
+  }
+ },
+ "sources": [],
+ "brdDocs": {}
+}
