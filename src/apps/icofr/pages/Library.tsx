@@ -66,21 +66,21 @@ function catalogRows(d: Data) {
     }
   }
   add('PAT', 'PAT', 'pat', isFinal, '/icofr/pat/', (r) => r.name ?? `PAT ${String(r.tahun ?? '')}`)
-  add('EWP', 'MAPA', 'mapa', isFinal, '/icofr/mapa/', (r) => r.name ?? '')
-  add('EWP', 'Surat Penugasan', 'letters', (r) => !!r.sentAt, '/icofr/letters/', (r) => String(r.perihal ?? ''))
-  add('EWP', 'KKPA', 'kkpa', isFinal, '/icofr/kkpa/', (r) => r.name ?? '')
-  add('EWP', 'KKE ToD / ToE', 'kke', isFinal, '/icofr/kke/', (r) => `${r.kind}: ${ctlName(String(r.ctl))}`)
-  add('EWP', 'Matriks Defisiensi', 'kkpt', isFinal, '/icofr/kkpt/', (r) => r.name ?? '')
-  add('EWP', 'KKPE', 'kkpe', isFinal, '/icofr/kkpe/', (r) => r.name ?? r.id)
+  add('Project Audit', 'MAPA', 'mapa', isFinal, '/icofr/mapa/', (r) => r.name ?? '')
+  add('Project Audit', 'Surat Penugasan', 'letters', (r) => !!r.sentAt, '/icofr/letters/', (r) => String(r.perihal ?? ''))
+  add('Project Audit', 'KKPA', 'kkpa', isFinal, '/icofr/kkpa/', (r) => r.name ?? '')
+  add('Project Audit', 'KKE ToD / ToE', 'kke', isFinal, '/icofr/kke/', (r) => `${r.kind}: ${ctlName(String(r.ctl))}`)
+  add('Project Audit', 'Matriks Defisiensi', 'kkpt', isFinal, '/icofr/kkpt/', (r) => r.name ?? '')
+  add('Project Audit', 'KKPE', 'kkpe', isFinal, '/icofr/kkpe/', (r) => r.name ?? r.id)
   add(
-    'EWP',
+    'Project Audit',
     'LHA',
     'lha',
     (r) => r.tahap === 'Final' && isFinal(r),
     '/icofr/lha/',
     (r) => `${r.tipe === 'DCP' ? 'LHA DCP' : `LHA ${String(r.tipe)}`}${r.dio ? `, ${String(r.dio)}` : ''}`,
   )
-  add('EWP', 'Berita Acara Exit Meeting', 'exitMeetings', isFinal, '/icofr/exit-meeting/', (r) => `Exit Meeting ${String(r.nomor ?? '')}`)
+  add('Project Audit', 'Berita Acara Exit Meeting', 'exitMeetings', isFinal, '/icofr/exit-meeting/', (r) => `Exit Meeting ${String(r.nomor ?? '')}`)
   add('RPM', 'Action Plan', 'ap', isFinal, '/icofr/rpm/ap/', (r) => r.name ?? '')
   return rows.sort((a, b) => ((a.at ?? '') < (b.at ?? '') ? 1 : -1))
 }
@@ -592,7 +592,7 @@ export function Catalog() {
         kicker={KICKER}
         title="Catalog"
         sub={<>
-          Every final PAT, EWP and RPM document, ready to search and download. Kept for{' '}
+          Every final PAT, Project Audit and RPM document, ready to search and download. Kept for{' '}
           {30}
           {' '}years.
           {' '}
@@ -611,8 +611,8 @@ export function Catalog() {
             label: 'Modul',
             type: 'enum',
             get: (e) => e.mod,
-            order: ['PAT', 'EWP', 'RPM'],
-            tone: (e) => e === 'PAT' ? 'blue' : e === 'EWP' ? 'teal' : 'amber',
+            order: ['PAT', 'Project Audit', 'RPM'],
+            tone: (e) => e === 'PAT' ? 'blue' : e === 'Project Audit' ? 'teal' : 'amber',
           },
           { k: 'jenis', label: 'Jenis', type: 'enum', get: (e) => e.jenis },
           { k: 'nomor', label: 'Nomor', get: (e) => e.nomor },
@@ -905,7 +905,7 @@ export function Playground() {
         kicker={KICKER}
         title="Playground"
         sub={<>
-          Read-only queries over PAT, EWP and RPM data. Every query run is logged in the audit trail.
+          Read-only queries over PAT, Project Audit and RPM data. Every query run is logged in the audit trail.
           {' '}
           <Gap
             ids="T-11"

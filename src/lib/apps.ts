@@ -34,7 +34,7 @@ export const APPS: AppEntry[] = [
     id: 'icofr',
     name: 'AMS ICoFR',
     sub: 'Internal Control over Financial Reporting (COSO)',
-    desc: 'Audit Universe, PAT, EWP (MAPA, KKPA, KKPT, PTD, LHA), RPM and Reference.',
+    desc: 'Audit Universe, PAT, Project Audit (MAPA, KKPA, KKPT, PTD, LHA), RPM and Reference.',
     icon: 'shield',
     inside: [],
     home: '/icofr/dashboard',

@@ -22,7 +22,7 @@ export const navFor = (projectKind?: string, picker?: ReactNode, badges: Record<
     items: [
       {
         href: '/icofr/projects',
-        label: 'EWP',
+        label: 'Project Audit',
         full: 'Projects: Interim, Year-End, DCP, Special Review',
         icon: 'nv-panel',
         meaning: 'Electronic Working Paper',

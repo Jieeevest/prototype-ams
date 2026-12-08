@@ -15,7 +15,7 @@ import { currentRole } from '../../../lib/store'
 import { useData } from '../data'
 import type { Project } from '../data/types'
 import { elapsedPercent, ktaNames, names } from '../lookups'
-import { NON_PAT_KIND, mapaOfProject, scopingOfProject, setActiveProject, useActiveProject } from '../project'
+import { NON_PAT_KIND, mapaOfProject, scopingOfProject, useActiveProject } from '../project'
 import { needsSelection, seleksiOf } from '../seleksi'
 import { CreateProjectDialog } from './pat/dialogs'
 
@@ -57,18 +57,15 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
       aria-label={project.name}
       className={cx(
         'relative flex flex-col bg-white rounded-lg border font-sans text-ink transition-[border-color] duration-150 has-[a:focus-visible]:shadow-focus',
-        'border-line hover:border-gray-400',
+        active ? 'border-brand-600 shadow-[inset_0_0_0_1px_var(--color-brand-600)]' : 'border-line hover:border-gray-400',
       )}
     >
       <div className="flex flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-3">
           <span className="min-w-0 text-12 leading-[18px] font-medium tracking-[.04em] uppercase text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">
-            {project.kind}, {source}
+            {project.kind}
           </span>
-          <span className="flex items-center gap-1.5 shrink-0">
-            {active && <Tag label="Aktif" tone="blue" size="sm" />}
-            {mapa ? <StatusPill label={mapa.status} size="sm" /> : <Tag label="Belum ada MAPA" size="sm" />}
-          </span>
+          {mapa ? <StatusPill label={mapa.status} size="sm" /> : <Tag label="Belum ada MAPA" size="sm" />}
         </div>
         <div className="flex flex-col gap-0.5 min-w-0">
           <Link
@@ -115,6 +112,8 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
               '-'
             )}
           </dd>
+          <dt className="text-gray-700">Sumber</dt>
+          <dd className="m-0 overflow-hidden text-ellipsis whitespace-nowrap">{source}</dd>
           <dt className="text-gray-700">KTA</dt>
           <dd className="m-0 overflow-hidden text-ellipsis whitespace-nowrap">{mapa ? ktaNames(d, mapa) : '-'}</dd>
           <dt className="text-gray-700">ERL</dt>
@@ -134,16 +133,10 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
         <span>
           <b className="text-ink tabular-nums">{deficiencies}</b> defisiensi
         </span>
-        {active ? (
+        {active && (
           <span className="inline-flex items-center gap-1 font-semibold text-brand-700">
             <Icon name="check" size={14} />
             Project aktif
-          </span>
-        ) : (
-          <span className="relative z-2">
-            <Button size="sm" variant="ghost" onPress={() => setActiveProject(project.id)}>
-              Set as active
-            </Button>
           </span>
         )}
       </div>
@@ -182,7 +175,7 @@ export function Projects() {
   const dirty = (Object.keys(defaults) as Array<keyof typeof defaults>).some((k) => f[k] !== defaults[k])
   return (
     <ListPage
-      title="EWP Projects"
+      title="Project Audit"
       sub="Satu project, satu MAPA. Project dibuat dari PAT atau sebagai penugasan Non-PAT."
       actions={
         <Button icon={<Icon name="plus" size={20} />} onPress={start}>

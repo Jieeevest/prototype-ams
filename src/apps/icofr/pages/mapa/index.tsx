@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, useParams, useSearchParams } from 'react-router'
 import { Button, LinkButton } from '../../../../components/ui/Button'
-import { DetailPage, MutedText, NotFound } from '../../../../components/ui/Detail'
+import { DetailPage, NotFound } from '../../../../components/ui/Detail'
 import { SaveDraftButton } from '../../../../components/ui/Editable'
 import { Icon } from '../../../../components/ui/Icon'
 import { ListPage } from '../../../../components/ui/PageHeader'
@@ -12,7 +12,7 @@ import { Meta } from '../../../../components/ui/Tag'
 import { SteppedPage } from '../../../../components/ui/Steps'
 import { WorkflowPanel, type SubmitCheck } from '../../../../components/workflow/WorkflowPanel'
 import { saveDraft, useDraft } from '../../../../lib/draft'
-import { formatDate } from '../../../../lib/format'
+import { formatDate, formatRange } from '../../../../lib/format'
 import { collection, currentRole } from '../../../../lib/store'
 import { canSubmit, pushHistory, waitLabel, wfKey, type WfRecord } from '../../../../lib/workflow'
 import { store, useData, type Data } from '../../data'
@@ -171,10 +171,19 @@ export function MapaDetail() {
       statuses={[m.status]}
       meta={
         <>
-          <Meta icon="file">{m.kind}, Versi {m.version}</Meta>
-          <MutedText>
-            {formatDate(m.start)} to {formatDate(m.end)}, KTA {ktaNames(d, m)}, MA {n.user(m.ma)}
-          </MutedText>
+          <Meta icon="file">
+            {m.kind} v{m.version}
+          </Meta>
+          <Meta icon="calendar">{formatRange(m.start, m.end)}</Meta>
+          <span className="basis-full flex items-center gap-4 min-w-0">
+            <span title={ktaNames(d, m)} className="inline-flex min-w-0">
+              <Meta icon="users">
+                KTA {n.user(m.ktaInisiator || ktasOf(m)[0])}
+                {ktasOf(m).length > 1 && ` +${ktasOf(m).length - 1}`}
+              </Meta>
+            </span>
+            <Meta icon="user">MA {n.user(m.ma)}</Meta>
+          </span>
         </>
       }
       actions={
