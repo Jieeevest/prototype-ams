@@ -1,6 +1,7 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { storeApi } from './server/storeApi.js'
 
 // AMS IT is its own page under /it, as on the live site: its client routes must load it/index.html, not the ICoFR entry.
 function itPages(): Plugin {
@@ -16,7 +17,7 @@ function itPages(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), itPages()],
+  plugins: [react(), tailwindcss(), itPages(), storeApi()],
   build: {
     rolldownOptions: {
       input: { main: 'index.html', it: 'it/index.html' },

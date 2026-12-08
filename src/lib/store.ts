@@ -50,14 +50,54 @@ function load(): BaseData {
 
 const read = () => (state ??= load())
 
-function commit(next: BaseData) {
+const API = '/api/store/'
+const stampOf = (key: string) => `${key}:at`
+let pushTimer: ReturnType<typeof setTimeout> | undefined
+
+function save(next: BaseData, at: number) {
+  const { key } = configured()
   state = next
   try {
-    localStorage.setItem(configured().key, JSON.stringify(next))
+    localStorage.setItem(key, JSON.stringify(next))
+    localStorage.setItem(stampOf(key), String(at))
   } catch {
     // Storage full or blocked: keep working in memory.
   }
   listeners.forEach((l) => l())
+}
+
+function push() {
+  const { key } = configured()
+  clearTimeout(pushTimer)
+  pushTimer = setTimeout(() => {
+    const at = Number(localStorage.getItem(stampOf(key))) || Date.now()
+    localStorage.setItem(stampOf(key), String(at))
+    fetch(API + key, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ at, value: { ...read(), session: undefined } }),
+    }).catch(() => undefined)
+  }, 400)
+}
+
+function commit(next: BaseData) {
+  save(next, Date.now())
+  push()
+}
+
+async function hydrate(key: string) {
+  const res = await fetch(API + key).catch(() => undefined)
+  if (!res?.headers.get('content-type')?.includes('application/json')) return
+  if (res.status === 404) {
+    if (localStorage.getItem(key)) push()
+    return
+  }
+  if (!res.ok) return
+  const remote = (await res.json()) as { at: number; value: Record<string, unknown> }
+  const at = Number(localStorage.getItem(stampOf(key))) || 0
+  if (at > remote.at) return push()
+  if (at === remote.at) return
+  save({ ...merge(remote.value), session: read().session }, remote.at)
 }
 
 const subscribe = (l: () => void) => {
@@ -75,6 +115,7 @@ export function configureStore(config: StoreConfig) {
     state = load()
     listeners.forEach((l) => l())
   })
+  void hydrate(config.key)
 }
 
 export function useData() {
