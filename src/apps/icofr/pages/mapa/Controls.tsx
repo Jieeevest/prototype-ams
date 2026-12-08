@@ -6,11 +6,11 @@ import { Gap } from '../../../../components/review/Annotations'
 import { Avatar } from '../../../../components/ui/Avatar'
 import { Button } from '../../../../components/ui/Button'
 import { Checkbox } from '../../../../components/ui/Checkbox'
-import { CoverageMatrix } from '../../../../components/plan/TeamPlan'
 import { DocLink, MutedText } from '../../../../components/ui/Detail'
 import { FieldGrid } from '../../../../components/ui/FieldGrid'
 import { Icon } from '../../../../components/ui/Icon'
-import { KpiStrip, Section } from '../../../../components/ui/Panels'
+import { Callout, KpiStrip, Section } from '../../../../components/ui/Panels'
+import { Pager } from '../../../../components/list/parts'
 import { StatusPill } from '../../../../components/ui/StatusPill'
 import { toast } from '../../../../components/ui/Toast'
 import { cx } from '../../../../lib/cx'
@@ -21,7 +21,7 @@ import type { Mapa } from '../../data/types'
 import { KesiapanBadge } from '../../KesiapanBadge'
 import { kesiapan, liniDataOf } from '../../kesiapan'
 import { controlLineage, isKeyControl, names } from '../../lookups'
-import { ListSearch, SMALL_SECONDARY, masterOf, matches, riskLevel, sampleSize, startAddendum, updateMapa, type OpenDialog } from './common'
+import { ListSearch, SMALL_SECONDARY, masterOf, matches, newMasterControls, pullControls, riskLevel, sampleSize, startAddendum, updateMapa, type OpenDialog } from './common'
 
 interface ControlRow {
   id: string
@@ -54,15 +54,60 @@ function ControlFact({ k, v }: { k: string; v?: string }) {
 
 const SCOPE_COLS = 'grid grid-cols-[8px_128px_minmax(0,1fr)_112px_120px_170px_16px] items-center gap-3'
 const SCOPE_GRID = cx(SCOPE_COLS, 'w-full px-4 [box-sizing:border-box]')
-const PAGE = 100
+
+export interface SortState {
+  key: string
+  dir: 'asc' | 'desc'
+}
+
+export const toggleSort = (s: SortState | undefined, key: string): SortState =>
+  s?.key === key ? { key, dir: s.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'asc' }
+
+export function sortRows<T>(rows: T[], s: SortState | undefined, value: (row: T, key: string) => string): T[] {
+  if (!s) return rows
+  const sign = s.dir === 'asc' ? 1 : -1
+  return [...rows].sort((a, b) => sign * value(a, s.key).localeCompare(value(b, s.key), 'id', { numeric: true, sensitivity: 'base' }))
+}
+
+export function SortHead({ label, sort, id, onSort }: { label: string; sort?: SortState; id: string; onSort: (id: string) => void }) {
+  const active = sort?.key === id
+  return (
+    <AriaButton
+      aria-label={`Sort by ${label}`}
+      onPress={() => onSort(id)}
+      className={({ isFocusVisible }) =>
+        cx(
+          'inline-flex items-center gap-1 p-0 border-0 bg-transparent font-[inherit] text-[length:inherit] text-start cursor-pointer outline-none',
+          isFocusVisible && 'shadow-focus',
+        )
+      }
+    >
+      {label}
+      <span
+        className={cx(
+          'inline-flex transition-[transform,opacity] duration-120',
+          active && sort?.dir === 'desc' ? 'transform-none' : '[transform:rotate(180deg)]',
+          !active && 'opacity-35',
+        )}
+      >
+        <Icon name="chev" size={12} />
+      </span>
+    </AriaButton>
+  )
+}
+
+const controlSortValue = (e: ControlRow, key: string) =>
+  key === 'tipe' ? (e.additional ? 'Additional' : e.key ? 'Key' : '-') : String(e[key as 'id' | 'name' | 'metode' | 'auditor'])
 
 function ControlScope({
   rows,
   actions,
   onEdit,
   bulk,
+  notice,
   children,
 }: {
+  notice?: ReactNode
   rows: ControlRow[]
   actions?: ReactNode
   onEdit?: (index: number) => void
@@ -72,8 +117,9 @@ function ControlScope({
   const [openId, setOpenId] = useState<string>()
   const [q, setQ] = useState('')
   const [picked, setPicked] = useState<string[]>([])
-  const [limit, setLimit] = useState(PAGE)
-  const shown = rows.filter((e) => matches(q, e.id, e.name, e.bc, e.sc, e.bp, e.auditor, e.metode, e.scope))
+  const [sort, setSort] = useState<SortState>()
+  const found = rows.filter((e) => matches(q, e.id, e.name, e.bc, e.sc, e.bp, e.auditor, e.metode, e.scope))
+  const shown = sortRows(found, sort, controlSortValue)
   const ids = new Set(rows.map((e) => e.id))
   const selected = picked.filter((id) => ids.has(id))
   const pickedShown = shown.filter((e) => selected.includes(e.id)).length
@@ -82,7 +128,7 @@ function ControlScope({
     setPicked(on ? [...new Set([...selected, ...shownIds])] : selected.filter((id) => !shownIds.includes(id)))
   }
   const toggle = (id: string, on: boolean) => setPicked(on ? [...selected, id] : selected.filter((x) => x !== id))
-  const auditors = [...new Set(rows.map((e) => e.auditor))]
+  const onSort = (id: string) => setSort(toggleSort(sort, id))
   const inScope = rows.filter((e) => e.scope === 'In Scope').length
   return (
     <>
@@ -97,22 +143,13 @@ function ControlScope({
             foot: rows.length - inScope ? `${rows.length - inScope} out of scope` : undefined,
             tone: 'green',
           },
-          { label: 'Auditors', value: auditors.length, tone: 'amber' },
         ]}
       />
-      {rows.length > 0 && (
-        <Section title="Coverage">
-          <CoverageMatrix
-            rows={rows.map((e) => ({ group: e.sc, auditor: e.auditor }))}
-            groupLabel="Sub-cycle"
-            label="Controls per sub-cycle and auditor"
-          />
-        </Section>
-      )}
       <Section title="Ruang Lingkup Control Audit" actions={actions}>
+        {notice}
         {!rows.length && (
           <p className="m-0 text-14 leading-[20px] text-gray-700">
-            No control yet. Use Generate Control to pull the Master Data controls of the business processes in scope.
+            Belum ada kontrol. Kontrol ditarik otomatis dari Master Data saat business process ditambahkan di langkah Ruang Lingkup.
           </p>
         )}
         {rows.length > 0 && (
@@ -121,10 +158,7 @@ function ControlScope({
               label="Search controls"
               placeholder="Search code, name, cycle, process or auditor"
               value={q}
-              onChange={(v) => {
-                setQ(v)
-                setLimit(PAGE)
-              }}
+              onChange={setQ}
             />
             <span className="text-12 leading-[18px] text-gray-700 tabular-nums">
               {shown.length === rows.length ? `${rows.length} controls` : `${shown.length} of ${rows.length} controls`}
@@ -145,6 +179,9 @@ function ControlScope({
             </Button>
           </div>
         )}
+        <Pager rows={shown} noun={['control', 'controls']} initialSize={100} resetKey={q}>
+          {(page, footer) => (
+            <>
         <div className={cx('flex flex-col mx-[calc(-1_*_16px)]', !rows.length && 'mt-[calc(-1_*_16px)]')}>
           {rows.length > 0 && (
             <div className={cx('flex items-center border-t border-t-line bg-gray-25 border-b border-b-line', bulk && 'pl-4')}>
@@ -157,13 +194,13 @@ function ControlScope({
                   onChange={toggleAll}
                 />
               )}
-              <div aria-hidden className={cx(SCOPE_GRID, 'py-2 text-12 leading-[18px] font-medium text-gray-700')}>
+              <div className={cx(SCOPE_GRID, 'py-2 text-12 leading-[18px] font-medium text-gray-700')}>
               <span />
-              <span>Kode</span>
-              <span>Nama kontrol</span>
-              <span>Tipe</span>
-              <span>Metode pengujian</span>
-              <span>Auditor</span>
+              <SortHead label="Kode" id="id" sort={sort} onSort={onSort} />
+              <SortHead label="Nama kontrol" id="name" sort={sort} onSort={onSort} />
+              <SortHead label="Tipe" id="tipe" sort={sort} onSort={onSort} />
+              <SortHead label="Metode pengujian" id="metode" sort={sort} onSort={onSort} />
+              <SortHead label="Auditor" id="auditor" sort={sort} onSort={onSort} />
               <span />
               </div>
             </div>
@@ -171,7 +208,7 @@ function ControlScope({
           {rows.length > 0 && !shown.length && (
             <p className="m-0 py-6 px-4 text-center text-14 leading-[20px] text-gray-700">No control matches "{q.trim()}".</p>
           )}
-          {shown.slice(0, limit).map((e) => {
+          {page.map((e) => {
             const index = rows.indexOf(e)
             const expanded = openId === e.id
             return (
@@ -187,7 +224,7 @@ function ControlScope({
                     cx(
                       SCOPE_GRID,
                       'min-h-12 py-0 border-0 font-sans text-14 leading-[20px] text-ink text-start cursor-pointer outline-none',
-                      isHovered || expanded ? 'bg-canvas' : 'bg-transparent',
+                      isHovered && !expanded ? 'bg-gray-25' : 'bg-transparent',
                       isFocusVisible && 'shadow-focus',
                     )
                   }
@@ -221,7 +258,7 @@ function ControlScope({
                 </AriaButton>
                 </div>
                 {expanded && (
-                  <div className="flex items-start gap-4 pt-3 pb-4 pr-5 pl-13 bg-canvas">
+                  <div className="flex items-start gap-4 pt-3 pb-4 pr-5 pl-13">
                     <dl className="flex-1 grid grid-cols-[repeat(auto-fill,_minmax(200px,_1fr))] gap-3 m-0">
                       <ControlFact k="Business cycle" v={e.bc} />
                       <ControlFact k="Sub-cycle" v={e.sc} />
@@ -250,11 +287,10 @@ function ControlScope({
             )
           })}
         </div>
-        {shown.length > limit && (
-          <Button size="sm" variant="secondary" onPress={() => setLimit(limit + PAGE)}>
-            Show {Math.min(PAGE, shown.length - limit)} more of {shown.length - limit} remaining
-          </Button>
-        )}
+        {shown.length > 10 && <div className="flex items-center flex-wrap gap-3 pt-3 border-t border-line text-14 text-gray-700">{footer}</div>}
+            </>
+          )}
+        </Pager>
         {children}
       </Section>
     </>
@@ -398,7 +434,7 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
         </div>
       )}
       <MutedText>
-        Open a control for its population, sample criteria, documents, attributes and applications. Jumlah Sampel defaults to the SOP table by frequency and risk; the KTA adjusts the plan per control under Ubah.
+        Jumlah Sampel defaults to the SOP table by frequency and risk; the KTA adjusts the plan per control under Ubah.
       </MutedText>
     </Section>
   )
@@ -412,32 +448,17 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
   const userId = currentUser(d).id
   const canManage = ['KTA', 'HOA'].includes(role) && m.status !== 'In Review'
   const [uploading, setUploading] = useState(false)
-  const candidates = () => {
-    const listed = new Set(m.controls.map((c) => c.ctl))
-    return md.controls().filter((c) => m.bps.includes(c.bp) && !listed.has(c.id) && c.status === 'Approved' && c.active === 'Aktif')
-  }
-  const generate = (limit?: number, source = 'Generate Control') => {
-    const pulled = candidates().slice(0, limit)
-    const staleBps = [...new Set(pulled.map((c) => c.bp))].filter(
+  const fresh = newMasterControls(d, m)
+  const pull = (limit?: number, source = 'Pull new controls') => {
+    const ids = fresh.slice(0, limit).map((c) => c.id)
+    const staleBps = [...new Set(fresh.slice(0, limit).map((c) => c.bp))].filter(
       (id) => m.docs?.[id]?.bpm !== 'Terkini' || m.docs?.[id]?.rcm !== 'Terkini',
     )
     let addendum: number | undefined
     updateMapa(m.id, (rec, data) => {
-      if (pulled.length) addendum = startAddendum(data, rec, `${source}: ${pulled.map((c) => c.id).join(', ')}`)
-      pulled.forEach((c) => {
-        const outOfScope = liniDataOf(data, rec.id, c.id)?.key === 'Tidak'
-        rec.controls.push({
-          ctl: c.id,
-          auditor: rec.team?.[0] ?? '',
-          metode: c.testMethods?.[0] || 'Inspeksi',
-          scope: outOfScope ? 'Out Scope' : 'In Scope',
-          justifikasi: outOfScope ? 'Bukan key control menurut Data Lini 1 & 2: tidak diuji' : undefined,
-          contributor: '-',
-          unit: 'WHA',
-        })
-      })
-      if (pulled.length)
-        pushHistory(data, rec, source, pulled.map((c) => c.id).join(', '))
+      if (ids.length) addendum = startAddendum(data, rec, `${source}: ${ids.join(', ')}`)
+      pullControls(data, rec, rec.bps, limit)
+      if (ids.length) pushHistory(data, rec, source, ids.join(', '))
     })
     if (staleBps.length)
       toast({
@@ -446,11 +467,9 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
         message: `${staleBps.join(', ')}: request the current BPM and RCM before testing.`,
       })
     toast({
-      tone: pulled.length ? 'ok' : 'info',
-      message: pulled.length
-        ? `${pulled.length} control${pulled.length > 1 ? 's' : ''} pulled from Master Data${
-            addendum ? `; version ${addendum} opened as an addendum` : ''
-          }.`
+      tone: ids.length ? 'ok' : 'info',
+      message: ids.length
+        ? `${ids.length} control${ids.length > 1 ? 's' : ''} pulled from Master Data${addendum ? `; version ${addendum} opened as an addendum` : ''}.`
         : 'No new control for the business processes in scope.',
     })
   }
@@ -473,7 +492,7 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
       metode: c.metode ?? '-',
       contributor: c.contributor || '-',
       scope: c.scope ?? '-',
-      justifikasi: c.justifikasi ? String(c.justifikasi) + (c.file ? ` · ${c.file}` : '') : undefined,
+      justifikasi: c.justifikasi ? String(c.justifikasi) + (c.file ? ` (${c.file})` : '') : undefined,
       unit: c.unit ?? '-',
       kesiapan: <KesiapanBadge info={kesiapan(d, m.id, c.ctl)} ctl={c.ctl} />,
       additional: !!ctl?.additional,
@@ -485,6 +504,20 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
   return (
     <ControlScope
       rows={rows}
+      notice={
+        fresh.length > 0 && (
+          <Callout tone="info">
+            <span className="flex flex-wrap items-center justify-between gap-3">
+              <span>{fresh.length} kontrol baru di Master Data untuk business process dalam lingkup belum ada di MAPA.</span>
+              {canManage && (
+                <Button {...SMALL_SECONDARY} icon={<Icon name="refresh" size={16} />} onPress={() => pull()}>
+                  Pull new controls
+                </Button>
+              )}
+            </span>
+          </Callout>
+        )
+      }
       onEdit={
         open && (canManage || m.controls.some((c) => c.auditor === userId))
           ? (i) =>
@@ -497,9 +530,6 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
         canManage && open
           ? (ids) => (
               <>
-                <Button {...SMALL_SECONDARY} icon={<Icon name="users" size={16} />} onPress={() => open({ k: 'ctlAssign', ids })}>
-                  Assign auditor
-                </Button>
                 <Button {...SMALL_SECONDARY} icon={<Icon name="trash" size={16} />} onPress={() => open({ k: 'ctlRm', ids })}>
                   Set Out Scope
                 </Button>
@@ -515,6 +545,10 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
               ids={['WP-2']}
               note="Kesiapan uji follows the MAPA 3.5 guide decision table; BRI to confirm it."
             />
+            <Gap
+              ids={['WP-2']}
+              note="Design decision: controls are pulled from Master Data automatically when a business process enters the scope, in place of the BRD's Generate Control button. New Master Data controls are pulled with Pull new controls."
+            />
             <Button {...SMALL_SECONDARY} icon={<Icon name="plus" size={16} />} onPress={() => open({ k: 'addCtl' })}>
               Create Additional Control
             </Button>
@@ -527,9 +561,6 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
             <Button {...SMALL_SECONDARY} icon={<Icon name="upload" size={16} />} onPress={() => setUploading(true)}>
               Upload Daftar Kontrol
             </Button>
-            <Button size="sm" icon={<Icon name="refresh" size={16} />} onPress={() => generate()}>
-              Generate Control
-            </Button>
           </>
         )
       }
@@ -538,12 +569,12 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
         <UploadDialog
           kind="mapaCtl"
           onClose={() => setUploading(false)}
-          onUpload={() => generate(20, 'Upload Daftar Kontrol')}
+          onUpload={() => pull(20, 'Upload Daftar Kontrol')}
           preview={() => (
             <DataTable
               label="Kontrol dari file"
               rowKey={(c) => c.id}
-              rows={candidates().slice(0, 20)}
+              rows={fresh.slice(0, 20)}
               empty="Every control in the file is already in the MAPA."
               columns={[
                 { id: 'id', header: 'Kode Kontrol', nowrap: true, cell: (c) => c.id },
@@ -556,7 +587,7 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
         />
       )}
       <MutedText>
-        Control Owner and Metode Pengujian are filled from Master Data. KTA assigns the auditor; the assigned auditor changes Metode Pengujian; Lini 1 and Lini 2 data are uploaded and verified in Kesiapan Uji. A change to an Approved MAPA opens the next version.
+        KTA assigns the auditor; the assigned auditor changes Metode Pengujian; Lini 1 and Lini 2 data are uploaded and verified in Kesiapan Uji. A change to an Approved MAPA opens the next version.
       </MutedText>
     </ControlScope>
   )

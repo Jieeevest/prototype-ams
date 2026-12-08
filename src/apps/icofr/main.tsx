@@ -29,7 +29,7 @@ registerApp({
   home: '/icofr/dashboard',
   inbox: '/icofr/inbox',
   card: {
-    sub: 'COSO · Internal Control over Financial Reporting',
+    sub: 'Internal Control over Financial Reporting (COSO)',
     desc: 'Plan the audit universe, run the electronic working papers and follow remediation to closure.',
     inside: [
       ['Audit Universe', 'Auditable business cycles'],
@@ -57,7 +57,7 @@ registerTones(
     'Remediasi Telah Selesai Dilakukan': 'ok',
     'ToD Approved': 'ok',
     'ToE Approved': 'ok',
-    'Validated by ASQ': 'ok',
+    'Validated by ASQ': 'tangerine',
     'Validated by HOA': 'ok',
     Proceed: 'rev',
     'Sedang Dalam Tahap Remediasi': 'rev',

@@ -13,18 +13,18 @@ import { SteppedPage } from '../../../../components/ui/Steps'
 import { WorkflowPanel, type SubmitCheck } from '../../../../components/workflow/WorkflowPanel'
 import { saveDraft, useDraft } from '../../../../lib/draft'
 import { formatDate } from '../../../../lib/format'
-import { collection } from '../../../../lib/store'
-import { canSubmit, pushHistory, wfKey, type WfRecord } from '../../../../lib/workflow'
-import { useData, type Data } from '../../data'
+import { collection, currentRole } from '../../../../lib/store'
+import { canSubmit, pushHistory, waitLabel, wfKey, type WfRecord } from '../../../../lib/workflow'
+import { store, useData, type Data } from '../../data'
 import type { Mapa } from '../../data/types'
 import { ktaNames, ktasOf, names, needsInisiator } from '../../lookups'
-import { mapaOfProject, useProjectFilter } from '../../project'
+import { mapaOfProject, projectOfMapa, useProjectFilter } from '../../project'
 import { masterOf, type MapaDialogReq } from './common'
 import { MapaControlsSection, MapaProgramSection } from './Controls'
-import { MapaDialogs } from './Dialogs'
+import { MapaDialogs, MapaDocument } from './Dialogs'
 import { MapaFindingsSection, MapaInputsSection } from './Findings'
-import { MapaInfoSection, MapaKindSection, MapaTeamSection } from './Info'
-import { MapaBudgetSection, MapaManningSection, MapaPeriodBar, MapaScheduleSection, shiftPeriod } from './Schedule'
+import { MapaAssignmentSection, MapaInfoSection, MapaTeamSection, MapaVersionSection } from './Info'
+import { MapaBudgetSection, MapaPeriodBar, MapaScheduleSection, shiftPeriod } from './Schedule'
 import { MapaRemovalsSection, MapaScopeSection } from './Scope'
 
 export function MapaList() {
@@ -94,12 +94,12 @@ function submitCheck(f: ReturnType<typeof submitFacts>): SubmitCheck {
   if (missing.length) errors.push(`Required: ${missing.join(', ')}.`)
   if (!f.inisiator) errors.push('Several KTAs: pick the KTA Inisiator first.')
   if (!f.scope.length) errors.push('The MAPA has no scope yet.')
-  if (!f.controls) errors.push('The MAPA has no control yet. Run Generate Control.')
+  if (!f.controls) errors.push('The MAPA has no control in scope yet. Add a business process in Ruang Lingkup.')
   if (f.inactive.length) errors.push(`Inactive in Master Data: ${f.inactive.join(', ')}. Remove them from the MAPA first.`)
   if (f.pendingRemovals.length) errors.push(`Scope removal still In Review: ${f.pendingRemovals.join(', ')}.`)
   const warnings: string[] = []
   if (f.outsideAu.length) warnings.push(`Not in the Audit Universe of the PAT: ${f.outsideAu.join(', ')}.`)
-  if (f.missingMd.length) warnings.push(`Master Data has controls the MAPA does not list: ${f.missingMd.join(', ')}.`)
+  if (f.missingMd.length) warnings.push(`${f.missingMd.length} kontrol baru di Master Data belum ditarik ke MAPA. Tarik lewat Pull new controls di langkah Kontrol.`)
   return { errors, warnings }
 }
 
@@ -122,9 +122,10 @@ export function MapaDetail() {
   const edit = canSubmit(d, key, m)
   const n = names(d)
   const approved = m.status === 'Approved'
-  const kkpas = d.kkpa.filter((k) => k.mapa === m.id)
-  const findings = d.kkpt.filter((t) => kkpas.some((k) => k.id === t.kkpa))
   const doneIfApproved = approved ? 'done' : undefined
+  const facts = submitFacts(d, m)
+  const mark = (incomplete: boolean) => (approved ? 'done' : incomplete ? 'warn' : undefined)
+  const unassigned = m.controls.filter((c) => c.scope === 'In Scope' && !c.auditor).length
   const open = (req: MapaDialogReq) => setDialog(req)
   const save = () => {
     const period = 'start' in dr.draft || 'end' in dr.draft
@@ -142,35 +143,67 @@ export function MapaDetail() {
       },
       'MAPA draft saved.',
     )
+    if ('name' in dr.draft)
+      store.update((data) => {
+        const project = projectOfMapa(data, m.id)
+        if (project) project.name = String(dr.draft.name)
+      })
     dr.clear()
   }
   const lock = edit
     ? undefined
     : approved
-      ? 'The MAPA is Approved, so its fields are locked. To change parameters or scope, create an addendum (Buat Adendum) in the Informasi step.'
-      : `Only the maker edits the MAPA, while it is New or sent back, under the role picked in the top bar. Status now ${m.status}.`
+      ? (
+          <>
+            MAPA sudah <b>Approved</b>, jadi isiannya terkunci. Untuk mengubah jadwal, anggaran, tim, atau ruang lingkup, gunakan tombol{' '}
+            <b>Ajukan Adendum</b> di atas halaman.
+          </>
+        )
+      : (
+          <>
+            Hanya Maker yang bisa mengubah MAPA saat status <b>New</b> atau <b>Need revision</b>.
+          </>
+        )
   return (
     <DetailPage
-      kicker={`MAPA · ${m.nomor}`}
+      kicker={m.nomor}
       title={m.name}
       statuses={[m.status]}
       meta={
         <>
-          <Meta icon="file">{m.kind} · Versi {m.version}</Meta>
+          <Meta icon="file">{m.kind}, Versi {m.version}</Meta>
           <MutedText>
-            {formatDate(m.start)} to {formatDate(m.end)} · KTA {ktaNames(d, m)} · MA {n.user(m.ma)}
+            {formatDate(m.start)} to {formatDate(m.end)}, KTA {ktaNames(d, m)}, MA {n.user(m.ma)}
           </MutedText>
         </>
       }
       actions={
         <>
-          <Button variant="secondary" icon={<Icon name="print" size={18} />} onPress={() => open({ k: 'doc' })}>
-            Generate Dokumen MAPA
-          </Button>
+          {approved && (
+            <Button
+              icon={<Icon name="plus" size={18} />}
+              onPress={() =>
+                ['KTA', 'HOA'].includes(currentRole(d))
+                  ? open({ k: 'adendum' })
+                  : toast({ tone: 'err', message: 'The addendum is made by KTA. Switch role.' })
+              }
+            >
+              Ajukan Adendum
+            </Button>
+          )}
           {edit && <SaveDraftButton dirty={dr.dirty} onSave={save} />}
         </>
       }
     >
+      {m.kind === 'Adendum MAPA' && !['Approved', 'Closed', 'Canceled'].includes(m.status) && (
+        <Callout tone={m.status === 'Rejected' ? 'warn' : 'info'}>
+          {m.status === 'In Review'
+            ? `Adendum versi ${m.version} (${m.adendumType ?? 'Ruang Lingkup'}) sudah diajukan. ${waitLabel(d, 'mapa', m as unknown as WfRecord)}.`
+            : m.status === 'Rejected'
+              ? `Adendum versi ${m.version} dikembalikan untuk direvisi. Perbaiki lalu ajukan ulang di panel Approval.`
+              : `Adendum versi ${m.version} belum diajukan. Lengkapi perubahannya, lalu ajukan di panel Approval.`}
+        </Callout>
+      )}
       <SteppedPage
         label="MAPA steps"
         lock={lock}
@@ -181,13 +214,12 @@ export function MapaDetail() {
           {
             id: 'info',
             label: 'Informasi',
-            sub: `${m.kind} · Versi ${m.version}`,
-            state: doneIfApproved,
+            sub: `${m.kind}, Versi ${m.version}`,
+            state: mark(!facts.ma || !facts.ktas.length || !facts.inisiator),
             content: (
               <Parts label="Informasi">
                 <MapaInfoSection m={m} edit={edit} dr={dr} />
-                <MapaTeamSection m={m} edit={edit} open={open} />
-                <MapaKindSection m={m} edit={edit} dr={dr} type={key} open={open} />
+                <MapaVersionSection m={m} />
               </Parts>
             ),
           },
@@ -195,55 +227,64 @@ export function MapaDetail() {
             id: 'scope',
             label: 'Ruang Lingkup',
             short: 'Lingkup',
-            sub: `${m.scope.length} sub-cycle · ${m.bps.length} business process`,
-            state: doneIfApproved,
+            sub: `${m.scope.length} sub-cycle, ${m.bps.length} business process`,
+            state: mark(!facts.scope.length || !!facts.pendingRemovals.length || !!facts.outsideAu.length),
             content: (
-              <>
+              <Parts label="Ruang Lingkup">
                 <MapaScopeSection m={m} edit={edit} open={open} />
                 <MapaRemovalsSection m={m} />
-              </>
+                <MapaFindingsSection m={m} />
+              </Parts>
             ),
           },
           {
             id: 'ctl',
             label: 'Kontrol',
             sub: `${m.controls.length} kontrol`,
-            state: doneIfApproved,
+            state: mark(!facts.controls || !!facts.inactive.length || !!facts.missingMd.length),
             content: (
               <Parts label="Kontrol">
                 <MapaControlsSection m={m} open={open} />
                 <MapaProgramSection m={m} />
+                <MapaInputsSection m={m} />
+              </Parts>
+            ),
+          },
+          {
+            id: 'tim',
+            label: 'Tim dan Penugasan',
+            short: 'Tim',
+            sub: `${(m.team ?? []).length} ATA, ${unassigned ? `${unassigned} kontrol belum ditugaskan` : 'semua kontrol ditugaskan'}`,
+            state: mark(!(m.team ?? []).length || unassigned > 0),
+            content: (
+              <Parts label="Tim dan Penugasan">
+                <MapaTeamSection m={m} edit={edit} open={open} />
+                <MapaAssignmentSection m={m} edit={edit} open={open} />
               </Parts>
             ),
           },
           {
             id: 'jadwal',
-            label: 'Jadwal dan Sumber Daya',
+            label: 'Jadwal dan Anggaran',
             short: 'Jadwal',
-            sub: 'Jadwal, anggaran, manning',
+            sub: 'Milestone dan anggaran',
             state: doneIfApproved,
             content: (
               <>
                 <MapaPeriodBar m={m} />
-                <Parts label="Jadwal dan Sumber Daya">
+                <Parts label="Jadwal dan Anggaran">
                   <MapaScheduleSection m={m} edit={edit} />
                   <MapaBudgetSection m={m} edit={edit} open={open} />
-                  <MapaManningSection m={m} edit={edit} />
                 </Parts>
               </>
             ),
           },
           {
-            id: 'temuan',
-            label: 'Temuan dan Laporan',
-            short: 'Temuan',
-            sub: `${findings.length} temuan`,
-            content: (
-              <Parts label="Temuan dan Laporan">
-                <MapaFindingsSection m={m} kkpts={d.kkpt.filter((t) => t.mapa === m.id)} />
-                <MapaInputsSection m={m} />
-              </Parts>
-            ),
+            id: 'dokumen',
+            label: 'Dokumen MAPA',
+            short: 'Dokumen',
+            sub: 'Preview and download',
+            content: <MapaDocument m={m} />,
           },
         ]}
       />

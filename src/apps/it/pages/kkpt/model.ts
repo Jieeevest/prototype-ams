@@ -30,9 +30,9 @@ export const CAUSES: Record<string, Record<string, string[]>> = {
   },
 }
 
-export const SCORE_OPTIONS = LEVELS.map((level, i): [string, string] => [String(i + 1), `${i + 1} · ${level}`])
+export const SCORE_OPTIONS = LEVELS.map((level, i): [string, string] => [String(i + 1), `${i + 1} (${level})`])
 
-export const scoreText = (score?: number) => (score ? `${score} · ${LEVELS[score - 1]}` : '-')
+export const scoreText = (score?: number) => (score ? `${score} (${LEVELS[score - 1]})` : '-')
 
 export interface ActionPlanInput {
   title: string

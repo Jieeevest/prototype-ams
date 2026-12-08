@@ -33,7 +33,7 @@ export function lhmText(owner: string, kkpts: RatedKkpt[]) {
   const open = kkpts.filter((k) => k.owner === owner && hasOpenPlan(k))
   const count = (category: string) => open.filter((k) => k.category === category).length
   const lines = open.flatMap((k) => [
-    `${k.nomor} · ${k.name} (${k.category ?? '-'}${k.repeat ? ', berulang' : ''})`,
+    `${k.nomor}: ${k.name} (${k.category ?? '-'}${k.repeat ? ', berulang' : ''})`,
     ...k.recs.flatMap((r) =>
       r.actionPlans.filter((ap) => ap.status !== 'Memadai').map((ap) => `  - ${r.title}: ${ap.title}, batas waktu ${ap.end}`),
     ),

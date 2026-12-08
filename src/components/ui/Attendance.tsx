@@ -116,7 +116,7 @@ export function AttendanceDialog({
           </span>
           <span className="m-0 text-12 leading-[18px] text-gray-700 text-center">Scan with the phone camera to check in</span>
           <div className="flex flex-col gap-2 mt-2 p-3 rounded-xl bg-canvas">
-            <span className="text-10 leading-[16px] font-medium tracking-[.04em] uppercase text-gray-700">Simulate a scan</span>
+            <span className="text-12 leading-[18px] font-medium text-gray-700">Simulate a scan</span>
             <TextField label="Name" size="md" value={name} onChange={setName} />
             <TextField label="Unit kerja" size="md" value={unit} onChange={setUnit} />
             <Button

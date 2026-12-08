@@ -148,7 +148,7 @@ const nomorField: FieldDef = {
   label: 'Nomor',
   kind: 'text',
   auto: true,
-  view: (e) => `${text(e.nomor) || '-'} · otomatis`,
+  view: (e) => `${text(e.nomor) || '-'} (otomatis)`,
 }
 
 const idField: FieldDef = { k: 'id', label: 'Kode', kind: 'text', auto: true }
@@ -211,7 +211,7 @@ const reviewSection = (rcl: boolean): SectionDef => ({
       label: 'Reviu berikutnya',
       kind: 'date',
       auto: true,
-      view: (e) => (e.nextReview ? `${text(e.nextReview)} · ${reviewWindow(text(e.nextReview), PROTOTYPE_DATE)}` : '-'),
+      view: (e) => (e.nextReview ? `${text(e.nextReview)} (${reviewWindow(text(e.nextReview), PROTOTYPE_DATE)})` : '-'),
     },
   ],
 })
@@ -372,7 +372,7 @@ function buildEntities(): Record<MdKey, Entity> {
           fields: [
             yesNoField('significant', 'Business process signifikan', {
               auto: true,
-              view: (e) => `${text(e.significant) || '-'} · hasil penentuan ruang lingkup Department ICOFR`,
+              view: (e) => `${text(e.significant) || '-'} (hasil penentuan ruang lingkup Department ICOFR)`,
             }),
           ],
         },
@@ -438,7 +438,7 @@ function buildEntities(): Record<MdKey, Entity> {
               auto: true,
               view: (e, t) => e.icofrRisk === 'N'
                 ? 'Non-ICOFR'
-                : isItRelevant(e, t) ? `ICOFR · relevan TI (${text(e.scope)})` : 'ICOFR',
+                : isItRelevant(e, t) ? `ICOFR, relevan TI (${text(e.scope)})` : 'ICOFR',
             },
           ],
         },
@@ -552,7 +552,7 @@ function buildEntities(): Record<MdKey, Entity> {
               view: (e) => `${inherentRating(Number(e.inhImpact), Number(e.inhLikelihood))} / ${inherentRating(
                 Number(e.resImpact),
                 Number(e.resLikelihood),
-              )} · dihitung sistem`,
+              )} (dihitung sistem)`,
             },
             { k: 'responseType', label: 'Response Type', kind: 'select', opts: lovOpts('responseType'), required: true },
           ],
@@ -823,7 +823,7 @@ function buildEntities(): Record<MdKey, Entity> {
           fields: [
             yesNoField('significant', 'Akun signifikan', {
               auto: true,
-              view: (e) => `${text(e.significant) || '-'} · hasil penentuan ruang lingkup Department ICOFR`,
+              view: (e) => `${text(e.significant) || '-'} (hasil penentuan ruang lingkup Department ICOFR)`,
             }),
             {
               k: 'inScope',
@@ -895,7 +895,7 @@ function buildEntities(): Record<MdKey, Entity> {
             yesNoField('significant', 'Aplikasi signifikan', {
               auto: true,
               when: (e) => e.assetClass === 'Aplikasi',
-              view: (e) => e.significant === 'Ya' ? 'Ya · wajib diuji ITGC penuh' : 'Tidak',
+              view: (e) => e.significant === 'Ya' ? 'Ya, wajib diuji ITGC penuh' : 'Tidak',
             }),
           ],
         },
@@ -1109,7 +1109,7 @@ function IpoAssertions({ d, edit, get, set }: DraftProps & { d: Data }) {
           rowKey={(row) => row[0]}
           rows={items}
           columns={[
-            { id: 'c', header: label, cell: (row) => `${row[0]} · ${row[1]}` },
+            { id: 'c', header: label, cell: (row) => `${row[0]}, ${row[1]}` },
             {
               id: 'v',
               header: 'Tanda',
@@ -1198,7 +1198,7 @@ function ControlRiskPanel({ edit, get, set }: DraftProps) {
             label: 'Ambang kuantitatif',
             value: `Rendah < ${rupiahId(DEFAULT_THRESHOLDS[0])} ≤ Sedang < ${rupiahId(DEFAULT_THRESHOLDS[1])} ≤ Tinggi`,
           },
-          { label: 'Total kualitatif', value: rating ? `${rating.total} · ${rating.qual}` : '-' },
+          { label: 'Total kualitatif', value: rating ? `${rating.total} (${rating.qual})` : '-' },
           {
             label: 'Tingkat Risiko Pengendalian',
             value: rating ? (
@@ -1307,7 +1307,6 @@ function AuditDataPanel({ d, ctl }: { d: Data; ctl: MdRecord }) {
           },
         ]}
       />
-      <Callout>Data pelaksanaan audit dipisah dari atribut RCL agar library tetap milik Lini 1 dan Lini 2.</Callout>
     </div>
   )
 }
@@ -1359,7 +1358,7 @@ function RclFlowPanel({ d, coll, rec }: { d: Data; coll: string; rec: MdRecord }
       />
       {inputs.map((item) => (
         <Callout key={item.at + item.text}>
-          <b>Masukan SKAI</b> · {item.user}, {formatDate(item.at)}: {item.text}
+          <b>Masukan SKAI</b> ({item.user}, {formatDate(item.at)}): {item.text}
         </Callout>
       ))}
       {canGive && (
@@ -1498,7 +1497,7 @@ function RclProposalTable({ d, ctl }: { d: Data; ctl: string }) {
           cell: (row) => <DocLink href={`/icofr/kkpt/${row.id}`}>{row.nomor ?? row.id}</DocLink>,
         },
         { id: 'n', header: 'Usulan', cell: (row) => row.usulanRcl?.note },
-        { id: 'b', header: 'Diajukan', cell: (row) => `${row.usulanRcl?.by} · ${row.usulanRcl?.at}` },
+        { id: 'b', header: 'Diajukan', cell: (row) => `${row.usulanRcl?.by}, ${row.usulanRcl?.at}` },
         {
           id: 's',
           header: 'Status',
@@ -1514,7 +1513,7 @@ function RclProposalTable({ d, ctl }: { d: Data; ctl: string }) {
 const ACCESS_ACTIONS = ['Create', 'Read', 'Update', 'Delete']
 
 const MENU_ITEMS = NAV.flatMap((section) =>
-  section.items.map((item) => ({ href: item.href, label: `${section.title} · ${item.label}` })),
+  section.items.map((item) => ({ href: item.href, label: `${section.title}: ${item.label}` })),
 )
 
 function AccessMatrix({ edit, get, set, role }: DraftProps & { role: string }) {

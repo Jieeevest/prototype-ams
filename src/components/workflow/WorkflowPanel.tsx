@@ -13,6 +13,7 @@ import {
   type WfAction,
   type WfRecord,
 } from '../../lib/workflow'
+import { roleNameEn, stepWordEn } from '../../lib/roles'
 import { Gap } from '../review/Annotations'
 import { ApprovalPanel, approvalState, type ApprovalFlow } from '../ui/Approval'
 import { Button } from '../ui/Button'
@@ -60,11 +61,13 @@ export function WorkflowPanel({
   const wf = d.workflows[key]
   const approvers = rec.approvers as Record<string, string> | undefined
   const flow: ApprovalFlow = {
-    makerLabel: wf.makerLabel,
-    makers: wf.maker.map((code) => roleOf(d, code).name),
+    makerLabel: wf.makerLabel && stepWordEn(wf.makerLabel),
+    makers: wf.maker.map((code) => roleNameEn(code, roleOf(d, code).name)),
+    makerRoles: wf.maker,
     steps: wf.steps.map((s, i) => {
       const picked = d.users.find((u) => u.id === approvers?.[String(i)])
-      return { ...s, roleName: picked ? `${roleOf(d, s.role).name} · ${picked.name}` : roleOf(d, s.role).name }
+      const name = roleNameEn(s.role, roleOf(d, s.role).name)
+      return { ...s, roleName: picked ? `${name} (${picked.name})` : name }
     }),
   }
   const usersOf = (code: string) => d.users.filter((u) => u.role === code)
@@ -82,7 +85,7 @@ export function WorkflowPanel({
     if (next === 'submit') {
       const result = checks?.() ?? { errors: [] }
       if (result.errors.length) {
-        toast({ tone: 'err', title: 'Cannot submit yet', message: result.errors.join(' · ') })
+        toast({ tone: 'err', title: 'Cannot submit yet', message: result.errors.join('; ') })
         return
       }
       setCheck(result)
@@ -104,7 +107,7 @@ export function WorkflowPanel({
   const confirm = () => {
     if (!action) return
     const text =
-      action === 'approve' && checked.length ? `${note.trim() ? `${note.trim()} · ` : ''}Checklist: ${checked.join('; ')}` : note.trim()
+      action === 'approve' && checked.length ? `${note.trim() ? `${note.trim()}. ` : ''}Checklist: ${checked.join('; ')}` : note.trim()
     const result = transition(
       coll,
       rec.id,
@@ -114,7 +117,7 @@ export function WorkflowPanel({
     )
     toast({
       tone: action === 'reject' ? 'err' : action === 'reset' ? 'info' : 'ok',
-      title: `${ACTION_PAST[action]} · ${rec.nomor ?? rec.id}`,
+      title: `${ACTION_PAST[action]}: ${rec.nomor ?? rec.id}`,
       message: `Status: ${result.status}.${result.next ? ` Next: ${result.next}.` : ''}${result.extra ? ` ${result.extra}.` : ''}`,
     })
     setAction(null)

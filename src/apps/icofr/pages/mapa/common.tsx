@@ -14,9 +14,10 @@ import { cx } from '../../../../lib/cx'
 import { pushHistory } from '../../../../lib/workflow'
 import { store, useData, type Data } from '../../data'
 import type { Mapa } from '../../data/types'
+import { liniDataOf } from '../../kesiapan'
 
 export type MapaDialogReq =
-  | { k: 'doc' | 'teamAdd' | 'teamRm' | 'scopeAdd' | 'scopeRm' | 'ctlAdd' | 'addCtl' | 'adendum' }
+  | { k: 'teamAdd' | 'scopeAdd' | 'scopeRm' | 'ctlAdd' | 'addCtl' | 'adendum' }
   | { k: 'ctlRm'; ids?: string[] }
   | { k: 'ctlAssign'; ids: string[] }
   | { k: 'ctlEdit'; i: number }
@@ -64,6 +65,28 @@ export function nextId(list: Array<{ id: string }>, prefix: string, width = 3) {
   const make = () => prefix + String(n).padStart(width, '0')
   while (list.some((x) => x.id === make())) n++
   return make()
+}
+
+export const newMasterControls = (d: Data, m: Mapa, bps = m.bps) => {
+  const listed = new Set(m.controls.map((c) => c.ctl))
+  return d.controls.filter((c) => bps.includes(c.bp) && !listed.has(c.id) && c.status === 'Approved' && c.active === 'Aktif')
+}
+
+export function pullControls(d: Data, m: Mapa, bps = m.bps, limit?: number) {
+  const pulled = newMasterControls(d, m, bps).slice(0, limit)
+  pulled.forEach((c) => {
+    const outOfScope = liniDataOf(d, m.id, c.id)?.key === 'Tidak'
+    m.controls.push({
+      ctl: c.id,
+      auditor: '',
+      metode: c.testMethods?.[0] || 'Inspeksi',
+      scope: outOfScope ? 'Out Scope' : 'In Scope',
+      justifikasi: outOfScope ? 'Bukan key control menurut Data Lini 1 & 2: tidak diuji' : undefined,
+      contributor: '-',
+      unit: 'WHA',
+    })
+  })
+  return pulled.map((c) => c.id)
 }
 
 export function startAddendum(d: Data, m: Mapa, note: string) {

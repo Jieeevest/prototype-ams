@@ -17,7 +17,7 @@ import { useData } from '../../data'
 import { formatStamp, nowStamp } from '../../../../lib/format'
 import type { Mapa, Removal } from '../../data/types'
 import { names } from '../../lookups'
-import { SMALL_SECONDARY, Tracked, masterOf, startAddendum, updateMapa, type OpenDialog } from './common'
+import { SMALL_SECONDARY, Tracked, masterOf, pullControls, startAddendum, updateMapa, type OpenDialog } from './common'
 import { UploadDialog } from '../au/UploadDialog'
 import { auSubCycleIds } from '../pat/shared'
 
@@ -39,13 +39,18 @@ export function MapaScopeSection({ m, edit, open }: { m: Mapa; edit?: boolean; o
   const upload = () => {
     if (!fromFile.length) return toast({ tone: 'info', message: 'Every sub-cycle in the file is already in scope.' })
     let opened: number | undefined
+    let pulled = 0
     updateMapa(m.id, (rec, data) => {
       opened = startAddendum(data, rec, `Upload File Ruang Lingkup: ${fromFile.map((sc) => sc.id).join(', ')}`)
       rec.scope = [...rec.scope, ...fromFile.map((sc) => sc.id)]
       rec.bps = [...rec.bps, ...fileBps.map((bp) => bp.id)]
+      pulled = pullControls(data, rec, fileBps.map((bp) => bp.id)).length
       pushHistory(data, rec, 'Upload File Ruang Lingkup', fromFile.map((sc) => sc.id).join(', '))
     })
-    toast({ tone: 'ok', message: `${fromFile.length} sub-cycle and ${fileBps.length} business process added from the file${opened ? `; version ${opened} opened as an addendum` : ''}.` })
+    toast({
+      tone: 'ok',
+      message: `${fromFile.length} sub-cycle and ${fileBps.length} business process added from the file, ${pulled} controls pulled from Master Data${opened ? `; version ${opened} opened as an addendum` : ''}.`,
+    })
   }
   const requestDocs = () =>
     updateMapa(m.id, (rec, data) => {
@@ -136,8 +141,7 @@ export function MapaScopeSection({ m, edit, open }: { m: Mapa; edit?: boolean; o
       {stale.length > 0 && (
         <Callout>
           BPM or RCM not current for {stale.length} business process{stale.length > 1 ? 'es' : ''}:{' '}
-          {stale.map((id) => md.bp(id)?.name ?? id).join(', ')}. Generate Control warns until they are current.{' '}
-          Upload each file on its business process to make it current.{' '}
+          {stale.map((id) => md.bp(id)?.name ?? id).join(', ')}. Request the current BPM and RCM before testing.{' '}
           {['KTA', 'ATA'].includes(role) && (
             <Button size="sm" variant="secondary" onPress={requestDocs}>
               Kirim Nota Dinas Permintaan BPM dan RCM
@@ -223,7 +227,7 @@ function BpmRcmDialog({ m, bp, canUpload, onClose }: { m: Mapa; bp: string; canU
   return (
     <Dialog
       isOpen
-      title={`BPM and RCM · ${md.bp(bp)?.name ?? bp}`}
+      title={`BPM and RCM: ${md.bp(bp)?.name ?? bp}`}
       onOpenChange={(open) => !open && onClose()}
       footer={(close) => (
         <>
@@ -263,7 +267,7 @@ function BpmRcmDialog({ m, bp, canUpload, onClose }: { m: Mapa; bp: string; canU
               {file ? (
                 <>
                   {file.name}
-                  <span className="text-12 leading-[18px] text-gray-700"> · {file.by} · {formatStamp(file.at)}</span>
+                  <span className="text-12 leading-[18px] text-gray-700"> ({file.by}, {formatStamp(file.at)})</span>
                 </>
               ) : (
                 <span className="text-gray-700">No file uploaded yet.</span>

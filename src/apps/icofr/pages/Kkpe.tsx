@@ -172,7 +172,7 @@ export function KkpeDetail() {
           {
             label: 'Tema Defisiensi',
             full: true,
-            value: y('tema', 'Tema Defisiensi', v.map((e) => ({ id: e.id, label: `${e.kode} · ${e.judul}` }))),
+            value: y('tema', 'Tema Defisiensi', v.map((e) => ({ id: e.id, label: `${e.kode}: ${e.judul}` }))),
           },
           { label: 'Divisi yang Terlibat', full: true, value: C('divisi', 'Divisi yang Terlibat') },
           { label: 'Objective', full: true, value: C('objective', 'Objective', 3) },
@@ -231,7 +231,7 @@ export function KkpeDetail() {
           ]}
         />
         {n.tema && (
-          <Note>Tema Defisiensi {v.find((e) => e.id === n.tema)?.kode} · {v.find((e) => e.id === n.tema)?.judul}</Note>
+          <Note>Tema Defisiensi {v.find((e) => e.id === n.tema)?.kode}: {v.find((e) => e.id === n.tema)?.judul}</Note>
         )}
         <InfoNote icon="flag" label="Objective">{String(n.objective ?? '-')}</InfoNote>
         <InfoPair>
@@ -303,7 +303,7 @@ export function KkpeDetail() {
           },
           {
             id: 'rm',
-            header: '',
+            header: 'Aksi',
             cell: (e) => s && (
               <Button
                 size="sm"
@@ -318,7 +318,7 @@ export function KkpeDetail() {
           },
         ]}
       />
-      <Note>Total: <b>{rupiah(financialRisk(n))}</b> · {mat ? <>PM {rupiah(mat.pm)} dari {mat.erl.nomor} (OM {rupiah(mat.om)})</> : <>Ambang materialitas {rupiah(MATERIALITY_THRESHOLD)} (illustrative; project has no ERL)</>}</Note>
+      <Note>Total: <b>{rupiah(financialRisk(n))}</b>. {mat ? <>PM {rupiah(mat.pm)} dari {mat.erl.nomor} (OM {rupiah(mat.om)})</> : <>Ambang materialitas {rupiah(MATERIALITY_THRESHOLD)} (illustrative; project has no ERL)</>}</Note>
       <SubHeading>Business Risk</SubHeading>
       <FieldGrid fields={[{ label: 'Narasi', full: true, value: C('businessRisk', 'Business Risk', 3) }]} />
       <SubHeading>Other Risk</SubHeading>
@@ -384,7 +384,7 @@ export function KkpeDetail() {
         ]}
       />
       <SubHeading>Kotak 1 - 7</SubHeading>
-      {!s && <Callout>Only the maker (ATA) changes the answers, while the KKPE is New or Rejected.</Callout>}
+      {!s && <Callout>Only the Maker (ATA) changes the answers, while the KKPE is New or Need revision.</Callout>}
       <KotakForm kotak={n.kotak ?? {}} start="k1" edit={s} k7={c.k7} onSave={T} />
       <SubHeading>Faktor lain yang dipertimbangkan (SR 500 butir 7)</SubHeading>
       <FieldGrid
@@ -559,8 +559,8 @@ export function KkpeDetail() {
   )
   return (
     <DetailPage
-      kicker={`KKPE · ${o?.nomor ?? n.ptd}`}
-      title={`${n.id} · ${n.judul}`}
+      kicker={o?.nomor ?? n.ptd}
+      title={`${n.id}: ${n.judul}`}
       statuses={[n.status, ...(c.level ? [c.level] : [])]}
     >
       <SteppedPage
@@ -626,7 +626,7 @@ function FinancialRiskDialog({ d, k, ctls, onClose }: { d: Data; k: Kkpe; ctls: 
       <Select
         label="Nomor Kontrol"
         size="md"
-        items={ctls.map((c) => ({ id: c, label: `${c} · ${d.controls.find((x) => x.id === c)?.name ?? ''}` }))}
+        items={ctls.map((c) => ({ id: c, label: `${c}: ${d.controls.find((x) => x.id === c)?.name ?? ''}` }))}
         value={ctl || null}
         onChange={(v) => {
           setCtl(v == null ? '' : String(v))
@@ -637,7 +637,7 @@ function FinancialRiskDialog({ d, k, ctls, onClose }: { d: Data; k: Kkpe; ctls: 
         label="Nomor FSLI"
         isRequired
         size="md"
-        items={options.map((f) => ({ id: f.id, label: `${f.id} · ${f.name}` }))}
+        items={options.map((f) => ({ id: f.id, label: `${f.id}: ${f.name}` }))}
         value={fsli || null}
         onChange={(v) => setFsli(v == null ? '' : String(v))}
         description={options.length ? 'FSLI mapped to this control in MD Kontrol.' : 'This control has no FSLI in MD Kontrol.'}

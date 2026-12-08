@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Pager } from '../../../../components/list/parts'
 import { Gap } from '../../../../components/review/Annotations'
 import { Button } from '../../../../components/ui/Button'
 import { Checkbox } from '../../../../components/ui/Checkbox'
@@ -17,8 +18,7 @@ import type { Mapa, Seleksi } from '../../data/types'
 import { workingPaperOf } from '../../kke'
 import { ACAK_OPTIONS, ROTASI_OPTIONS, createSelection, inScopeOf, needsSelection, selectionChecks, selectionRows, seleksiOf, type SeleksiRow } from '../../seleksi'
 import { reject } from './common'
-
-const PAGE = 50
+import { SortHead, sortRows, toggleSort, type SortState } from './Controls'
 
 const ALL = 'all'
 
@@ -39,7 +39,7 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
   const [q, setQ] = useState('')
   const [usulan, setUsulan] = useState(ALL)
   const [keputusan, setKeputusan] = useState(ALL)
-  const [shown, setShown] = useState(PAGE)
+  const [sort, setSort] = useState<SortState>()
   const [picked, setPicked] = useState<string[]>([])
   const [alasan, setAlasan] = useState('')
   if (!needsSelection(m))
@@ -71,7 +71,7 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
   const rows = selectionRows(d, m, sel)
   const decided = (r: SeleksiRow) => (approvedState ? approvedSet.has(r.ctl) || r.locked : r.uji)
   const kkpa = d.kkpa.find((k) => k.mapa === m.id)
-  const filtered = rows.filter(
+  const found = rows.filter(
     (r) =>
       (!q.trim() || `${r.ctl} ${r.name}`.toLowerCase().includes(q.trim().toLowerCase())) &&
       (usulan === ALL || usulanOf(r) === usulan) &&
@@ -80,6 +80,10 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
         (keputusan === 'Lini 2' && !decided(r)) ||
         (keputusan === 'Override' && !!r.override)),
   )
+  const sortValue = (r: SeleksiRow, key: string) =>
+    key === 'ctl' ? r.ctl : key === 'usulan' ? usulanOf(r) : decided(r) ? 'Diuji Lini 3' : 'Mengandalkan Lini 2'
+  const filtered = sortRows(found, sort, sortValue)
+  const onSort = (id: string) => setSort(toggleSort(sort, id))
   const chosen = rows.filter(decided).length
   const setParam = (key: 'acakPct' | 'rotasiTahun', v: number) => {
     if (!editable) return reject('The selection can be changed by the KTA while it is New or Rejected.')
@@ -124,12 +128,8 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
       rec.step = -1
       pushHistory(x, rec, 'Revisi pemilihan', 'Dibuka kembali; kontrol yang sudah punya working paper tetap diuji.')
     })
-  const page = filtered.slice(0, shown)
   const allPicked = filtered.length > 0 && filtered.every((r) => picked.includes(r.ctl))
-  const filter = (set: (v: string) => void) => (v: unknown) => {
-    set(String(v ?? ALL))
-    setShown(PAGE)
-  }
+  const filter = (set: (v: string) => void) => (v: unknown) => set(String(v ?? ALL))
   return (
     <div className="flex flex-col gap-6">
       <KpiStrip
@@ -143,7 +143,7 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
         ]}
       />
       <Section
-        title={`Pemilihan Uji Lini 3 · ${sel.nomor}`}
+        title={`Pemilihan Uji Lini 3 (${sel.nomor})`}
         actions={
           <>
             <Gap ids={['SEL-1']} note="Mandatory criteria, sample size and rotation are an assumption; BRI to confirm them." />
@@ -218,6 +218,9 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
             )}
           </div>
         )}
+        <Pager rows={filtered} noun={['control', 'controls']} initialSize={50} resetKey={q}>
+          {(page, footer) => (
+            <>
         <DataTable
           label="Kontrol In Scope dan keputusan uji Lini 3"
           rows={page}
@@ -241,7 +244,7 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
               : []),
             {
               id: 'ctl',
-              header: 'Kontrol',
+              header: <SortHead label="Kontrol" id="ctl" sort={sort} onSort={onSort} />,
               isRowHeader: true,
               cell: (r: SeleksiRow) => (
                 <span className="flex flex-col min-w-0">
@@ -252,11 +255,11 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
             },
             { id: 'l2', header: 'Hasil Lini 2', cell: (r: SeleksiRow) => r.lini2 },
             { id: 'last', header: 'Terakhir diuji Lini 3', nowrap: true, cell: (r: SeleksiRow) => r.terakhir || '-' },
-            { id: 'usulan', header: 'Usulan sistem', nowrap: true, cell: (r: SeleksiRow) => <Tag label={usulanOf(r)} tone={r.wajib ? 'red' : r.acak ? 'amber' : 'grey'} size="sm" /> },
+            { id: 'usulan', header: <SortHead label="Usulan sistem" id="usulan" sort={sort} onSort={onSort} />, nowrap: true, cell: (r: SeleksiRow) => <Tag label={usulanOf(r)} tone={r.wajib ? 'red' : r.acak ? 'amber' : 'grey'} size="sm" /> },
             { id: 'alasan', header: 'Alasan', cell: (r: SeleksiRow) => r.alasan.join('; ') },
             {
               id: 'dec',
-              header: 'Keputusan',
+              header: <SortHead label="Keputusan" id="dec" sort={sort} onSort={onSort} />,
               nowrap: true,
               cell: (r: SeleksiRow) => {
                 const wp = kkpa?.controls.includes(r.ctl) ? workingPaperOf(d, kkpa, r.ctl) : undefined
@@ -272,13 +275,10 @@ export function MapaSeleksiSection({ m }: { m: Mapa }) {
             { id: 'just', header: 'Justifikasi KTA', cell: (r: SeleksiRow) => (r.override ? r.override.alasan || <MutedText>Belum diisi</MutedText> : '-') },
           ]}
         />
-        {filtered.length > shown && (
-          <span>
-            <Button size="sm" variant="secondary" onPress={() => setShown(shown + PAGE)}>
-              Show {Math.min(PAGE, filtered.length - shown)} more of {filtered.length - shown}
-            </Button>
-          </span>
-        )}
+        {filtered.length > 10 && <div className="flex items-center flex-wrap gap-3 pt-3 border-t border-line text-14 text-gray-700">{footer}</div>}
+            </>
+          )}
+        </Pager>
       </Section>
       <WorkflowPanel coll="seleksi" rec={sel as Seleksi & WfRecord} title="Persetujuan pemilihan" checks={() => selectionChecks(d, m, sel)} />
     </div>

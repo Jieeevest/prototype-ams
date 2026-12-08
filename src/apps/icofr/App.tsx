@@ -4,6 +4,9 @@ import { Navigate, Route, Routes, useHref, useLocation } from 'react-router'
 import { AppShell, paletteItems } from '../../components/shell/AppShell'
 import { useAppNavigate } from '../../lib/apps'
 import { isSignedIn } from '../../lib/store'
+import { waitingOn } from '../../lib/workflow'
+import { PROTOTYPE_DATE } from './lookups'
+import { DONE_REMEDIATION } from './workflow'
 import { AppPreview, Apps } from '../../pages/Apps'
 import { Login } from '../../pages/Login'
 import { useData, type Data } from './data'
@@ -36,7 +39,7 @@ const palette = (d: Data) =>
   paletteItems(
     d,
     NAV,
-    d.mapa.map((m) => ({ section: 'MAPA', label: `${m.nomor} · ${m.name}`, href: `/icofr/mapa/${m.id}`, icon: 'file', meta: m.status })),
+    d.mapa.map((m) => ({ section: 'MAPA', label: `${m.nomor}: ${m.name}`, href: `/icofr/mapa/${m.id}`, icon: 'file', meta: m.status })),
   )
 
 function Layout() {
@@ -46,7 +49,10 @@ function Layout() {
   useEffect(() => followProjectOf(d, pathname), [pathname])
   return (
     <AppShell
-      nav={navFor(project?.kind, <ProjectPicker />)}
+      nav={navFor(project?.kind, <ProjectPicker />, {
+        inbox: waitingOn(d).length,
+        overdue: d.ap.filter((a) => a.remediasi !== DONE_REMEDIATION && !!a.deadline && a.deadline < PROTOTYPE_DATE).length,
+      })}
       navPath={navPath}
       brand={{ mark: 'AMS', title: 'ICoFR', sub: `Audit period ${d.pat[0]?.periode ?? '2027'}`, href: '/apps' }}
       notifications={<Notifications />}

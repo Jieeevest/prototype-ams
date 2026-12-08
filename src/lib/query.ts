@@ -1,5 +1,5 @@
 import { formatStamp } from './format'
-import { SEVERITY_TONE, STATUS_TONE, type Tone } from './tones'
+import { SEVERITY_TONE, STATUS_TONE, statusLabel, type Tone } from './tones'
 
 export type FieldType = 'text' | 'enum' | 'number' | 'date'
 
@@ -97,14 +97,14 @@ export function values<T>(f: Field<T>, row: T): unknown[] {
 }
 
 export function display<T>(f: Field<T>, v: unknown) {
-  return f.fmt ? f.fmt(v) : f.type === 'date' ? formatStamp(String(v).slice(0, 10)) : String(v)
+  return f.fmt ? f.fmt(v) : f.type === 'date' ? formatStamp(String(v).slice(0, 10)) : statusLabel(String(v))
 }
 
 const displays = <T>(f: Field<T>, row: T) => values(f, row).map((v) => display(f, v))
 
 export function toneOf<T>(f: Field<T>, v: unknown): Tone {
   const label = display(f, v)
-  return STATUS_TONE[label] ?? f.tone?.(v) ?? SEVERITY_TONE[label] ?? 'grey'
+  return STATUS_TONE[label] ?? STATUS_TONE[String(v)] ?? f.tone?.(v) ?? SEVERITY_TONE[label] ?? 'grey'
 }
 
 function compareValues<T>(f: Field<T>, a: string, b: string) {

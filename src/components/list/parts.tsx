@@ -99,17 +99,21 @@ const PAGE_SIZES = [10, 25, 50, 100]
 export function Pager<T>({
   rows,
   noun,
+  initialSize = 25,
+  resetKey,
   children,
 }: {
   rows: T[]
   noun: [string, string]
+  initialSize?: number
+  resetKey?: string
   children: (page: T[], footer: ReactNode) => ReactNode
 }) {
-  const [size, setSize] = useState(25)
+  const [size, setSize] = useState(initialSize)
   const [page, setPage] = useState(0)
   const pages = Math.max(1, Math.ceil(rows.length / size))
   const at = Math.min(page, pages - 1)
-  useEffect(() => setPage(0), [rows.length, size])
+  useEffect(() => setPage(0), [rows.length, size, resetKey])
   const from = rows.length ? at * size + 1 : 0
   const to = Math.min(rows.length, (at + 1) * size)
   const footer = (
@@ -231,11 +235,8 @@ export function Pill({
 
 export function EmptyState({ title, text, action }: { title: ReactNode; text: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 py-10 px-6 text-center bg-white border border-dashed border-line-strong rounded-2xl">
-      <span className="grid place-items-center w-12 h-12 rounded-2xl bg-canvas text-gray-700">
-        <Icon name="search" size={24} />
-      </span>
-      <b className="text-16 leading-[24px] font-semibold text-ink">{title}</b>
+    <div className="flex flex-col items-center gap-2 py-8 px-6 text-center bg-white border border-dashed border-line-strong rounded-lg">
+      <b className="text-14 leading-[20px] font-semibold text-ink">{title}</b>
       <p className="mt-0 mx-0 mb-2 max-w-[46ch]">{text}</p>
       {action}
     </div>

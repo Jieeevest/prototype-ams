@@ -25,6 +25,7 @@ import type { Letter } from '../data/types'
 import { LETTER_KINDS, addLetter, letterText, lettersOf } from '../letters'
 import { PROTOTYPE_DATE, ktaNames, names } from '../lookups'
 import { mapaOfProject, useProjectFilter } from '../project'
+import { DocumentStep } from '../../../components/ui/Doc'
 
 const MAKERS = ['KTA', 'HOA']
 
@@ -76,20 +77,20 @@ export function LetterDetail() {
   const canSend = l.status === 'Approved' && !l.sentAt && l.jenis !== 'DPD' && MAKERS.includes(currentRole(d))
   return (
     <DetailPage
-      kicker={`Letters · ${l.nomor || l.id}`}
+      kicker={l.nomor || l.id}
       title={kind.title}
       statuses={[l.status]}
       meta={
         <Meta icon="file">
           {mapa?.nomor ?? l.mapa}
-          {l.sentAt ? ` · Sent to DiO ${formatDate(l.sentAt)}` : ''}
+          {l.sentAt ? `, Sent to DiO ${formatDate(l.sentAt)}` : ''}
         </Meta>
       }
       actions={edit && <SaveDraftButton dirty={dr.dirty} onSave={save} />}
     >
       <SteppedPage
         label="Letter steps"
-        lock={editLock(d, 'letter', edit, l, 'The letter')}
+        lock={editLock(d, 'letter', edit, l, 'Surat')}
         approval={<WorkflowPanel coll="letters" rec={l} title={kind.title} />}
         steps={[
           {
@@ -121,7 +122,7 @@ export function LetterDetail() {
                     </FormField>
                   </FormGrid>
                 </FormSection>
-                <FormSection title="Penerima" description={l.jenis === 'SPA' ? 'Tim audit pada MAPA.' : 'Pemilik pengendalian In Scope pada MAPA.'}>
+                <FormSection title="Penerima">
                   <LockedValue label="Penerima">{l.penerima.join(', ') || '-'}</LockedValue>
                 </FormSection>
                 <LetterSheet heading={kind.heading} nomor={l.nomor}>
@@ -129,6 +130,29 @@ export function LetterDetail() {
                 </LetterSheet>
                 <ProposalNote>Rich text is a multi-line text field in the prototype.</ProposalNote>
               </Section>
+            ),
+          },
+          {
+            id: 'dokumen',
+            label: 'Dokumen',
+            sub: 'Preview and download',
+            content: (
+              <DocumentStep
+                label={`Dokumen ${kind.title}`}
+                intro="Preview of the letter as it will be printed."
+                missing={[!l.perihal.trim() && 'Perihal', !l.isi.trim() && 'Isi surat'].filter((x): x is string => !!x)}
+                onPrint={() => window.print()}
+              >
+                <LetterSheet heading={kind.heading} nomor={l.nomor}>
+                  <p className="m-0 text-14 leading-[20px]">
+                    <b className="font-semibold">Perihal:</b> {l.perihal || '-'}
+                  </p>
+                  <p className="m-0 text-14 leading-[20px]">
+                    <b className="font-semibold">Kepada:</b> {l.penerima.join(', ') || '-'}
+                  </p>
+                  <Prose>{l.isi || '-'}</Prose>
+                </LetterSheet>
+              </DocumentStep>
             ),
           },
           {
@@ -142,9 +166,6 @@ export function LetterDetail() {
                 actions={
                   <>
                     <Gap ids={[]} note="BRD 03: SPA and SPPA are integrated with Digital Office (DiO). The integration is simulated." />
-                    <Button size="sm" variant="secondary" icon={<Icon name="print" size={16} />} onPress={() => window.print()}>
-                      Print
-                    </Button>
                     {canSend && (
                       <Button size="sm" icon={<Icon name="send" size={16} />} onPress={() => sendToDio(d, l)}>
                         Send to DiO
@@ -208,11 +229,7 @@ function CreateLetterDialog({ onClose }: { onClose: () => void }) {
       )}
     >
       <Select label="Jenis surat" isRequired size="md" items={options} value={jenis} onChange={(k) => setJenis(String(k ?? 'DPD'))} />
-      {mapa?.status === 'Approved' ? (
-        <Callout>The letter text is drafted from {mapa.nomor}. You can edit it before submitting to the Manajer Audit.</Callout>
-      ) : (
-        <Callout tone="warn">Letters are created once the project's MAPA is Approved.</Callout>
-      )}
+      {mapa?.status !== 'Approved' && <Callout tone="warn">Letters are created once the project's MAPA is Approved.</Callout>}
     </Dialog>
   )
 }
@@ -228,7 +245,7 @@ export function LetterList() {
   }
   return (
     <ListPage
-      kicker={`Supporting Modules · ${project?.name ?? 'Semua project'}`}
+      kicker={project?.name ?? 'Semua project'}
       title="Letters (Surat Penugasan)"
       sub="Surat Perintah Audit, Surat Pemberitahuan Pelaksanaan Audit and Daftar Permintaan Data. SPA and SPPA are drafted when the MAPA is Approved; the Manajer Audit approves each letter before it goes to DiO."
       actions={

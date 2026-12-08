@@ -59,7 +59,7 @@ export function LhaInfoSection({
               icon="nv-finding"
               label="Temuan"
               value={`${kkpts.length} temuan`}
-              sub={`Approved: ${summary.major} Major · ${summary.moderate} Moderate · ${summary.minor} Minor · ${summary.repeat} berulang`}
+              sub={`Approved: ${summary.major} Major, ${summary.moderate} Moderate, ${summary.minor} Minor, ${summary.repeat} berulang`}
             />
             <InfoTile
               icon="clock"
@@ -192,7 +192,7 @@ export function LhaSuratSection({ edit, draft, refill }: { edit: boolean; draft:
         ]}
       />
       <MutedText>
-        The text starts from the MAPA and its approved findings; Refill from data writes it again from the current data, replacing edits.
+        Refill from data writes the text again from the current data, replacing edits.
       </MutedText>
       <ProposalNote>
         The audit rating per recipient is not shown: the BRD rating contradicts SOP Modul 4, and BRI has not ruled.{' '}
@@ -249,7 +249,7 @@ export function LhaFindingsSection({ kkpts }: { kkpts: RatedKkpt[] }) {
           {kkpts.map((k) => (
             <Section
               key={k.id}
-              title={`${k.nomor} · ${k.name || '(belum diberi judul)'}`}
+              title={`${k.nomor}: ${k.name || '(belum diberi judul)'}`}
               actions={<DocLink href={`/it/kkpt/${k.id}`}>Lihat KKPT</DocLink>}
             >
               <div className="flex flex-col gap-4 font-sans">

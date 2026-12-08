@@ -89,7 +89,7 @@ export function MarciMatrix({ d, scores, only }: { d: Data; scores: Record<strin
                     <DocLink href={`/it/au/${id}`}>{d.au.find((a) => a.id === id)?.name ?? id}</DocLink>
                     {' '}
                     <span className="text-gray-700 text-12">
-                      impact {fixed(scores[id].impact, 1)} · vulnerability {fixed(scores[id].vulnerability)}
+                      impact {fixed(scores[id].impact, 1)}, vulnerability {fixed(scores[id].vulnerability)}
                     </span>
                   </li>
                 ))}

@@ -74,7 +74,7 @@ export function CreateDialog({ onClose }: { onClose: () => void }) {
         onChange={(v) => setType(String(v ?? AU_TYPES[0]))}
       />
       <Callout>
-        The number is given by the system. Scope, scores and MARCI apply to type Information Technology only.
+        Scope, scores and MARCI apply to type Information Technology only.
       </Callout>
     </Dialog>
   )

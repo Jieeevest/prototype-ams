@@ -258,7 +258,7 @@ function NotesDialog({
       )}
       <TextField label="New note" rows={3} size="md" value={draft} onChange={setDraft} autoFocus />
       <p className="m-0 text-gray-700 text-12 leading-[18px]">
-        Notes are kept per section, so the maker knows exactly which part to fix.{' '}
+        Notes are kept per section, so the Maker knows exactly which part to fix.{' '}
         <Gap
           ids="T-2"
           note="Diminta TOR (komentar per segmen plus penanda note). Belum dirinci di BRD, jadi bentuknya usulan kita dulu."

@@ -522,7 +522,7 @@ function RangeStatus({ words, locale }: { words: Words; locale: Lang }) {
   const text = state.anchorDate
     ? words.pickEnd
     : picked
-      ? `${formatRange(stamp(picked.start, false), stamp(picked.end, false), locale)} · ${words.days(daysBetween(stamp(picked.end, false), stamp(picked.start, false)))}`
+      ? `${formatRange(stamp(picked.start, false), stamp(picked.end, false), locale)} (${words.days(daysBetween(stamp(picked.end, false), stamp(picked.start, false)))})`
       : words.pickStart
   return (
     <p aria-live="polite" className={cx('m-0 mt-1 text-12 leading-[18px] text-center', set ? 'text-ink font-medium' : 'text-gray-700')}>

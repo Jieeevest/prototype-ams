@@ -45,7 +45,7 @@ export function LhaPreview({ l, watermark }: { l: Lha; watermark?: string }) {
   return (
     <DocSheet
       title={`LAPORAN HASIL AUDIT ${(l.tipe === 'DCP' ? 'DCP' : `ICoFR NON-DCP ${l.tipe}`).toUpperCase()}`}
-      sub={`${l.nomor} · ${l.tahap ?? ''}\n${mapa?.name ?? ''}`}
+      sub={`${l.nomor}${l.tahap ? ` (${l.tahap})` : ''}\n${mapa?.name ?? ''}`}
       parts={parts.map(([title, body]) => ({ title, body: body || '-' }))}
       foot={`Dokumen pratinjau prototipe. ${l.dio ? `Nomor Surat DiO ${l.dio}` : 'Belum dikirim ke DiO'}`}
       watermark={watermark}

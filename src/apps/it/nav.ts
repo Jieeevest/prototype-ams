@@ -24,7 +24,6 @@ export const MODULES: Module[] = [
 
 const LIBRARY = [{ slug: 'chains', label: 'Approval Chains', meaning: 'Who approves what', icon: 'nv-approve' }]
 
-const STAGE_STEP: Partial<Record<Stage, number>> = { Planning: 1, Fieldwork: 2, 'Follow-up': 3 }
 
 const STAGES: Stage[] = ['Planning', 'Fieldwork', 'Follow-up', 'Library and reference']
 
@@ -32,7 +31,6 @@ export const NAV: NavSection[] = [
   { title: 'Workspace', items: [{ href: '/it/dashboard', label: 'Dashboard', icon: 'nv-dash', meaning: 'Where every document stands' }] },
   ...STAGES.map((stage) => ({
     title: stage,
-    step: STAGE_STEP[stage],
     items: [
       ...MODULES.filter((m) => m.stage === stage).map((m) => ({ href: `/it/${m.slug}`, label: m.label, full: m.full, icon: m.icon, meaning: m.meaning })),
       ...(stage === 'Library and reference'

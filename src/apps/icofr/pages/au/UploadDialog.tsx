@@ -169,7 +169,7 @@ export function UploadDialog({
             </Button>
           </FileTrigger>
           <span className="text-14 text-gray-700">
-            {file ? `${file.name} · ${file.mb} MB` : `No file chosen · .xlsx, at most ${UPLOAD_RULES.maxMb} MB`}
+            {file ? `${file.name} (${file.mb} MB)` : `No file chosen (.xlsx, at most ${UPLOAD_RULES.maxMb} MB)`}
           </span>
         </div>
       </div>

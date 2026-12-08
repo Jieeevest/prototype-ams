@@ -27,7 +27,7 @@ export function DetailPage({
     .filter((part) => !title.includes(part))
     .join(' · ')
   return (
-    <RailHeaderContext.Provider value={{ kicker: crumb, title }}>
+    <RailHeaderContext.Provider value={{ kicker: crumb, title, statuses }}>
       <div>
         <PageHeader
           kicker={crumb}
@@ -36,7 +36,7 @@ export function DetailPage({
             statuses.length || meta ? (
               <>
                 {statuses.map((s, i) => (
-                  <StatusPill key={`${s}-${i}`} label={s} />
+                  <StatusPill key={`${s}-${i}`} label={s} solid />
                 ))}
                 {meta}
               </>
@@ -85,10 +85,9 @@ export function LinkList({ rows, empty }: { rows: LinkRow[]; empty: ReactNode })
               {row.id && <span className="font-sans text-12 leading-[18px] text-gray-700 tabular-nums">{row.id}</span>}
               <span className="text-14 leading-[20px] font-medium text-ink">{row.title}</span>
               {meta.length > 0 && (
-                <span className="flex flex-wrap gap-1 text-12 leading-[18px] text-gray-700">
+                <span className="flex flex-wrap gap-[2px_12px] text-12 leading-[18px] text-gray-700">
                   {meta.map((m, i) => (
                     <span key={i} className="inline-flex items-center gap-1">
-                      {i > 0 && <span aria-hidden>·</span>}
                       {m}
                     </span>
                   ))}
@@ -145,7 +144,7 @@ export function ScoreBar({ label, score, text, max = 5 }: { label: string; score
 
 export function NotFound({ what, back }: { what: string; back: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 max-w-130 my-10 mx-auto p-8 text-center bg-white border border-dashed border-line-strong rounded-2xl font-sans">
+    <div className="flex flex-col items-center gap-3 max-w-130 my-10 mx-auto p-8 text-center bg-white border border-dashed border-line-strong rounded-lg font-sans">
       <b className="text-20 leading-[28px] text-ink">{what} not found</b>
       <p className="m-0 text-gray-700">It may have been removed, or the link is wrong.</p>
       <LinkButton href={back} icon={<Icon name="left" size={18} />}>

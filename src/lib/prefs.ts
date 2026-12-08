@@ -45,32 +45,15 @@ export const storedValue = (key: string, fallback: string) =>
   )
 
 export const reviewMode = createFlag(
-  read('ams-review') !== 'off',
+  false,
   (on) => {
     if (on) document.documentElement.removeAttribute('data-review')
     else document.documentElement.setAttribute('data-review', 'off')
   },
-  (on) => write('ams-review', on ? 'on' : 'off'),
+  () => {},
 )
 
 export const useReviewMode = () => useSyncExternalStore(reviewMode.subscribe, reviewMode.get)
-
-export type BridexMode = 'nusantara' | 'cakrawala'
-
-export const bridexMode = createFlag<BridexMode>(
-  read('ams-bridex-mode') === 'cakrawala' ? 'cakrawala' : 'nusantara',
-  (mode) => document.documentElement.setAttribute('data-mode', mode),
-  (mode) => write('ams-bridex-mode', mode),
-)
-
-export const useBridexMode = () => useSyncExternalStore(bridexMode.subscribe, bridexMode.get)
-
-export const bridexLabel = (mode: BridexMode) => (mode === 'cakrawala' ? 'Cakrawala' : 'Nusantara')
-
-export function toggleBridexMode() {
-  bridexMode.set(bridexMode.get() === 'nusantara' ? 'cakrawala' : 'nusantara')
-  return bridexMode.get()
-}
 
 export function useStoredState<T>(key: string, initial: T): [T, (value: T) => void] {
   const [value, setValue] = useState<T>(() => {

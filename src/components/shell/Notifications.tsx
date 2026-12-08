@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Fragment, useState, type MouseEvent } from 'react'
 import { Button as AriaButton, Dialog as AriaDialog, DialogTrigger, Popover, ToggleButton, ToggleButtonGroup } from 'react-aria-components'
 import { cx } from '../../lib/cx'
 import { formatStamp, MONTHS, relativeTime } from '../../lib/format'
@@ -38,8 +38,6 @@ export interface ActivityItem {
 const KIND_BG = { submit: 'bg-brand-500', approve: 'bg-green-600', reject: 'bg-red-700', reset: 'bg-gray-700' }
 const KIND_ICON = { submit: 'send', approve: 'check', reject: 'x', reset: 'refresh' }
 
-const RISE =
-  '[animation-name:ams-rise-in] [animation-duration:.38s] [animation-timing-function:var(--ease-emph)] [animation-fill-mode:both] motion-reduce:[animation-name:none]'
 const DIVIDER = 'shadow-[0_-1px_0_var(--color-line)]'
 
 const monthOf = (at: string) => `${MONTHS[Number(at.slice(5, 7)) - 1]} ${at.slice(0, 4)}`
@@ -49,15 +47,9 @@ function shortWhen(at: string) {
   return rel === formatStamp(at) ? formatStamp(at.slice(0, 10)).replace(/ \d{4}$/, '') : rel
 }
 
-function EmptyItem({ icon, title, text }: { icon: string; title: string; text: string }) {
+function EmptyItem({ text }: { text: string }) {
   return (
-    <li className="flex flex-col items-center text-center gap-2 py-8 px-6 text-gray-700 text-12">
-      <span className="w-12 h-12 rounded-full grid place-items-center mb-2 bg-tone-success-bg text-green-600 [animation-name:ams-bob] [animation-duration:3s] [animation-timing-function:ease-in-out] [animation-iteration-count:infinite] motion-reduce:[animation-name:none]">
-        <Glyph name={icon} size={26} />
-      </span>
-      <b className="font-sans font-semibold text-16 text-ink">{title}</b>
-      <small>{text}</small>
-    </li>
+    <li className="py-6 px-2 text-center text-14 leading-[20px] text-gray-700">{text}</li>
   )
 }
 
@@ -83,19 +75,6 @@ export function NotificationsMenu({
   const [tab, setTab] = useState<string>('you')
   const [scope, setScope] = useState('all')
   const inScope = (item: { app?: string }) => scope === 'all' || item.app === scope
-  const [ringing, setRinging] = useState(false)
-  const lastCount = useRef(waiting.length)
-
-  useEffect(() => {
-    if (waiting.length > lastCount.current) {
-      setRinging(true)
-      const timer = window.setTimeout(() => setRinging(false), 900)
-      lastCount.current = waiting.length
-      return () => window.clearTimeout(timer)
-    }
-    lastCount.current = waiting.length
-  }, [waiting.length])
-
   const unreadAll = activity.filter((a) => a.unread).length
   const shownWaiting = waiting.filter(inScope)
   const shownActivity = activity.filter(inScope)
@@ -117,20 +96,9 @@ export function NotificationsMenu({
           )
         }
       >
-        <span
-          className={cx(
-            ringing &&
-              'grid [transform-origin:50%_8%] [animation-name:ams-bell-ring] [animation-duration:.9s] motion-reduce:[animation-name:none]',
-          )}
-        >
-          <Icon name="bell" size={20} />
-        </span>
+        <Icon name="bell" size={20} />
         {waiting.length > 0 ? (
           <b className="absolute top-1 right-1 min-w-4 h-4 px-1 [box-sizing:border-box] rounded-full bg-red-500 text-white font-sans text-10 leading-[16px] font-medium shadow-[0_0_0_2px_var(--color-white)]">
-            <i
-              aria-hidden
-              className="absolute inset-0 [z-index:-1] rounded-full bg-red-500 [animation-name:ams-ping] [animation-duration:1.8s] [animation-iteration-count:infinite] [animation-timing-function:var(--ease-standard)] motion-reduce:[animation-name:none]"
-            />
             {waiting.length}
           </b>
         ) : (
@@ -223,10 +191,10 @@ export function NotificationsMenu({
                     <TabPanel id="you">
                       <ul className="list-none my-2 -mx-2 p-0">
                         {shownWaiting.length === 0 && (
-                          <EmptyItem icon="okc" title="You're all caught up" text={emptyText ?? `Nothing waits on ${roleName}.`} />
+                          <EmptyItem text={emptyText ?? `Nothing waits on ${roleName}.`} />
                         )}
                         {shownWaiting.map((w, i) => (
-                          <li key={w.id} style={{ animationDelay: `${60 + i * 28}ms` }} className={cx(RISE, i > 0 && DIVIDER)}>
+                          <li key={w.id} className={cx(i > 0 && DIVIDER)}>
                             <a
                               href={w.href}
                               onClick={(e) => open(e, w.href, w.id)}
@@ -249,7 +217,7 @@ export function NotificationsMenu({
                                 </b>
                                 <span className="overflow-hidden text-ellipsis whitespace-nowrap text-12 text-gray-500">
                                   <span className="tracking-[.03em]">{w.docNo}</span>
-                                  {w.from ? ` · from ${w.from}` : ''}
+                                  {w.from && <span className="ml-3">From {w.from}</span>}
                                 </span>
                                 <span className="flex items-center gap-2 mt-2 min-w-0 text-12 leading-[18px] text-gray-700 whitespace-nowrap overflow-hidden text-ellipsis">
                                   <span aria-hidden className="inline-flex gap-0.5 shrink-0">
@@ -276,7 +244,7 @@ export function NotificationsMenu({
                     <TabPanel id="activity">
                       <ul className="list-none my-2 -mx-2 p-0">
                         {shownActivity.length === 0 && (
-                          <EmptyItem icon="clock" title="No activity yet" text="Submissions and approvals will show up here." />
+                          <EmptyItem text="No activity yet." />
                         )}
                         {shownActivity.map((a, i) => {
                           const kind = actionKind(a.action)
@@ -292,7 +260,7 @@ export function NotificationsMenu({
                                   {month}
                                 </li>
                               )}
-                              <li style={{ animationDelay: `${60 + i * 28}ms` }} className={cx(RISE, !newMonth && DIVIDER)}>
+                              <li className={cx(!newMonth && DIVIDER)}>
                                 <a
                                   href={a.href}
                                   title={a.at}
@@ -315,7 +283,8 @@ export function NotificationsMenu({
                                       <b className={cx('text-ink', a.unread ? 'font-semibold' : 'font-medium')}>{a.user}</b> {a.action}
                                     </span>
                                     <span className="overflow-hidden text-ellipsis whitespace-nowrap text-12 text-gray-500">
-                                      {a.docType} · {a.docNo}
+                                      <span className="tracking-[.03em]">{a.docNo}</span>
+                                      <span className="ml-3">{a.docType}</span>
                                     </span>
                                     {a.note && (
                                       <span className="mt-1 py-1 px-2 border-l-2 border-line-strong rounded-[0_4px_4px_0] bg-canvas text-12 text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">

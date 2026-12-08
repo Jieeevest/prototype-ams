@@ -228,7 +228,7 @@ export function RemoveAppDialog({ pat, onClose }: { pat: Pat; onClose: () => voi
       <Select
         label="Business Process"
         size="md"
-        items={bps.map((b) => ({ id: b.id, label: `${b.id} · ${b.name}${isItgcProcess(d, b.id) ? ' (ITGC)' : ''}` }))}
+        items={bps.map((b) => ({ id: b.id, label: `${b.id}: ${b.name}${isItgcProcess(d, b.id) ? ' (ITGC)' : ''}` }))}
         value={bp}
         onChange={(k) => {
           setBp(String(k ?? ''))
@@ -527,7 +527,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
                       <StatusPill label={p.status} size="sm" />
                     </span>
                   }
-                  text={`Periode ${p.periode} · ${p.scope.length} sub-cycle`}
+                  text={`Periode ${p.periode}, ${p.scope.length} sub-cycle`}
                 >
                   <span className="flex flex-wrap gap-1.5 pt-1">
                     {PROJECT_KINDS.map((k) => (
@@ -566,7 +566,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
               items={d.scoping.filter((s) => s.status === 'Approved').map((s) => ({ id: s.id, label: s.nomor }))}
               value={erl || null}
               onChange={(k) => set('erl')(String(k ?? ''))}
-              description={erl && scopingStale(tahun, d.scoping.find((s) => s.id === erl)?.tahun ?? tahun) ? 'More than one fiscal year older than the project.' : 'Materiality reference for KKPE and PTD.'}
+              description={erl && scopingStale(tahun, d.scoping.find((s) => s.id === erl)?.tahun ?? tahun) ? 'More than one fiscal year older than the project.' : undefined}
             />
             <TextField label="Nomor dasar penugasan" isRequired value={f.dasar.nomor} onChange={setDasar('nomor')} placeholder="Nomor memo atau surat" />
             <DateField label="Tanggal dasar penugasan" isRequired size="md" value={f.dasar.tanggal} onChange={setDasar('tanggal')} />
@@ -598,7 +598,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
             errorMessage={reversed ? 'Must be after the start date.' : undefined}
           />
         </FormGrid>
-        <TextField label="Latar belakang" rows={3} placeholder="Konteks dan alasan audit dilakukan" value={f.latar} onChange={set('latar')} description={pat ? 'From the PAT; can be changed.' : undefined} />
+        <TextField label="Latar belakang" rows={3} placeholder="Konteks dan alasan audit dilakukan" value={f.latar} onChange={set('latar')} />
         <FormGrid>
           <TextField label="Tujuan" rows={3} placeholder="Hasil yang ingin dicapai audit" value={f.tujuan} onChange={set('tujuan')} />
           <TextField label="Sumber informasi" rows={3} placeholder="Dokumen atau data acuan, misalnya PAT, RCM" value={f.sumber} onChange={set('sumber')} />
@@ -619,7 +619,6 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
             items={f.ktas.map((id) => ({ id, label: n.user(id) }))}
             value={f.inisiator || null}
             onChange={(k) => set('inisiator')(String(k ?? ''))}
-            description="Drafts and submits the MAPA."
           />
         ) : (
           <LockedValue label="KTA Inisiator" reason="One KTA: becomes the KTA Inisiator.">
@@ -640,7 +639,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3 p-3 rounded-xl bg-gray-50 border border-line text-12 leading-[18px]">
         {(
           [
-            ['Project', `${kind} ${tahun}${pat ? '' : ' · Non-PAT'}`],
+            ['Project', `${kind} ${tahun}${pat ? '' : ' (Non-PAT)'}`],
             ['Periode', f.period.start ? `${formatDate(f.period.start)} – ${formatDate(f.period.end)}` : '-'],
             ['MA', f.ma ? n.user(f.ma) : '-'],
             ['KTA', f.ktas.map((u) => n.user(u)).join(', ') || '-'],
@@ -681,7 +680,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
       title={
         <span className="flex flex-col">
           Create Project
-          <span className="text-12 leading-[18px] font-normal text-gray-700">{pat ? pat.nomor : source === 'Non-PAT' ? `Non-PAT · ${NON_PAT_KIND}` : 'Choose the source'}</span>
+          <span className="text-12 leading-[18px] font-normal text-gray-700">{pat ? pat.nomor : source === 'Non-PAT' ? `Non-PAT (${NON_PAT_KIND})` : 'Choose the source'}</span>
         </span>
       }
       footer={(close) => (

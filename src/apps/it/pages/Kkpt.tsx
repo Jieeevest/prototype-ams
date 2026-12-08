@@ -50,7 +50,7 @@ export function KkptList() {
         card={(k) => ({
           code: k.nomor,
           title: k.name || '(belum diberi judul)',
-          sub: `${k.ctl} · ${k.source}`,
+          sub: `${k.ctl}, ${k.source}`,
           icon: 'nv-finding',
           status: ['status'],
           facts: [['Kategori', categoryOf(k)], ['Rekomendasi', k.recs.length], ['Tahun', k.year]],
@@ -160,7 +160,7 @@ export function KkptDetail() {
             { label: 'Kontrol', value: <>{String(ctl?.name ?? kkpt.ctl)}{' '}<MutedText>{kkpt.ctl}</MutedText></> },
             { label: 'Sumber temuan', value: kkpt.source === 'TOD' ? 'OD (rancangan)' : 'OE (operasi)' },
             { label: 'PIC Client (pemilik kontrol)', value: kkpt.owner },
-            { label: 'Auditor · KTA', value: `${kkpt.auditor} · ${kkpt.kta}` },
+            { label: 'Auditor dan KTA', value: `${kkpt.auditor}, ${kkpt.kta}` },
             {
               label: 'Tipe temuan',
               value: (
@@ -464,10 +464,10 @@ export function KkptDetail() {
   const marks = findingSteps(cur)
   return (
     <DetailPage
-      kicker={`KKPT · ${kkpt.nomor}`}
+      kicker={kkpt.nomor}
       title={kkpt.name || '(belum diberi judul)'}
       statuses={[kkpt.status]}
-      meta={<MutedText>{kkpt.ctl} · {kkpt.source}</MutedText>}
+      meta={<MutedText>{kkpt.ctl}, {kkpt.source}</MutedText>}
       actions={edit && <SaveDraftButton dirty={draft.dirty} onSave={save} />}
     >
       <SteppedPage

@@ -91,19 +91,19 @@ export function ExitMeetingDetail() {
   }
   return (
     <DetailPage
-      kicker={`Exit Meeting · ${e.nomor}`}
+      kicker={e.nomor}
       title={`Exit Meeting ${project ? `${project.kind} ${project.tahun}` : e.mapa}`}
       statuses={[e.status]}
       meta={
         <Meta icon="calendar">
-          {e.tanggal ? formatDate(e.tanggal) : 'No date yet'} · {e.attendees.length} attendees
+          {e.tanggal ? formatDate(e.tanggal) : 'No date yet'}, {e.attendees.length} attendees
         </Meta>
       }
       actions={edit && <SaveDraftButton dirty={dr.dirty} onSave={() => saveDraft<ExitMeeting>('exitMeetings', e.id, dr.draft)} />}
     >
       <SteppedPage
         label="Exit meeting steps"
-        lock={editLock(d, 'exitMeeting', edit, e, 'The exit meeting')}
+        lock={editLock(d, 'exitMeeting', edit, e, 'Exit meeting')}
         approval={<WorkflowPanel coll="exitMeetings" rec={e} title="Berita Acara Exit Meeting" checks={() => checksOf({ ...e, ...dr.draft })} />}
         steps={[
           {
@@ -123,7 +123,7 @@ export function ExitMeetingDetail() {
                     <LockedValue label="Ketua Tim Audit">{ktaNames(d, mapa)}</LockedValue>
                   </FormGrid>
                 </FormSection>
-                <FormSection title="Jadwal" description="Default dari milestone Exit Meeting pada MAPA.">
+                <FormSection title="Jadwal">
                   <FormGrid>
                     <FormField label="Tanggal" required>
                       {date('tanggal', 'Tanggal')}
@@ -164,18 +164,18 @@ export function ExitMeetingDetail() {
             sub: `${e.actions.length} tindak lanjut`,
             content: (
               <Section title="Notulensi dan tindak lanjut">
-                <FormSection title="Notulensi" description="Ringkasan pembahasan hasil audit dengan auditee.">
+                <FormSection title="Notulensi">
                   <FormField label="Notulensi" required>
                     {text('notulensi', 'Notulensi', 4)}
                   </FormField>
                 </FormSection>
-                <FormSection title="Kesepakatan tindak lanjut" description="Hasil kesepakatan dengan auditee, satu per baris.">
+                <FormSection title="Kesepakatan tindak lanjut">
                   <div className="flex flex-col gap-3">
                     {e.actions.length ? (
                       e.actions.map((a, i) => (
                         <span key={i} className="flex items-center gap-3 py-2 px-3 rounded-lg bg-canvas text-14 leading-[20px] text-ink">
                           <span className="flex-1 min-w-0">
-                            {a.text} <MutedText>· {a.pic || '-'} · target {formatDate(a.target)}</MutedText>
+                            {a.text} <MutedText>({a.pic || '-'}, target {formatDate(a.target)})</MutedText>
                           </span>
                           {edit && (
                             <Button size="sm" variant="ghost" aria-label={`Remove ${a.text}`} icon={<Icon name="trash" size={16} />} onPress={() => updateExit(e.id, (rec) => rec.actions.splice(i, 1))} />
@@ -266,7 +266,7 @@ export function ExitMeetingDetail() {
       {qr && (
         <AttendanceDialog
           code={e.id}
-          title={`Exit Meeting · ${mapa?.nomor ?? e.mapa}`}
+          title={`Exit Meeting (${mapa?.nomor ?? e.mapa})`}
           list={e.attendees}
           onCheckIn={(person) => updateExit(e.id, (rec) => rec.attendees.push(person))}
           onClose={() => setQr(false)}
@@ -294,7 +294,7 @@ export function ExitMeetingList() {
   }
   return (
     <ListPage
-      kicker={`Supporting Modules · ${project?.name ?? 'No project'}`}
+      kicker={project?.name ?? 'No project'}
       title="Exit Meeting"
       sub="Each project has one exit meeting: attendance, minutes, follow-up agreed with the auditee and the berita acara the Manajer Audit approves. The LHA reads its date and minutes."
       actions={

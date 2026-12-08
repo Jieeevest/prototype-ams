@@ -86,7 +86,7 @@ export function AuList() {
             status: ['marci', 'status', 'aktif'],
             facts: [
               ['Tipe', a.type === AU_TYPES[0] ? 'IT' : a.type],
-              ['Scope', `${a.bps.length} BP · ${a.assets.length} IT Asset`],
+              ['Scope', `${a.bps.length} BP, ${a.assets.length} IT Asset`],
               ['Next year', nextYearWork(scores[a.id]?.quadrant) ?? '-'],
             ],
           })}

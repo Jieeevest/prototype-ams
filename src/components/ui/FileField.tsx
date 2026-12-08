@@ -3,7 +3,17 @@ import { FileTrigger } from 'react-aria-components'
 import { Button } from './Button'
 import { Icon } from './Icon'
 
-export function FileField({ label, accept, onChange }: { label: string; accept?: string[]; onChange?: (names: string[]) => void }) {
+export function FileField({
+  label,
+  accept,
+  onChange,
+  onFiles,
+}: {
+  label: string
+  accept?: string[]
+  onChange?: (names: string[]) => void
+  onFiles?: (files: File[]) => void
+}) {
   const [names, setNames] = useState<string[]>([])
   return (
     <div className="flex flex-col gap-1.5 font-sans">
@@ -12,9 +22,11 @@ export function FileField({ label, accept, onChange }: { label: string; accept?:
         <FileTrigger
           acceptedFileTypes={accept}
           onSelect={(files) => {
-            const list = files ? Array.from(files).map((f) => f.name) : []
+            const picked = files ? Array.from(files) : []
+            const list = picked.map((f) => f.name)
             setNames(list)
             onChange?.(list)
+            onFiles?.(picked)
           }}
         >
           <Button variant="secondary" size="sm" icon={<Icon name="upload" size={16} />} aria-label={`${label}: choose file`}>

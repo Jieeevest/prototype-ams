@@ -196,7 +196,7 @@ export function LhaDetail() {
   )
   return (
     <DetailPage
-      kicker={`LHA · ${lha.nomor}`}
+      kicker={lha.nomor}
       title={lha.name}
       statuses={[lha.status]}
       meta={<MutedText>KTA {lha.kta}</MutedText>}

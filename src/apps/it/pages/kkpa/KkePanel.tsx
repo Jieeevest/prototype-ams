@@ -136,7 +136,7 @@ export function KkePanel({ kkpa, kke, ctl, edit }: { kkpa: KkpaRecord; kke: Kke;
           'Pengujian efektivitas': toe === 'Non-efektif' && !kke.kkpt?.toe ? 'warn' : toe ? 'done' : undefined,
         }}
       >
-        <Section title={`${String(ctl.name ?? kke.ctl)} · ${kke.ctl}`}>
+        <Section title={`${String(ctl.name ?? kke.ctl)} (${kke.ctl})`}>
           <FieldGrid
             columns="auto"
             fields={[
@@ -186,7 +186,7 @@ export function KkePanel({ kkpa, kke, ctl, edit }: { kkpa: KkpaRecord; kke: Kke;
               },
               {
                 id: 'x',
-                header: '',
+                header: 'Aksi',
                 align: 'end',
                 cell: (a) => edit && a.inScope && (
                   <Button variant="ghost" size="sm" onPress={() => setDialog({ out: a })}>Out of scope</Button>
@@ -232,7 +232,7 @@ export function KkePanel({ kkpa, kke, ctl, edit }: { kkpa: KkpaRecord; kke: Kke;
                     {
                       id: 'i',
                       header: 'Inherent',
-                      cell: (r) => `${String(r.inherentRisk ?? '-')} (${String(r.inhLikelihood ?? '-')} · ${String(
+                      cell: (r) => `${String(r.inherentRisk ?? '-')} (${String(r.inhLikelihood ?? '-')}, ${String(
                         r.inhImpact ?? '-',
                       )})`,
                     },
@@ -281,7 +281,7 @@ export function KkePanel({ kkpa, kke, ctl, edit }: { kkpa: KkpaRecord; kke: Kke;
           >
             <FieldGrid columns="auto" fields={[{ label: 'Hasil akhir pengujian efektivitas operasi', value: conclusionPill(toe) }]} />
             {!kke.toe.length && (
-              <MutedText>No location yet. Pick the units the samples come from; each gets its own sheet.</MutedText>
+              <MutedText>No location yet.</MutedText>
             )}
             {kke.toe.map((sheet, i) => (
               <Section key={sheet.unit} title={`Lokasi: ${nameOf(d, 'unitKerja')(sheet.unit)}`}>
@@ -301,7 +301,7 @@ export function KkePanel({ kkpa, kke, ctl, edit }: { kkpa: KkpaRecord; kke: Kke;
       )}
       {dialog && typeof dialog == 'object' && (
         <ReasonDialog
-          title={`Out of scope · ${dialog.out.id}`}
+          title={`Out of scope: ${dialog.out.id}`}
           label="Alasan out of scope"
           onClose={() => setDialog(null)}
           onSave={(reason) => updateKke(

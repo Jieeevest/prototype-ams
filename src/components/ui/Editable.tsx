@@ -8,6 +8,7 @@ import { MultiLine } from './Detail'
 import { Icon } from './Icon'
 import { Select } from './Select'
 import { TextField } from './TextField'
+import { statusLabel } from '../../lib/tones'
 
 export function EditText({
   edit,
@@ -98,15 +99,15 @@ export function editLock(d: Data, coll: string, edit: boolean, rec: WfRecord, no
   if (rec.status === 'Approved' || rec.status === 'Canceled')
     return (
       <>
-        <b>Read only.</b> {noun} is <b>{rec.status}</b>, so its fields are locked.
+        {noun} sudah <b>{statusLabel(rec.status)}</b>, jadi isiannya terkunci.
       </>
     )
   const c = collectionOf(d, coll, rec)
   const step = c && currentStep(d, c, rec)
   return (
     <>
-      <b>Read only.</b> {step ? `The document is with ${roleOf(d, step.role).name} for ${step.label ?? 'approval'}. ` : ''}
-      Only the maker edits it, while it is New or Rejected, under the role picked in the top bar. Status now <b>{rec.status}</b>.
+      {step ? `Dokumen sedang menunggu ${roleOf(d, step.role).name} (${step.label ?? 'approval'}). ` : ''}
+      Hanya Maker yang bisa mengubahnya saat status <b>New</b> atau <b>Need revision</b>.
     </>
   )
 }

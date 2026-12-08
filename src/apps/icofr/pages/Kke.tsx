@@ -98,7 +98,7 @@ export function KkeDetail() {
           icon="workflow"
           label="Sifat pengendalian"
           value={NATURE_LABELS[f.nature ?? ''] ?? f.nature ?? '-'}
-          sub={[TYPE_LABELS[f.type ?? ''] ?? f.type, f.autoType].filter(Boolean).join(' · ') || undefined}
+          sub={[TYPE_LABELS[f.type ?? ''] ?? f.type, f.autoType].filter(Boolean).join(', ') || undefined}
         />
         <InfoTile
           icon="clock"
@@ -147,7 +147,7 @@ export function KkeDetail() {
                     list={[
                       {
                         name: String(r.namaPelaksana),
-                        role: [r.divisiPelaksana, r.emailPelaksana].filter(Boolean).join(' · '),
+                        role: [r.divisiPelaksana, r.emailPelaksana].filter(Boolean).join(', '),
                       },
                     ]}
                   />
@@ -772,13 +772,13 @@ export function KkeDetail() {
           />
           {oe.map((t) => (
             <div key={t} className="flex flex-col gap-2">
-              <SubHeading>{n} · {t}</SubHeading>
+              <SubHeading>{n}: {t}</SubHeading>
               <SampleTable ctx={w} scope={e} lokasi={t} apps={M} />
             </div>
           ))}
           {(se(e) || !oe.length) && (
             <div className="flex flex-col gap-2">
-              <SubHeading>{n} · tanpa lokasi</SubHeading>
+              <SubHeading>{n}: tanpa lokasi</SubHeading>
               <SampleTable ctx={w} scope={e} lokasi="" apps={M} />
             </div>
           )}
@@ -937,8 +937,8 @@ export function KkeDetail() {
   }
   return (
     <DetailPage
-      kicker={`Working paper · ${wp?.no ?? r.kkpa}`}
-      title={`${r.ctl} · ${h}`}
+      kicker={wp?.no ?? r.kkpa}
+      title={`${r.ctl}: ${h}`}
       statuses={[
         r.status,
         r.hasil ?? 'Belum Diuji',

@@ -5,6 +5,7 @@ export interface TaskItem {
   id: string
   title: string
   sub: string
+  ref?: string
   status: string
   dueIn?: number | null
   due?: string
@@ -22,6 +23,8 @@ export interface TaskGroup {
   done: number
   inReview: number
   open: TaskItem[]
+  inReviewItems: TaskItem[]
+  completed: TaskItem[]
 }
 
 export type StageState = 'done' | 'current' | 'todo'
@@ -33,10 +36,11 @@ export interface Metric {
   href: string
   tone?: 'bad' | 'warn' | 'ok'
   progress?: number
+  icon?: string
 }
 
 export interface Snapshot {
-  headline?: { title: string; sub: string; href: string; stages: Array<{ label: string; state: StageState }> }
+  headline?: { title: string; sub: string; status?: string; href: string; stages: Array<{ label: string; state: StageState }> }
   metrics: Metric[]
 }
 
@@ -48,7 +52,7 @@ export const daysBetween = (from: string, to?: string | null) =>
 export function docState(rec: { status: string; history?: HistoryEntry[] }, started?: boolean) {
   if (rec.status === 'In Review') return 'In review'
   const last = rec.history?.[0]
-  if (last && actionKind(last.action) === 'reject') return 'Returned'
+  if (last && actionKind(last.action) === 'reject') return 'Need revision'
   if (started === undefined) return 'Draft'
   return started ? 'In progress' : 'Not started'
 }
@@ -56,14 +60,16 @@ export function docState(rec: { status: string; history?: HistoryEntry[] }, star
 const dueRank = (t: TaskItem) => t.dueIn ?? Number.MAX_SAFE_INTEGER
 
 export function taskGroup<T>(
-  base: Omit<TaskGroup, 'total' | 'done' | 'inReview' | 'open'>,
+  base: Omit<TaskGroup, 'total' | 'done' | 'inReview' | 'open' | 'inReviewItems' | 'completed'>,
   list: T[],
   isDone: (rec: T) => boolean,
   item: (rec: T) => TaskItem,
 ): TaskGroup {
   const pending = list.filter((r) => !isDone(r)).map(item)
   const open = pending.filter((t) => t.status !== 'In review').sort((a, b) => dueRank(a) - dueRank(b))
-  return { ...base, total: list.length, done: list.length - pending.length, inReview: pending.length - open.length, open }
+  const inReviewItems = pending.filter((t) => t.status === 'In review')
+  const completed = list.filter(isDone).map((r) => ({ ...item(r), status: 'Completed', dueIn: null }))
+  return { ...base, total: list.length, done: completed.length, inReview: inReviewItems.length, open, inReviewItems, completed }
 }
 
 const isDeadline = (t: TaskItem) => t.dueKind === 'deadline' && t.dueIn != null

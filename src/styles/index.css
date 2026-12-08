@@ -101,28 +101,11 @@
 
 :root {
   --ams-shadow-hairline: 0 0 0 1px #e9eef6;
-  --ams-shadow-card: 0 2px 10px #181c211f;
+  --ams-shadow-card: 0 1px 2px #181c2114;
   --ams-shadow-pop: 0 8px 16px #181c212b;
   --ams-shadow-stack: 0 0 0 6px #f6f8fb, 0 0 0 7px #e0e5eb, 0 8px 16px 7px #181c212b;
   --ams-shadow-focus: 0 0 0 2px #fff, 0 0 0 4px #0857c3;
   --ams-shadow-field-focus: inset 0 0 0 1px #0857c3, 0 0 0 4px #d9e6ff;
-}
-
-/* BRIDex "Cakrawala" mode: same tokens, softer brand scale. */
-:root[data-mode='cakrawala'] {
-  --color-brand-50: #e6eeff;
-  --color-brand-100: #eaf2fc;
-  --color-brand-300: #83b2ee;
-  --color-brand-500: #5999e8;
-  --color-brand-600: #307fe2;
-  --color-brand-700: #2666b5;
-  --color-brand-800: #1d4c88;
-  --color-brand-900: #0e2644;
-  --color-brand-950: #0a192d;
-  --color-canvas: #f5f7fb;
-  --ams-shadow-pop: 0 8px 16px #181c2129;
-  --ams-shadow-focus: 0 0 0 2px #fff, 0 0 0 4px #307fe2;
-  --ams-shadow-field-focus: inset 0 0 0 1px #307fe2, 0 0 0 4px #e6eeff;
 }
 
 @layer base {
@@ -161,50 +144,18 @@
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
 }
-@keyframes ams-pilar-pulse {
-  0%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--pilar-ring); }
-  50% { box-shadow: 0 0 0 2px #fff, 0 0 0 6px var(--pilar-ring); }
-}
-@keyframes ams-ring-pulse {
-  0%, 100% { box-shadow: inset 0 0 0 2px var(--color-brand-600), 0 0 0 4px var(--color-brand-50); }
-  50% { box-shadow: inset 0 0 0 2px var(--color-brand-600), 0 0 0 8px var(--color-brand-50); }
-}
 @keyframes ams-fade-out { to { opacity: 0; } }
 @keyframes ams-fade-in { from { opacity: 0; } }
 @keyframes ams-page-in { from { opacity: 0; transform: translateY(4px); } }
-@keyframes ams-pop-in { from { opacity: 0; transform: scale(0.4) rotate(-20deg); } }
 @keyframes ams-toast-in { from { opacity: 0; transform: translateX(32px) scale(0.96); } }
 @keyframes ams-pop-out { to { opacity: 0; transform: translateY(-4px) scale(0.98); } }
 @keyframes ams-drop-in { from { opacity: 0; transform: translateY(-4px); } }
 @keyframes ams-menu-out { to { opacity: 0; transform: translateY(-6px) scale(0.97); } }
 @keyframes ams-menu-in { from { opacity: 0; transform: translateY(-8px) scale(0.96); } }
 @keyframes ams-dialog-in { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
-@keyframes ams-rise-in { from { opacity: 0; transform: translateY(10px); } }
-@keyframes ams-rise-in-sm { from { opacity: 0; transform: translateY(6px); } }
 @keyframes ams-drop-in-scale {
   from { opacity: 0; transform: translateY(-4px) scale(0.98); }
   to { opacity: 1; transform: none; }
 }
-@keyframes ams-dash {
-  0% { stroke-dashoffset: 66px; }
-  50% { stroke-dashoffset: 0; }
-  100% { stroke-dashoffset: -66px; }
-}
 @keyframes ams-spin { to { transform: rotate(360deg); } }
-@keyframes ams-bell-ring {
-  0%, 100% { transform: rotate(0); }
-  15% { transform: rotate(16deg); }
-  30% { transform: rotate(-14deg); }
-  45% { transform: rotate(10deg); }
-  60% { transform: rotate(-6deg); }
-  75% { transform: rotate(3deg); }
-}
-@keyframes ams-ping { 75%, 100% { opacity: 0; transform: scale(1.9); } }
-@keyframes ams-ripple {
-  from { opacity: 0.22; transform: scale(0); }
-  to { opacity: 0; transform: scale(1); }
-}
 @keyframes ams-shrink-x { to { transform: scaleX(0); } }
-@keyframes ams-bob { 50% { transform: translateY(-4px); } }
-@keyframes ams-seal { to { transform: scale(1.08); } }
-@keyframes ams-copy-in { from { opacity: 0; transform: translateY(8px); } }

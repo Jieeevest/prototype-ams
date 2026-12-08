@@ -4,9 +4,10 @@ import { Button as AriaButton, SelectionIndicator, Tab, TabList, TabPanel, Tabs,
 import { cx } from '../../lib/cx'
 import { Button } from './Button'
 import { Icon } from './Icon'
+import { StatusPill } from './StatusPill'
 
 export const RailSlotContext = createContext<HTMLElement | null>(null)
-export const RailHeaderContext = createContext<{ kicker?: string; title: string } | null>(null)
+export const RailHeaderContext = createContext<{ kicker?: string; title: string; statuses?: string[] } | null>(null)
 const InSteppedPage = createContext(false)
 
 // The approval panel moves into the side rail only on stepped pages; elsewhere it stays inline.
@@ -42,13 +43,20 @@ function StepRail({
       {header && (
         <div className="flex flex-col gap-1 min-h-9 py-0 px-2 mb-4">
           {header.kicker && (
-            <span className="text-10 leading-[16px] font-medium tracking-[.04em] uppercase text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">
+            <span className="text-13 leading-[18px] font-medium text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">
               {header.kicker}
             </span>
           )}
-          <span title={header.title} className="line-clamp-2 text-12 leading-[18px] font-semibold text-ink">
+          <span title={header.title} className="line-clamp-2 text-15 leading-[22px] font-semibold text-ink">
             {header.title}
           </span>
+          {!!header.statuses?.length && (
+            <span className="flex flex-wrap gap-1 pt-1">
+              {header.statuses.map((s, i) => (
+                <StatusPill key={`${s}-${i}`} label={s} size="sm" solid />
+              ))}
+            </span>
+          )}
         </div>
       )}
       <div role="list" aria-label={label} className="flex flex-col">
@@ -61,7 +69,7 @@ function StepRail({
                 onPress={() => onSelect(item.id)}
                 className={({ isHovered, isFocusVisible }) =>
                   cx(
-                    'flex items-center gap-3 w-full min-h-8 py-0 px-2 border-0 rounded-lg font-sans text-12 leading-[18px] text-start cursor-pointer outline-none transition-[background-color,color] duration-120',
+                    'flex items-center gap-3 w-full min-h-9 py-0 px-2 border-0 rounded-lg font-sans text-14 leading-[20px] text-start cursor-pointer outline-none transition-[background-color,color] duration-120',
                     on
                       ? 'bg-brand-100 text-brand-600 font-semibold'
                       : isHovered
@@ -157,9 +165,11 @@ export function SteppedPage({
   return (
     <div className="flex flex-col gap-4 min-w-0">
       {lock && (
-        <div className="flex items-center gap-3 py-3 px-4 rounded-xl bg-brand-50 text-ink font-sans text-14 leading-[20px]">
-          <Icon name="lock" size={20} />
-          <span>{lock}</span>
+        <div className="flex items-center gap-3 py-3 px-4 rounded-xl bg-tone-warn-bg text-tone-warn-fg shadow-[inset_0_0_0_1px_var(--color-amber-400)] font-sans text-14 leading-[20px]">
+          <span className="shrink-0 grid place-items-center w-5 h-5 text-amber-600">
+            <Icon name="info" size={20} />
+          </span>
+          <span className="min-w-0">{lock}</span>
         </div>
       )}
       <InSteppedPage.Provider value>{approval}</InSteppedPage.Provider>
@@ -173,7 +183,7 @@ export function SteppedPage({
         <div className={cx('sticky top-[calc(64px_+_8px)] z-20', hasRail && 'hidden max-[900px]:block')}>
           <TabList
             aria-label={label}
-            className="flex gap-1 p-1 overflow-x-auto [scrollbar-width:none] bg-white border border-line rounded-2xl shadow-card"
+            className="flex gap-1 p-1 overflow-x-auto [scrollbar-width:none] bg-white border border-line rounded-lg shadow-card"
           >
             {steps.map((s, i) => (
               <Tab

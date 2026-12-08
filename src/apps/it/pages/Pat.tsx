@@ -157,7 +157,7 @@ export function PatDetail() {
   }
   return (
     <DetailPage
-      kicker={`PAT · ${pat.nomor}`}
+      kicker={pat.nomor}
       title={pat.name}
       statuses={[pat.status]}
       meta={<MutedText>Tahun {pat.year}</MutedText>}

@@ -96,7 +96,7 @@ function KkpaCard({ k, groupLabel }: { k: KkpaGroup; groupLabel: string }) {
           </span>
           <b className="text-16 leading-[20px] font-semibold text-ink">{k.name}</b>
           <span className="text-12 leading-[18px] text-gray-700">
-            {k.tipe} · {k.periode}
+            {k.tipe}, {k.periode}
           </span>
         </span>
         <span className="flex items-center gap-2 min-w-0">

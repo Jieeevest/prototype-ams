@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { ToggleButton } from 'react-aria-components'
 import { Button } from '../../../../components/ui/Button'
+import { DocSheet, DocumentStep } from '../../../../components/ui/Doc'
 import { Dialog } from '../../../../components/ui/Dialog'
 import { Icon } from '../../../../components/ui/Icon'
-import { Callout, Prose } from '../../../../components/ui/Panels'
+import { Callout } from '../../../../components/ui/Panels'
 import { Select } from '../../../../components/ui/Select'
 import { TextField } from '../../../../components/ui/TextField'
 import { toast } from '../../../../components/ui/Toast'
@@ -225,7 +226,7 @@ export function StakeholderDialog({ kkpt, rekId, onClose }: { kkpt: Kkpt; rekId:
   const [checker, setChecker] = useState(rek?.checkerAuditor ?? '')
   const [signer, setSigner] = useState(rek?.signerAuditor ?? '')
   const usersOf = (roles: string[]) =>
-    d.users.filter((u) => roles.includes(u.role)).map((u) => ({ id: u.id, label: `${u.name} · ${u.jabatan}` }))
+    d.users.filter((u) => roles.includes(u.role)).map((u) => ({ id: u.id, label: `${u.name} (${u.jabatan})` }))
   if (!rek) return null
   return (
     <Dialog
@@ -359,7 +360,7 @@ export function GenerateNdprDialog({ aps, kkpt, onClose }: { aps: Ap[]; kkpt: st
               >
                 <Icon name={picked.includes(ap.id) ? 'okc' : 'more'} size={18} />
                 <span>
-                  <b>{ap.id}</b> · {ap.name}
+                  <b>{ap.id}</b>: {ap.name}
                   <span className="block mt-0.5 text-12 font-normal text-gray-700">{ap.desc}</span>
                 </span>
               </ToggleButton>
@@ -378,7 +379,7 @@ export function GenerateNdprDialog({ aps, kkpt, onClose }: { aps: Ap[]; kkpt: st
   )
 }
 
-export function KkptDocumentDialog({ kkpt, onClose }: { kkpt: Kkpt; onClose: () => void }) {
+export function KkptDocument({ kkpt }: { kkpt: Kkpt }) {
   const d = useData()
   const nm = names(d)
   const kkpa = d.kkpa.find((k) => k.id === kkpt.kkpa)
@@ -442,34 +443,16 @@ export function KkptDocumentDialog({ kkpt, onClose }: { kkpt: Kkpt; onClose: () 
     ['l', 'Target Penyelesaian', plans.map((a) => `• ${a.name}: ${formatDate(a.deadline)}`).join('\n') || '-'],
   ]
   return (
-    <Dialog
-      isOpen
-      wide
-      onOpenChange={(open) => !open && onClose()}
-      title="Matriks Defisiensi document (preview)"
-      footer={(close) => (
-        <>
-          <Button variant="secondary" icon={<Icon name="print" size={18} />} onPress={() => window.print()}>
-            Print
-          </Button>
-          <Button onPress={close}>Close</Button>
-        </>
-      )}
+    <DocumentStep
+      label="Matriks Defisiensi document"
+      intro="Preview of the Matriks Defisiensi document as it will be printed, from the data in the previous steps."
+      onPrint={() => window.print()}
     >
-      <div className="flex flex-col gap-3">
-        <h2 className="m-0 text-center text-16 tracking-[.04em]">KERTAS KERJA PENGEMBANGAN TEMUAN</h2>
-        <p className="m-0 text-center text-gray-700">
-          {kkpt.nomor} · {kkpt.name}
-        </p>
-        {sections.map(([key, title, body]) => (
-          <section key={key}>
-            <h3 className="mt-0 mx-0 mb-1 text-14 font-semibold">
-              {key}. {title}
-            </h3>
-            <Prose>{body}</Prose>
-          </section>
-        ))}
-      </div>
-    </Dialog>
+      <DocSheet
+        title="KERTAS KERJA PENGEMBANGAN TEMUAN"
+        sub={`${kkpt.nomor}: ${kkpt.name}`}
+        parts={sections.map(([key, title, body]) => ({ title: `${key}. ${title}`, body }))}
+      />
+    </DocumentStep>
   )
 }

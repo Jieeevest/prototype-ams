@@ -5,681 +5,607 @@ import { LinkButton } from '../../../components/ui/Button'
 import { Icon } from '../../../components/ui/Icon'
 import { PageHeader } from '../../../components/ui/PageHeader'
 import { StatusPill } from '../../../components/ui/StatusPill'
-import type { Ap, Kke } from '../data/types'
 import { cx } from '../../../lib/cx'
-import { formatDate, MONTHS_SHORT } from '../../../lib/format'
-import { deficiencyLevel, LEVEL_LABEL } from '../ptd'
-import { collection, currentRole, roleOf } from '../../../lib/store'
-import { store, useData, type Data } from '../data'
-import { collectionOf, docHref, queueCounts, waitingOn, waitLabel, type WfRecord } from '../../../lib/workflow'
-import { DOC_ICONS, DONE_REMEDIATION } from '../workflow'
+import { formatDate } from '../../../lib/format'
+import { waitingOn } from '../../../lib/workflow'
+import { useData } from '../data'
+import type { Kke } from '../data/types'
+import { PROTOTYPE_DATE } from '../lookups'
+import { mapaOfProject, useActiveProject } from '../project'
+import { LEVEL_LABEL } from '../ptd'
+import { AnalyticsPanel, PanelState, type AnalyticsFilters } from './dashboard/AnalyticsPanel'
+import { C, Donut, LineChart, SegmentBar, StackedBars, type Segment } from './dashboard/charts'
+import {
+  controlTesting,
+  coverage,
+  deficiencies,
+  findingTrend,
+  remediation,
+  stages,
+  type CoverageDim,
+  type Stage,
+} from './dashboard/metrics'
 
-type TestResult = 'ok' | 'bad' | 'rev' | 'draft' | 'none'
-type PlanKind = 'ok' | 'rev' | 'idle'
+const CARD = 'rounded-xl border border-[#E2E8F0] bg-white shadow-card'
+const H2 = 'm-0 text-18 leading-[26px] font-semibold tracking-[-.01em] text-ink'
 
-const DASHED = 'bg-white text-gray-700 outline-dashed outline-1 outline-gray-300 -outline-offset-1'
-const RESULT: Record<TestResult, { icon: string; label: string; className: string }> = {
-  ok: { icon: 'check', label: 'Effective', className: 'bg-green-100 text-green-800' },
-  bad: { icon: 'x', label: 'Not effective', className: 'bg-red-700 text-white' },
-  rev: { icon: 'clock', label: 'In review', className: 'bg-sky-25 text-sky-700' },
-  draft: { icon: 'more', label: 'Draft', className: DASHED },
-  none: { icon: 'more', label: 'Not started', className: DASHED },
-}
-const BAR: Record<PlanKind, string> = {
-  ok: '[--bar:var(--color-green-600)]',
-  rev: '[--bar:var(--color-brand-600)]',
-  idle: '[--bar:var(--color-gray-500)]',
-}
-const RANK: Record<string, number> = { Major: 3, Moderate: 2, Minor: 1 }
-
-const SECTION = 'flex flex-col gap-3 p-4 bg-white border border-line rounded-2xl min-w-0'
-const SECTION_HEAD = 'flex flex-wrap items-center gap-[4px_16px]'
-const SECTION_TITLE = 'm-0 text-16 leading-[24px] font-semibold [flex:auto]'
-const TH = 'text-start pt-0 px-3 pb-1 first:pl-0 text-14 leading-[20px] font-medium text-gray-700'
-const TD = 'py-2 px-3 border-t border-t-line align-middle'
-
-function cycleHeader(d: Data) {
-  const pat = d.pat[0]
-  const manning = pat?.manning
-  return {
-    kind: pat ? `${pat.nomor}${pat.start ? ` · ${formatDate(pat.start)} to ${formatDate(pat.end)}` : ''}` : '',
-    title: `Audit cycle ${pat?.periode ?? ''}`,
-    kpis: [
-      { label: 'Manning', value: manning?.fte ? `${manning.fte} FTE` : '-' },
-      { label: 'Man-hours', value: manning?.manhour ? manning.manhour.toLocaleString('en-US') : '-' },
-      { label: 'Auditors', value: String(manning?.auditors ?? '-') },
-      { label: 'Sub-cycles in scope', value: String(pat?.scope?.length ?? 0) },
-    ],
-  }
-}
-
-function stageDocs(d: Data, coll: string) {
-  return collection<WfRecord>(d, coll).map((rec) => {
-    const c = collectionOf(d, coll, rec)
-    return {
-      no: rec.nomor ?? rec.id,
-      name: rec.name ?? rec.judul ?? rec.id,
-      status: rec.status,
-      wait: waitLabel(d, coll, rec),
-      href: c ? docHref(c, rec) : `/icofr/${coll}`,
-    }
-  })
-}
-
-function stages(d: Data) {
-  const open = d.ap.filter((a) => a.remediasi !== DONE_REMEDIATION)
-  return [
-    {
-      id: 'scoping',
-      phase: '01 Planning',
-      label: 'Scoping',
-      full: 'Evaluasi Ruang Lingkup ICoFR',
-      sub: 'evaluations',
-      n: d.scoping.length,
-      icon: 'scale',
-      href: '/icofr/scoping',
-      desc: 'SKAI evaluates the Lini 2 scoping worksheet: materiality, significant accounts, entities, processes and applications.',
-      docs: stageDocs(d, 'scoping'),
-    },
-    {
-      id: 'au',
-      phase: '01 Planning',
-      label: 'Audit Universe',
-      full: 'Audit Universe',
-      sub: 'active',
-      n: d.au.filter((a) => a.active === 'Aktif').length,
-      icon: 'nv-universe',
-      href: '/icofr/au',
-      desc: 'Auditable business cycles behind the significant accounts of the financial statements.',
-      docs: stageDocs(d, 'au'),
-    },
-    {
-      id: 'pat',
-      phase: '01 Planning',
-      label: 'PAT',
-      full: 'PAT · Annual Audit Plan',
-      sub: 'plan',
-      n: d.pat.length,
-      icon: 'nv-plan',
-      href: '/icofr/pat',
-      desc: 'The approved annual plan: scope, manning and the audit projects that follow from it.',
-      docs: stageDocs(d, 'pat'),
-    },
-    {
-      id: 'mapa',
-      phase: '02 Fieldwork',
-      label: 'MAPA',
-      full: 'MAPA · Audit Planning Memo',
-      sub: 'projects',
-      n: d.mapa.length,
-      icon: 'nv-memo',
-      href: '/icofr/mapa',
-      desc: 'One planning memo per audit project, with its team, scope and the controls to test.',
-      docs: stageDocs(d, 'mapa'),
-    },
-    {
-      id: 'kkpa',
-      phase: '02 Fieldwork',
-      label: 'KKPA',
-      full: 'KKPA · Audit Working Paper',
-      sub: 'working papers',
-      n: d.kkpa.length,
-      icon: 'nv-test',
-      href: '/icofr/kkpa',
-      desc: 'Test of Design and Test of Operating Effectiveness for each control in scope.',
-      docs: stageDocs(d, 'kkpa'),
-    },
-    {
-      id: 'kkpt',
-      phase: '02 Fieldwork',
-      label: 'Matriks Defisiensi',
-      full: 'Matriks Defisiensi dan RPM',
-      sub: 'findings',
-      n: d.kkpt.length,
-      icon: 'nv-finding',
-      href: '/icofr/kkpt',
-      desc: 'Each ineffective test becomes a finding with condition, criteria, cause and impact.',
-      docs: stageDocs(d, 'kkpt'),
-    },
-    {
-      id: 'ptd',
-      phase: '02 Fieldwork',
-      label: 'PTD',
-      full: 'PTD · Deficiency Severity Assessment',
-      sub: 'KKPE scenarios',
-      n: d.kkpe.length,
-      icon: 'nv-gauge',
-      href: '/icofr/ptd',
-      desc: 'Quantifies each finding to conclude CD, SD or Material Weakness.',
-      docs: stageDocs(d, 'kkpe'),
-    },
-    {
-      id: 'lha',
-      phase: '02 Fieldwork',
-      label: 'LHA',
-      full: 'LHA · Audit Report',
-      sub: 'reports',
-      n: d.lha.length,
-      icon: 'nv-report',
-      href: '/icofr/lha',
-      desc: 'Interim, year-end and DCP reports and their distribution.',
-      docs: stageDocs(d, 'lha').map((doc, i) => ({
-        ...doc,
-        name: `LHA ${d.lha[i].tipe}${d.lha[i].tahap ? ` (${d.lha[i].tahap})` : ''}`,
-      })),
-    },
-    {
-      id: 'rpm',
-      phase: '03 Follow-up',
-      label: 'RPM',
-      full: 'RPM · Management Remediation',
-      sub: 'open action plans',
-      n: open.length,
-      icon: 'nv-action',
-      href: '/icofr/rpm',
-      desc: 'Recommendations, the action plans recorded from the auditee and their verification.',
-      docs: stageDocs(d, 'ap'),
-    },
-  ]
-}
-
-function queue(d: Data) {
-  const role = currentRole(d)
-  const counts = queueCounts(d)
-  const roles = Object.keys(counts).sort((a, b) => counts[b] - counts[a])
-  if (!roles.includes(role)) roles.unshift(role)
-  return {
-    role,
-    roleName: roleOf(d, role).name,
-    roles: roles.slice(0, 4).map((code) => ({ code, name: roleOf(d, code).name })),
-    items: waitingOn(d).map(({ c, rec, step }) => {
-      const last = rec.history?.[0]
-      return {
-        key: `${c.coll}:${rec.id}`,
-        icon: DOC_ICONS[c.type] ?? 'file',
-        title: rec.name ?? rec.judul ?? `${c.label} ${rec.ctl ?? ''}`,
-        sub: `${rec.nomor ?? rec.id} · ${step.label ?? 'Approval'}${last ? ` · from ${last.user}` : ''}`,
-        href: docHref(c, rec),
-      }
-    }),
-  }
-}
-
-function testResult(k?: Kke): TestResult {
-  if (!k) return 'none'
-  if (k.status === 'Approved') return k.hasil === 'Efektif' ? 'ok' : 'bad'
-  return k.status === 'In Review' ? 'rev' : 'draft'
-}
-
-function controlTesting(d: Data) {
-  const kke = d.kke.filter((k) => k.status !== 'Canceled')
-  const mapa = d.mapa.find((m) => d.kkpa.some((p) => p.mapa === m.id && kke.some((k) => k.kkpa === p.id)))
-  if (!mapa) return null
-  const papers = d.kkpa.filter((p) => p.mapa === mapa.id)
-  const controls = papers.flatMap((p) =>
-    p.controls.map((id) => ({
-      id,
-      kkpa: p.id,
-      name: d.controls.find((c) => c.id === id)?.name ?? id,
-      tod: testResult(kke.find((k) => k.kkpa === p.id && k.ctl === id && k.kind === 'ToD')),
-      toe: testResult(kke.find((k) => k.kkpa === p.id && k.ctl === id && k.kind === 'ToE')),
-      findings: d.kkpt.filter((f) => f.ctl === id).map((f) => f.id),
-    })),
+const textLink = ({ isHovered, isFocusVisible }: { isHovered: boolean; isFocusVisible: boolean }) =>
+  cx(
+    'inline-flex items-center gap-1 text-14 font-semibold text-[#1769D2] outline-none rounded-sm',
+    isHovered ? 'underline' : 'no-underline',
+    isFocusVisible && 'shadow-focus',
   )
-  return {
-    cycle: mapa.name.replace(/^.*? - /, ''),
-    meta: `${mapa.nomor} · ${controls.length} controls · ${papers[0]?.periode ?? ''}`,
-    first: papers[0],
-    controls,
-  }
+
+function SectionHead({ title, sub, side }: { title: string; sub?: ReactNode; side?: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-end gap-[8px_16px]">
+      <div className="flex-1 min-w-60 flex flex-col gap-0.5">
+        <h2 className={H2}>{title}</h2>
+        {sub && <p className="m-0 text-14 leading-[20px] text-gray-700">{sub}</p>}
+      </div>
+      {side}
+    </div>
+  )
 }
 
-function severity(d: Data) {
-  const levels = d.kkpe.map((k) => deficiencyLevel(k.kotak).level)
-  return {
-    top: (['MW', 'SD', 'CD'] as const).find((l) => levels.includes(l)) ?? null,
-    list: [...d.kkpt]
-      .sort((a, b) => (RANK[b.kategori] ?? 0) - (RANK[a.kategori] ?? 0))
-      .map((f) => ({
-        id: f.id,
-        name: f.name,
-        status: f.status,
-        rank: RANK[f.kategori] ?? 0,
-        title: `${f.kategori} · ${f.tipeDefisiensi === 'OD' ? 'design (OD)' : 'operation (OE)'}`,
-      })),
-  }
+function Bar({ pct, color = C.blue, height = 'h-1.5' }: { pct: number; color?: string; height?: string }) {
+  return (
+    <span aria-hidden className={cx('block rounded-full bg-[#EEF2F7] overflow-hidden', height)}>
+      <span className="block h-full rounded-full transition-[width] duration-300" style={{ width: `${pct}%`, background: color }} />
+    </span>
+  )
 }
 
-function remediation(d: Data) {
-  const plans = collection<Ap & WfRecord>(d, 'ap')
-    .filter((a) => a.deadline)
-    .sort((a, b) => (a.deadline < b.deadline ? -1 : 1))
-  if (!plans.length) return null
-  const [year, lastMonth] = plans[plans.length - 1].deadline.split('-').map(Number)
-  const month = lastMonth - 1
-  let startYear = year
-  let startMonth = month - 5
-  if (startMonth < 0) {
-    startMonth += 12
-    startYear--
-  }
-  const axis: string[] = []
-  for (let back = 5; back >= 0; back--) {
-    let m = month - back
-    let y = year
-    if (m < 0) {
-      m += 12
-      y--
-    }
-    axis.push(MONTHS_SHORT[m] + (back === 0 ? ` ${y}` : ''))
-  }
-  const from = new Date(startYear, startMonth, 1).getTime()
-  const to = new Date(year, month + 1, 0).getTime()
-  const done = plans.filter((a) => a.remediasi === DONE_REMEDIATION).length
-  return {
-    axis,
-    meta: `${plans.length} action plans · ${done} done · ${plans.length - done} open`,
-    plans: plans.map((a) => {
-      const [y, m, day] = a.deadline.split('-').map(Number)
-      const pos = Math.max(0, Math.min(100, ((new Date(y, m - 1, day).getTime() - from) / (to - from)) * 100))
-      const kind: PlanKind =
-        a.remediasi === DONE_REMEDIATION ? 'ok' : a.remediasi === 'Sedang Dalam Tahap Remediasi' ? 'rev' : 'idle'
-      const wait = waitLabel(d, 'ap', a)
-      return {
-        id: a.id,
-        name: a.name,
-        sub: `${a.id} · ${a.kategori}${wait ? ` · ${wait.charAt(0).toLowerCase()}${wait.slice(1)}` : ''}`,
-        due: `Due ${formatDate(a.deadline)}`,
-        status: kind === 'ok' ? 'Done' : a.status,
-        kind,
-        pos,
-        href: `/icofr/rpm/ap/${a.id}`,
-      }
-    }),
-  }
-}
-
-function ArrowLink({ href, children }: { href: string; children: ReactNode }) {
+function Kpi({
+  icon,
+  label,
+  value,
+  tone,
+  href,
+  children,
+}: {
+  icon: string
+  label: string
+  value: ReactNode
+  tone?: 'success' | 'warning' | 'danger'
+  href: string
+  children?: ReactNode
+}) {
+  const color = tone ? C[tone] : C.navy
   return (
     <Link
       href={href}
       className={({ isHovered, isFocusVisible }) =>
         cx(
-          'inline-flex items-center min-h-9 mt-auto font-semibold no-underline outline-none rounded-sm transition-[gap] duration-200',
-          isHovered ? 'gap-2 text-brand-700' : 'gap-1 text-brand-600',
+          'flex flex-col gap-3 p-4 rounded-xl border bg-white no-underline outline-none transition-[border-color,box-shadow] duration-150',
+          isHovered ? 'border-[#B9CFEE] shadow-[0_4px_12px_#102F5C14]' : 'border-[#E2E8F0] shadow-card',
           isFocusVisible && 'shadow-focus',
         )
       }
     >
-      {children}
-      <Icon name="arrow" size={16} />
+      <span className="flex items-center gap-2">
+        <span className="grid place-items-center w-8 h-8 rounded-[10px]" style={{ background: `${color}14`, color }}>
+          <Icon name={icon} size={16} />
+        </span>
+        <span className="flex-1 text-14 leading-[20px] font-medium text-gray-700">{label}</span>
+        <span aria-hidden className="text-gray-400">
+          <Icon name="right" size={16} />
+        </span>
+      </span>
+      <b className="text-28 leading-[34px] font-semibold tracking-[-.02em] tabular-nums" style={{ color: tone ? color : C.navy }}>
+        {value}
+      </b>
+      {children && <span className="flex flex-col gap-1.5 text-12 leading-[18px] text-gray-700">{children}</span>}
     </Link>
   )
 }
 
-function ResultCell({ v }: { v: TestResult }) {
-  const r = RESULT[v]
+const STAGE_TEXT = { done: 'Completed', current: 'In progress', todo: 'Pending' }
+
+function Stepper({ list }: { list: Stage[] }) {
   return (
-    <span
-      className={cx(
-        'inline-flex items-center gap-2 h-8 py-0 pr-3 pl-2 rounded-lg text-12 leading-[18px] font-medium whitespace-nowrap',
-        r.className,
-      )}
-    >
-      <Icon name={r.icon} size={16} />
-      {r.label}
-    </span>
+    <ol className="m-0 p-0 list-none grid gap-0 overflow-x-auto" style={{ gridTemplateColumns: `repeat(${list.length}, minmax(150px, 1fr))` }}>
+      {list.map((s, i) => {
+        const active = s.state === 'current'
+        return (
+          <li key={s.id} className="relative flex flex-col gap-2 pr-4">
+            <span className="flex items-center">
+              <span
+                className={cx(
+                  'relative z-1 shrink-0 grid place-items-center w-8 h-8 rounded-full text-12 font-semibold',
+                  s.state === 'done' && 'text-white',
+                  active && 'bg-white text-[#1769D2] shadow-[inset_0_0_0_2px_#1769D2,0_0_0_4px_#1769D21f]',
+                  s.state === 'todo' && 'bg-white text-gray-700 shadow-[inset_0_0_0_1px_#E2E8F0]',
+                )}
+                style={s.state === 'done' ? { background: C.success } : undefined}
+              >
+                {s.state === 'done' ? <Icon name="check" size={16} /> : i + 1}
+              </span>
+              {i < list.length - 1 && (
+                <span aria-hidden className="flex-1 h-0.5 ml-2 rounded-full" style={{ background: s.state === 'done' ? C.success : '#E2E8F0' }} />
+              )}
+            </span>
+            <span className="flex flex-col gap-0.5 min-w-0">
+              <span className={cx('text-12 leading-[18px] font-medium', active ? 'text-[#1769D2]' : 'text-gray-700')}>
+                {active ? 'Current stage' : STAGE_TEXT[s.state]}
+              </span>
+              <Link
+                href={s.href}
+                aria-label={`Open ${s.full}`}
+                className={({ isHovered, isFocusVisible }) =>
+                  cx('self-start text-14 leading-[20px] font-semibold outline-none rounded-sm', isHovered ? 'text-[#1769D2] underline' : 'text-ink no-underline', isFocusVisible && 'shadow-focus')
+                }
+              >
+                {s.label}
+              </Link>
+              <span className="text-12 leading-[18px] text-gray-700 tabular-nums">{s.value}</span>
+            </span>
+            {s.pct !== undefined && (
+              <span className="flex items-center gap-2 pr-2">
+                <span className="flex-1">
+                  <Bar pct={s.pct} color={s.state === 'done' ? C.success : C.blue} />
+                </span>
+                <span className="text-12 font-medium text-ink tabular-nums">{s.pct}%</span>
+              </span>
+            )}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
 
+const RESULT: Record<string, { label: string; className: string }> = {
+  pass: { label: 'Effective', className: 'bg-[#16A36A14] text-[#0F7A4F]' },
+  fail: { label: 'Not effective', className: 'bg-[#DC454514] text-[#B42F2F]' },
+  rev: { label: 'In review', className: 'bg-[#D99A201f] text-[#8A5A00]' },
+  draft: { label: 'Draft', className: 'bg-[#F5F8FD] text-gray-700 shadow-[inset_0_0_0_1px_#E2E8F0]' },
+  none: { label: 'Not started', className: 'bg-white text-gray-700 shadow-[inset_0_0_0_1px_#E2E8F0]' },
+}
+
+function ResultCell({ k }: { k?: Kke }) {
+  const v = !k ? 'none' : k.status === 'Approved' ? (k.hasil === 'Efektif' ? 'pass' : 'fail') : k.status === 'In Review' ? 'rev' : 'draft'
+  const r = RESULT[v]
+  return <span className={cx('inline-flex items-center h-6 px-2 rounded-md text-12 font-medium whitespace-nowrap', r.className)}>{r.label}</span>
+}
+
+const DIMS: Array<{ id: CoverageDim; label: string }> = [
+  { id: 'bp', label: 'Business process' },
+  { id: 'risk', label: 'Risk category' },
+  { id: 'owner', label: 'Control owner' },
+]
+
+const REM_COLOR = { done: C.success, progress: C.blue, overdue: C.danger, notStarted: C.neutral }
+const REM_LABEL = { done: 'Completed', progress: 'In progress', overdue: 'Overdue', notStarted: 'Not started' }
+
 export function Dashboard() {
   const d = useData()
-  const [stageId, setStageId] = useState('kkpa')
-  const header = cycleHeader(d)
-  const all = stages(d)
-  const stage = all.find((s) => s.id === stageId) ?? all[3]
-  const q = queue(d)
-  const testing = controlTesting(d)
-  const sev = severity(d)
-  const timeline = remediation(d)
+  const project = useActiveProject(d)
+  const mapa = mapaOfProject(d, project?.id)
+  const [dim, setDim] = useState<CoverageDim>('bp')
+  const waiting = waitingOn(d).length
+
+  const header = (
+    <PageHeader
+      kicker={project?.kind}
+      title={project?.name ?? 'No active project'}
+      sub={<Illustrative>Dashboard is a proposal; the BRD marks reports and dashboards TBC</Illustrative>}
+      actions={
+        <LinkButton href="/icofr/inbox" variant="primary" icon={<Icon name="inbox" size={20} />}>
+          My approvals
+          {waiting > 0 && (
+            <span className="min-w-5 h-5 px-1.5 rounded-full bg-white text-[#1769D2] text-12 leading-[20px] font-semibold text-center tabular-nums">{waiting}</span>
+          )}
+        </LinkButton>
+      }
+    />
+  )
+  if (!project)
+    return (
+      <div className="flex flex-col gap-6 font-sans text-14 text-ink">
+        {header}
+        <PanelState icon="nv-panel" title="No active project" text="Pick a project in the sidebar to see its dashboard." />
+      </div>
+    )
+
+  const flow = stages(d, project, mapa)
+  const doneStages = flow.filter((s) => s.state === 'done').length
+  const overall = Math.round((100 * doneStages) / flow.length)
+  const current = flow.find((s) => s.state === 'current')
+  const testing = controlTesting(d, mapa)
+  const defs = deficiencies(d, mapa)
+  const rem = remediation(d, mapa)
+  const concluded = new Set(testing?.rows.filter((r) => r.bucket === 'passed' || r.bucket === 'failed').map((r) => r.ctl))
+  const cov = coverage(d, dim, mapa, concluded)
+  const trend = findingTrend(d, mapa)
+  const tested = testing ? testing.counts.passed + testing.counts.failed : 0
+  const period = mapa ? `${formatDate(mapa.start)} – ${formatDate(mapa.end)}` : project.tahun
+  const filters: AnalyticsFilters = { project_id: project.id, audit_period: mapa ? `${mapa.start}/${mapa.end}` : project.tahun }
+
+  const testSegments: Segment[] = testing
+    ? [
+        { id: 'passed', label: 'Passed', value: testing.counts.passed, color: C.success },
+        { id: 'failed', label: 'Failed', value: testing.counts.failed, color: C.danger },
+        { id: 'pending', label: 'Pending', value: testing.counts.pending, color: C.warning },
+        { id: 'none', label: 'Not tested', value: testing.counts.none, color: C.neutral },
+      ]
+    : []
+  const levelRows = [
+    { id: 'MW', label: LEVEL_LABEL.MW, value: defs.levels.MW, color: C.danger },
+    { id: 'SD', label: LEVEL_LABEL.SD, value: defs.levels.SD, color: C.warning },
+    { id: 'CD', label: LEVEL_LABEL.CD, value: defs.levels.CD, color: C.blue },
+    { id: 'none', label: 'Not rated yet', value: defs.levels.none, color: C.neutral },
+  ]
+  const levelMax = Math.max(1, ...levelRows.map((l) => l.value))
+  const remSegments: Segment[] = (['done', 'progress', 'overdue', 'notStarted'] as const).map((k) => ({
+    id: k,
+    label: REM_LABEL[k],
+    value: k === 'done' ? rem.done : k === 'progress' ? rem.progress : k === 'overdue' ? rem.overdue : rem.notStarted,
+    color: REM_COLOR[k],
+  }))
 
   return (
-    <div className="flex flex-col gap-4 font-sans text-14 leading-[20px] text-ink">
-      <PageHeader
-        kicker={header.kind}
-        title={header.title}
-        sub={<Illustrative>Dashboard is a proposal; the BRD marks reports and dashboards TBC</Illustrative>}
-        actions={
-          <LinkButton href="/icofr/inbox" variant="primary" icon={<Icon name="inbox" size={20} />}>
-            My approvals · {q.items.length}
-          </LinkButton>
-        }
-      />
+    <div className="flex flex-col gap-8 font-sans text-14 leading-[20px] text-ink">
+      {header}
 
-      <section aria-label="Audit cycle pipeline" className="flex flex-col gap-4 p-4 rounded-3xl bg-brand-900 text-white">
-        <div className="flex flex-wrap items-center gap-[12px_32px]">
-          <div className="[flex:280px] flex flex-col gap-1">
-            <h2 className="m-0 text-16 leading-[24px] font-semibold text-white">Where every document stands</h2>
-            <p className="m-0 text-brand-100">Pick a stage to see its documents and who they wait on.</p>
-          </div>
-          <dl className="m-0 flex flex-wrap gap-[8px_32px]">
-            {header.kpis.map((k) => (
-              <div key={k.label}>
-                <dt className="text-14 leading-[20px] font-medium text-sky-200">{k.label}</dt>
-                <dd className="m-0 text-20 leading-[28px] font-semibold">{k.value}</dd>
+      <section aria-label="Project overview" className="flex flex-col gap-4">
+        <div className={cx(CARD, 'grid grid-cols-[minmax(0,_1.2fr)_minmax(0,_2fr)] max-[1100px]:grid-cols-[minmax(0,_1fr)] gap-6 p-5')}>
+          <div className="flex flex-col gap-4">
+            <dl className="m-0 grid grid-cols-2 gap-[12px_16px]">
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-12 leading-[18px] text-gray-700">Reference</dt>
+                <dd className="m-0 font-semibold tabular-nums">{mapa?.nomor ?? project.nomor}</dd>
+                {mapa && <dd className="m-0 text-12 text-gray-700 tabular-nums">{project.nomor}</dd>}
               </div>
-            ))}
-          </dl>
-        </div>
-
-        <ToggleButtonGroup
-          aria-label="Stage"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[stage.id]}
-          onSelectionChange={(keys) => setStageId(String([...keys][0]))}
-          className="grid grid-cols-[repeat(auto-fill,_minmax(120px,_1fr))] gap-2"
-        >
-          {all.map((s) => (
-            <ToggleButton
-              key={s.id}
-              id={s.id}
-              className={({ isSelected, isHovered, isFocusVisible }) =>
-                cx(
-                  'min-w-0 flex flex-col gap-2 p-3 border rounded-xl text-start cursor-pointer outline-none font-sans transition-[background-color,color] duration-120',
-                  isSelected
-                    ? 'bg-white border-white text-ink'
-                    : cx('border-[#ffffff1a] text-white', isHovered ? 'bg-[#ffffff4d]' : 'bg-[#ffffff1a]'),
-                  isFocusVisible && 'shadow-focus',
-                )
-              }
-            >
-              {({ isSelected }) => (
-                <>
-                  <span className={cx('flex items-center justify-between gap-2', isSelected && 'text-brand-600')}>
-                    <span
-                      title={s.phase}
-                      className={cx('text-14 leading-[20px] font-medium', isSelected ? 'text-gray-700' : 'text-sky-200')}
-                    >
-                      {s.phase.split(' ')[0]}
-                    </span>
-                    <Icon name={s.icon} size={20} />
-                  </span>
-                  <span className="text-24 leading-[32px] font-semibold tracking-[-.01em]">{s.n}</span>
-                  <span className="flex flex-col min-w-0">
-                    <b className="text-14 leading-[20px] font-semibold tracking-[-.01em] wrap-anywhere">{s.label}</b>
-                    <small className={cx('text-12 leading-[18px]', isSelected ? 'text-gray-700' : 'text-brand-100')}>
-                      {s.sub}
-                    </small>
-                  </span>
-                </>
-              )}
-            </ToggleButton>
-          ))}
-        </ToggleButtonGroup>
-
-        <div className="flex flex-wrap gap-2 p-2 rounded-2xl bg-white text-ink">
-          <div className="[flex:240px] flex flex-col items-start gap-2 p-4">
-            <span className="text-14 leading-[20px] font-medium text-gray-700">{stage.phase}</span>
-            <h3 className="m-0 text-16 leading-[24px] font-semibold">{stage.full}</h3>
-            <p className="m-0 text-gray-700">{stage.desc}</p>
-            <ArrowLink href={stage.href}>Open {stage.label}</ArrowLink>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-12 leading-[18px] text-gray-700">Audit period</dt>
+                <dd className="m-0 font-semibold tabular-nums">{period}</dd>
+              </div>
+              <div className="flex flex-col gap-1">
+                <dt className="text-12 leading-[18px] text-gray-700">MAPA status</dt>
+                <dd className="m-0">
+                  <StatusPill label={mapa?.status ?? 'Not created'} size="sm" />
+                </dd>
+              </div>
+              <div className="flex flex-col gap-0.5">
+                <dt className="text-12 leading-[18px] text-gray-700">Current stage</dt>
+                <dd className="m-0 font-semibold">{current?.label ?? 'All stages completed'}</dd>
+              </div>
+            </dl>
+            <div className="flex flex-col gap-2 p-3 rounded-[10px] bg-[#F5F8FD]">
+              <span className="flex items-baseline justify-between gap-3">
+                <span className="text-14 font-medium text-gray-700">Overall audit progress</span>
+                <b className="text-20 leading-[28px] font-semibold tabular-nums" style={{ color: C.navy }}>
+                  {overall}%
+                </b>
+              </span>
+              <Bar pct={overall} height="h-2" />
+              <span className="text-12 leading-[18px] text-gray-700">
+                {doneStages} of {flow.length} workflow stages completed
+              </span>
+            </div>
           </div>
-          <div className="[flex:3_480px] min-w-0 flex flex-col gap-1 p-2 rounded-xl bg-canvas">
-            {stage.docs.length ? (
-              stage.docs.map((doc) => (
-                <Link
-                  key={doc.no}
-                  href={doc.href}
-                  className={({ isHovered, isFocusVisible }) =>
-                    cx(
-                      'flex flex-wrap items-center gap-[4px_16px] py-3 px-4 rounded-lg bg-white text-ink no-underline outline-none',
-                      isFocusVisible ? 'shadow-focus' : isHovered && 'shadow-[inset_0_0_0_1px_var(--color-brand-600)]',
-                    )
-                  }
-                >
-                  <span className="[flex:260px] min-w-0 flex flex-col">
-                    <small className="text-12 leading-[18px] text-gray-700">{doc.no}</small>
-                    <b className="overflow-hidden text-ellipsis whitespace-nowrap">{doc.name}</b>
-                  </span>
-                  <span className="text-12 leading-[18px] text-gray-700 [flex:0_220px]">{doc.wait}</span>
-                  <StatusPill label={doc.status} />
-                </Link>
-              ))
-            ) : (
-              <p className="m-0 text-gray-700">No documents yet.</p>
-            )}
+          <div className="grid grid-cols-3 max-[700px]:grid-cols-1 gap-3">
+            <Kpi icon="nv-test" label="Control tests" value={testing ? `${tested}/${testing.rows.length}` : '–'} href={testing ? `/icofr/kkpa/${testing.kkpa.id}` : '/icofr/kkpa'}>
+              {testing ? (
+                <>
+                  <Bar pct={testing.rows.length ? (100 * tested) / testing.rows.length : 0} />
+                  Controls tested so far
+                </>
+              ) : (
+                'No KKPA for this project yet'
+              )}
+            </Kpi>
+            <Kpi
+              icon="alert"
+              label="Open deficiencies"
+              value={defs.open.length}
+              tone={defs.levels.MW ? 'danger' : defs.open.length ? 'warning' : 'success'}
+              href="/icofr/kkpt"
+            >
+              {defs.open.length ? (
+                [
+                  [defs.levels.MW, 'Material Weakness'],
+                  [defs.levels.SD, 'Significant Deficiency'],
+                  [defs.levels.CD, 'Control Deficiency'],
+                  [defs.levels.none, 'Not rated yet'],
+                ]
+                  .filter(([n]) => n)
+                  .map(([n, label]) => (
+                    <span key={label} className="tabular-nums">
+                      <b className="font-semibold text-ink">{n}</b> {label}
+                    </span>
+                  ))
+              ) : (
+                <span>None open</span>
+              )}
+            </Kpi>
+            <Kpi icon="clock" label="Overdue action plans" value={rem.overdue} tone={rem.overdue ? 'danger' : 'success'} href="/icofr/rpm/monitoring">
+              <span className="tabular-nums">
+                {rem.total - rem.done} of {rem.total} still open
+              </span>
+            </Kpi>
           </div>
         </div>
       </section>
 
-      <section aria-label="Waiting on you" className={SECTION}>
-        <div className={SECTION_HEAD}>
-          <h2 className={SECTION_TITLE}>Waiting on you</h2>
-          <ToggleButtonGroup
-            aria-label="Acting role"
-            selectionMode="single"
-            disallowEmptySelection
-            selectedKeys={[q.role]}
-            onSelectionChange={(keys) => store.setRole(String([...keys][0]))}
-            className="flex gap-0.5 p-1 rounded-xl bg-canvas"
-          >
-            {q.roles.map((r) => (
-              <ToggleButton
-                key={r.code}
-                id={r.code}
-                aria-label={r.name}
-                className={({ isSelected, isHovered, isFocusVisible }) =>
-                  cx(
-                    'h-9 min-w-13 py-0 px-3 border-0 rounded-lg font-sans text-14 font-medium cursor-pointer outline-none',
-                    isSelected ? 'bg-white text-brand-600' : cx('bg-transparent', isHovered ? 'text-ink' : 'text-gray-700'),
-                    isFocusVisible ? 'shadow-focus' : isSelected && 'shadow-card',
-                  )
-                }
-              >
-                {r.code}
-              </ToggleButton>
-            ))}
-          </ToggleButtonGroup>
+      <section aria-label="Audit workflow" className="flex flex-col gap-4">
+        <SectionHead title="Audit workflow" sub={current ? `Now at ${current.label}` : 'All stages completed'} />
+        <div className={cx(CARD, 'p-5')}>
+          <Stepper list={flow} />
         </div>
-        {q.items.length ? (
-          <div className="grid grid-cols-[repeat(auto-fill,_minmax(320px,_1fr))] gap-2">
-            {q.items.slice(0, 4).map((item) => (
-              <Link
-                key={item.key}
-                href={item.href}
-                className={({ isHovered, isFocusVisible }) =>
-                  cx(
-                    'flex items-center gap-3 py-3 px-4 border border-line rounded-xl text-gray-700 no-underline outline-none',
-                    isHovered && 'bg-canvas',
-                    isFocusVisible && 'shadow-focus',
-                  )
-                }
+      </section>
+
+      <section aria-label="Audit analytics" className="flex flex-col gap-4">
+        <SectionHead
+          title="Audit analytics"
+          side={
+            <span
+              title="Calculated from the records in this prototype"
+              className="inline-flex items-center gap-1.5 h-6 px-2 rounded-md bg-white text-12 font-medium text-gray-700 shadow-[inset_0_0_0_1px_#E2E8F0]"
+            >
+              <Icon name="db" size={14} />
+              Prototype data
+            </span>
+          }
+        />
+        <div className="grid grid-cols-2 max-[1000px]:grid-cols-1 gap-4">
+          <AnalyticsPanel
+            id="testing"
+            title="Control testing progress"
+            subtitle={testing ? `${testing.rows.length} controls` : ''}
+            filters={filters}
+            empty={!testing?.rows.length ? { title: 'No control testing yet', text: 'Results appear once the KKPA for this project has controls.' } : null}
+          >
+            <Donut segments={testSegments} centerLabel="controls" />
+          </AnalyticsPanel>
+
+          <AnalyticsPanel
+            id="deficiency"
+            title="Deficiency distribution"
+            subtitle={`${defs.open.length} open deficiencies by level`}
+            filters={filters}
+            empty={!defs.rows.length ? { title: 'No deficiency for this project', text: 'Levels appear once Matriks Defisiensi records exist.' } : null}
+          >
+            <ul className="m-0 p-0 list-none flex flex-col gap-3">
+              {levelRows.map((l) => (
+                <li key={l.id} className="grid grid-cols-[minmax(0,_44%)_minmax(0,_1fr)_auto] items-center gap-3">
+                  <span className="flex items-center gap-2 text-12 leading-[18px] text-gray-700">
+                    <i aria-hidden className="w-2.5 h-2.5 rounded-[3px]" style={{ background: l.color }} />
+                    {l.label}
+                  </span>
+                  <span className="h-2.5 rounded-[4px] bg-[#EEF2F7] overflow-hidden">
+                    <span className="block h-full rounded-[4px]" style={{ width: `${(100 * l.value) / levelMax}%`, background: l.color }} />
+                  </span>
+                  <b className="w-6 text-end text-14 font-semibold tabular-nums">{l.value}</b>
+                </li>
+              ))}
+            </ul>
+          </AnalyticsPanel>
+
+          <AnalyticsPanel
+            id="coverage"
+            title="Audit coverage"
+            subtitle={`Tested controls out of ${cov.inScope} in scope`}
+            filters={filters}
+            empty={!cov.inScope ? { title: 'No control in scope', text: 'Coverage appears once the MAPA has in-scope controls.' } : null}
+            actions={
+              <ToggleButtonGroup
+                aria-label="Coverage by"
+                selectionMode="single"
+                disallowEmptySelection
+                selectedKeys={[dim]}
+                onSelectionChange={(keys) => setDim([...keys][0] as CoverageDim)}
+                className="flex gap-0.5 p-0.5 rounded-lg bg-[#F5F8FD] shadow-[inset_0_0_0_1px_#E2E8F0]"
               >
-                <span className="shrink-0 grid place-items-center w-10 h-10 rounded-lg bg-brand-100 text-brand-700">
-                  <Icon name={item.icon} size={20} />
+                {DIMS.map((x) => (
+                  <ToggleButton
+                    key={x.id}
+                    id={x.id}
+                    className={({ isSelected, isFocusVisible }) =>
+                      cx(
+                        'h-7 px-2.5 border-0 rounded-md font-sans text-12 font-medium cursor-pointer outline-none',
+                        isSelected ? 'bg-white text-[#1769D2] shadow-card' : 'bg-transparent text-gray-700',
+                        isFocusVisible && 'shadow-focus',
+                      )
+                    }
+                  >
+                    {x.label}
+                  </ToggleButton>
+                ))}
+              </ToggleButtonGroup>
+            }
+          >
+            <StackedBars rows={cov.groups.map((g) => ({ label: g.label, total: g.total, done: g.tested }))} doneLabel="Tested" restLabel="not yet" />
+            <span className="mt-auto flex items-center gap-4 text-12 text-gray-700">
+              <span className="inline-flex items-center gap-1.5">
+                <i aria-hidden className="w-2.5 h-2.5 rounded-[3px]" style={{ background: C.blue }} />
+                Tested
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <i aria-hidden className="w-2.5 h-2.5 rounded-[3px]" style={{ background: C.blueSoft }} />
+                Not tested yet
+              </span>
+            </span>
+          </AnalyticsPanel>
+
+          <AnalyticsPanel
+            id="trend"
+            title="Audit findings trend"
+            subtitle="New, closed and open deficiencies per month"
+            filters={filters}
+            empty={
+              trend.points
+                ? null
+                : {
+                    title: 'Not enough data yet',
+                    text: 'The trend appears once deficiencies span at least three months.',
+                  }
+            }
+          >
+            {trend.points && (
+              <>
+                <LineChart
+                  labels={trend.points.map((p) => p.label)}
+                  series={['New findings', 'Closed findings', 'Open findings'].map((label, i) => ({
+                    label,
+                    color: C.series[i],
+                    values: trend.points!.map((p) => p.values[i]),
+                  }))}
+                />
+                <span className="flex items-center gap-4 text-12 text-gray-700">
+                  {['New findings', 'Closed findings', 'Open findings'].map((label, i) => (
+                    <span key={label} className="inline-flex items-center gap-1.5">
+                      <i aria-hidden className="w-2.5 h-0.5 rounded-full" style={{ background: C.series[i] }} />
+                      {label}
+                    </span>
+                  ))}
                 </span>
-                <span className="flex-1 min-w-0 flex flex-col text-ink">
-                  <b className="overflow-hidden text-ellipsis whitespace-nowrap">{item.title}</b>
-                  <small className="text-12 leading-[18px] text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">
-                    {item.sub}
-                  </small>
+              </>
+            )}
+          </AnalyticsPanel>
+        </div>
+      </section>
+
+      <section aria-label="Remediation monitoring" className="flex flex-col gap-4">
+        <SectionHead
+          title="Remediation monitoring"
+          sub={`As of ${formatDate(PROTOTYPE_DATE)}`}
+          side={
+            <Link href="/icofr/rpm/monitoring" className={textLink}>
+              Open Monitoring
+              <Icon name="right" size={16} />
+            </Link>
+          }
+        />
+        {rem.total ? (
+          <div className={cx(CARD, 'grid grid-cols-[minmax(0,_1fr)_minmax(0,_1.4fr)] max-[1000px]:grid-cols-[minmax(0,_1fr)] gap-6 p-5')}>
+            <div className="flex flex-col gap-4">
+              <dl className="m-0 grid grid-cols-3 gap-3">
+                {[
+                  { label: 'Total', value: rem.total, color: C.navy },
+                  { label: 'Completed', value: rem.done, color: C.success },
+                  { label: 'In progress', value: rem.progress, color: C.blue },
+                  { label: 'Overdue', value: rem.overdue, color: rem.overdue ? C.danger : C.navy },
+                  { label: 'Not started', value: rem.notStarted, color: C.navy },
+                  { label: 'Due in 30 days', value: rem.upcoming, color: rem.upcoming ? C.warning : C.navy },
+                ].map((t) => (
+                  <div key={t.label} className="flex flex-col gap-0.5 p-3 rounded-[10px] bg-[#F5F8FD]">
+                    <dt className="text-12 leading-[18px] text-gray-700">{t.label}</dt>
+                    <dd className="m-0 text-20 leading-[28px] font-semibold tabular-nums" style={{ color: t.color }}>
+                      {t.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="flex flex-col gap-2">
+                <span className="text-12 font-medium text-gray-700">Remediation progress</span>
+                <SegmentBar segments={remSegments} label="Remediation progress" />
+                <span className="flex flex-wrap gap-[4px_14px] text-12 text-gray-700">
+                  {remSegments.map((s) => (
+                    <span key={s.id} className="inline-flex items-center gap-1.5">
+                      <i aria-hidden className="w-2.5 h-2.5 rounded-[3px]" style={{ background: s.color }} />
+                      {s.label}
+                    </span>
+                  ))}
                 </span>
-                <Icon name="right" size={20} />
-              </Link>
-            ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 min-w-0">
+              <span className="text-12 font-medium text-gray-700">Deadline timeline</span>
+              <ol className="m-0 p-0 list-none flex flex-col">
+                {rem.rows.map((r) => (
+                  <li key={r.ap.id} className="relative pl-6 pb-3 last:pb-0">
+                    <span aria-hidden className="absolute left-[5px] top-3 bottom-0 w-px bg-[#E2E8F0] [li:last-child>&]:hidden" />
+                    <span aria-hidden className="absolute left-0 top-1.5 w-[11px] h-[11px] rounded-full border-2 border-white" style={{ background: REM_COLOR[r.kind], boxShadow: `0 0 0 1px ${REM_COLOR[r.kind]}` }} />
+                    <Link
+                      href={`/icofr/rpm/ap/${r.ap.id}`}
+                      className={({ isHovered, isFocusVisible }) =>
+                        cx('flex flex-wrap items-center gap-[2px_12px] p-2 -m-2 rounded-[10px] no-underline outline-none', isHovered && 'bg-[#F5F8FD]', isFocusVisible && 'shadow-focus')
+                      }
+                    >
+                      <span className="flex-1 min-w-50 flex flex-col">
+                        <b className="text-14 leading-[20px] font-medium text-ink">{r.ap.name}</b>
+                        <span className="flex flex-wrap gap-[2px_12px] text-12 leading-[18px] text-gray-700 tabular-nums">
+                          <span>{r.ap.id}</span>
+                          <span className="text-gray-500">Category {r.ap.kategori}</span>
+                        </span>
+                      </span>
+                      <span className="flex flex-col items-end">
+                        <span className="text-12 font-medium text-ink tabular-nums">{r.ap.deadline ? formatDate(r.ap.deadline) : 'No deadline'}</span>
+                        <span className="text-12 tabular-nums" style={{ color: r.kind === 'overdue' ? C.danger : r.kind === 'done' ? C.success : '#475569' }}>
+                          {r.kind === 'done'
+                            ? 'Completed'
+                            : r.days == null
+                              ? REM_LABEL[r.kind]
+                              : r.days < 0
+                                ? `${-r.days} days overdue`
+                                : r.days === 0
+                                  ? 'Due today'
+                                  : `In ${r.days} days`}
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         ) : (
-          <p className="m-0 text-gray-700">Nothing waits on {q.roleName}. Pick another role to see its queue.</p>
+          <div className={cx(CARD, 'p-5 flex')}>
+            <PanelState icon="nv-action" title="No action plan for this project" text="Action plans appear once recommendations from Matriks Defisiensi are agreed." />
+          </div>
         )}
-        <ArrowLink href="/icofr/inbox">Open the approval desk</ArrowLink>
       </section>
 
-      <section aria-label="Control testing" className={SECTION}>
-        <div className={SECTION_HEAD}>
-          <h2 className={SECTION_TITLE}>Control testing{testing ? `, ${testing.cycle}` : ''}</h2>
-          {testing && <span className="text-12 leading-[18px] text-gray-700">{testing.meta}</span>}
-        </div>
-        {testing ? (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-150 [border-collapse:separate] [border-spacing:0_4px]">
+      {testing && testing.rows.length > 0 && (
+        <section aria-label="Control test results" className="flex flex-col gap-4">
+          <SectionHead
+            title="Control test results"
+            side={
+              <Link href={`/icofr/kkpa/${testing.kkpa.id}`} className={textLink}>
+                Open KKPA {testing.kkpa.nomor}
+                <Icon name="right" size={16} />
+              </Link>
+            }
+          />
+          <div className={cx(CARD, 'overflow-x-auto')}>
+            <table className="w-full min-w-150 border-collapse text-14">
               <thead>
-                <tr>
-                  <th scope="col" className={TH}>
-                    Control
-                  </th>
-                  <th scope="col" title="Test of Design" className={TH}>
-                    ToD · design
-                  </th>
-                  <th scope="col" title="Test of Operating Effectiveness" className={TH}>
-                    ToE · operation
-                  </th>
-                  <th scope="col" className={TH}>
-                    Finding
-                  </th>
+                <tr className="bg-[#F5F8FD]">
+                  {['Control', 'ToD', 'ToE', 'Matriks Defisiensi'].map((h, i) => (
+                    <th
+                      key={h}
+                      scope="col"
+                      title={i === 1 ? 'Test of Design' : i === 2 ? 'Test of Operating Effectiveness' : undefined}
+                      className="py-2.5 px-4 text-start text-12 font-medium text-gray-700 border-b border-[#E2E8F0]"
+                    >
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {testing.controls.map((c) => (
-                  <tr key={`${c.kkpa}-${c.id}`}>
-                    <td className={cx(TD, 'pl-0')}>
-                      <Link
-                        href={`/icofr/kkpa/${c.kkpa}`}
-                        className={({ isHovered, isFocusVisible }) =>
-                          cx(
-                            'font-semibold no-underline outline-none rounded-sm',
-                            isHovered ? 'text-brand-600' : 'text-ink',
-                            isFocusVisible && 'shadow-focus',
-                          )
-                        }
-                      >
-                        {c.id}
-                      </Link>
-                      <div className="text-12 leading-[18px] text-gray-700 max-w-75">{c.name}</div>
+                {testing.rows.map((r) => (
+                  <tr key={r.ctl} className="border-b border-[#EEF2F7] last:border-b-0">
+                    <th scope="row" className="py-2.5 px-4 text-start font-normal">
+                      <b className="font-semibold">{r.ctl}</b>
+                      <div className="text-12 leading-[18px] text-gray-700 max-w-90">{r.name}</div>
+                    </th>
+                    <td className="py-2.5 px-4">
+                      <ResultCell k={r.tod} />
                     </td>
-                    <td className={TD}>
-                      <ResultCell v={c.tod} />
+                    <td className="py-2.5 px-4">
+                      <ResultCell k={r.toe} />
                     </td>
-                    <td className={TD}>
-                      <ResultCell v={c.toe} />
-                    </td>
-                    <td className={cx(TD, 'text-12 leading-[18px] font-medium')}>{c.findings.join(', ')}</td>
+                    <td className="py-2.5 px-4 text-12 font-medium tabular-nums">{r.findings.join(', ') || '–'}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        ) : (
-          <p className="m-0 text-gray-700">No tests yet.</p>
-        )}
-        {testing?.first && (
-          <ArrowLink href={`/icofr/kkpa/${testing.first.id}`}>Open working paper {testing.first.nomor}</ArrowLink>
-        )}
-      </section>
-
-      <div className="grid grid-cols-[repeat(2,_minmax(0,_1fr))] max-[900px]:grid-cols-[minmax(0,_1fr)] gap-4 items-stretch">
-        <section aria-label="Findings by severity" className={cx(SECTION, 'h-full [box-sizing:border-box]')}>
-          <div className={SECTION_HEAD}>
-            <h2 className={SECTION_TITLE}>Findings by severity</h2>
-          </div>
-          <div
-            className={cx(
-              'flex items-center gap-3 py-3 px-4 rounded-xl',
-              sev.top === 'MW'
-                ? 'bg-red-25 text-red-700'
-                : sev.top === 'SD'
-                  ? 'bg-amber-25 text-amber-600'
-                  : sev.top
-                    ? 'bg-brand-100 text-brand-700'
-                    : 'bg-canvas text-ink',
-            )}
-          >
-            <Icon name="nv-gauge" size={20} />
-            <span className="flex flex-col">
-              <span className="text-14 leading-[20px] font-medium text-gray-700">Highest level, PTD</span>
-              <b className="text-16 leading-[24px] font-semibold">{sev.top ? LEVEL_LABEL[sev.top] : 'Not concluded yet'}</b>
-            </span>
-          </div>
-          <div className="flex flex-col">
-            {sev.list.map((f) => (
-              <Link
-                key={f.id}
-                href={`/icofr/kkpt/${f.id}`}
-                className={({ isHovered, isFocusVisible }) =>
-                  cx(
-                    'flex flex-col gap-2 py-3 px-0 border-t border-t-line no-underline outline-none',
-                    isHovered ? 'text-brand-600' : 'text-gray-700',
-                    isFocusVisible && 'shadow-focus',
-                  )
-                }
-              >
-                <span className="flex items-center gap-3">
-                  <span role="img" aria-label={f.title} className="inline-flex gap-0.5">
-                    {[1, 2, 3].map((n) => (
-                      <i key={n} className={cx('w-5 h-2 rounded-full', n <= f.rank ? 'bg-ink' : 'bg-line-strong')} />
-                    ))}
-                  </span>
-                  <b className="[flex:auto] font-semibold text-ink">{f.title}</b>
-                  <StatusPill label={f.status} />
-                </span>
-                <span>
-                  <b className="font-semibold text-ink">{f.id}</b> {f.name}
-                </span>
-              </Link>
-            ))}
-          </div>
         </section>
-
-        {timeline && (
-          <section aria-label="Remediation deadlines" className={cx(SECTION, 'h-full [box-sizing:border-box]')}>
-            <div className={SECTION_HEAD}>
-              <h2 className={SECTION_TITLE}>Remediation deadlines</h2>
-              <span className="text-12 leading-[18px] text-gray-700">{timeline.meta}</span>
-            </div>
-            <div aria-hidden className="flex">
-              {timeline.axis.map((m) => (
-                <span key={m} className="text-14 leading-[20px] font-medium text-gray-700 [flex:auto]">
-                  {m}
-                </span>
-              ))}
-            </div>
-            <div className="flex flex-col gap-4">
-              {timeline.plans.map((p) => (
-                <Link
-                  key={p.id}
-                  href={p.href}
-                  className={({ isHovered, isFocusVisible }) =>
-                    cx(
-                      'flex flex-col gap-2 no-underline outline-none rounded-sm',
-                      isHovered ? 'text-brand-600' : 'text-ink',
-                      isFocusVisible && 'shadow-focus',
-                    )
-                  }
-                >
-                  <span className={cx('relative h-2 rounded-full bg-line', BAR[p.kind])}>
-                    <i
-                      className="absolute left-0 top-0 h-2 rounded-full bg-[color:var(--bar)]"
-                      style={{ width: `${p.pos.toFixed(1)}%` }}
-                    />
-                    <b
-                      className="absolute -top-1 -ml-2 w-4 h-4 [box-sizing:border-box] rounded-full bg-white border-4 border-[color:var(--bar)]"
-                      style={{ left: `${p.pos.toFixed(1)}%` }}
-                    />
-                  </span>
-                  <span className="flex flex-wrap items-center gap-[4px_12px]">
-                    <span className="[flex:280px] min-w-0 flex flex-col">
-                      <b>{p.name}</b>
-                      <small className="text-12 leading-[18px] text-gray-700">{p.sub}</small>
-                    </span>
-                    <span className="text-12 leading-[18px] font-medium text-ink">{p.due}</span>
-                    <StatusPill label={p.status} />
-                  </span>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
+      )}
     </div>
   )
 }

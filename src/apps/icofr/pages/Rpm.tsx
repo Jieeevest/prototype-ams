@@ -65,7 +65,6 @@ export function RpmList() {
   }
   return (
     <ListPage
-      kicker="3 · Follow-up"
       title="Recommendations & Action Plans"
       sub={
         <>

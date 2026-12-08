@@ -7,12 +7,12 @@ export interface NavItem {
   icon: string
   meaning: string
   picker?: ReactNode
+  badge?: number
   children?: NavItem[]
 }
 
 export interface NavSection {
   title: string
-  step?: number
   picker?: ReactNode
   items: NavItem[]
 }

@@ -172,7 +172,7 @@ export function InfoStep({ pat, projects, edit, draft }: Pick<StepProps, 'pat' |
             sub={<StatusPill label={pat.status} size="sm" />}
           />
           <InfoTile icon="calendar" label="Periode" value={pat.period || String(pat.year)} sub={`Tahun ${pat.year}`} />
-          <InfoTile icon="workflow" label="Metode" value={pat.method} sub={`${pat.themes.length} tema · ${projects.length} project MAPA`} />
+          <InfoTile icon="workflow" label="Metode" value={pat.method} sub={`${pat.themes.length} tema, ${projects.length} project MAPA`} />
           <InfoTile icon="chart" label="Anggaran" value={money(budget)} sub="From the project MAPAs" />
         </InfoTiles>
         <InfoPair>
@@ -215,7 +215,7 @@ export function ObjectsStep({ pat, edit, lookups, setDialog }: Pick<StepProps, '
               <>
                 <b>{o.kind === 'bp' ? lookups.businessProcess(o.ref) : lookups.itAsset(o.ref)}</b>
                 {' '}
-                <MutedText>{o.kind === 'bp' ? 'Business Process' : 'IT Asset'} · {o.ref}</MutedText>
+                <MutedText>{o.kind === 'bp' ? 'Business Process' : 'IT Asset'} {o.ref}</MutedText>
               </>
             ),
           },
@@ -262,7 +262,7 @@ export function ObjectsStep({ pat, edit, lookups, setDialog }: Pick<StepProps, '
           },
           {
             id: 'act',
-            header: '',
+            header: 'Aksi',
             align: 'end',
             cell: (o) =>
               edit && o.inScope && (
@@ -420,7 +420,7 @@ export function ProjectsStep({
           {projects.map((p) => (
             <Section
               key={p.id}
-              title={`${p.nomor} · ${p.name}`}
+              title={`${p.nomor}: ${p.name}`}
               actions={
                 role === 'HOA' &&
                 canSubmit(d, 'patMapa', p as PatProject & WfRecord) && (
@@ -503,7 +503,7 @@ export function ManningStep({ d, pat, projects }: Pick<StepProps, 'd' | 'pat' | 
           />
         </Section>
         {rows.map((r) => (
-          <Section key={r.project.id} title={`Kontrol dalam lingkup · ${r.project.name}`}>
+          <Section key={r.project.id} title={`Kontrol dalam lingkup: ${r.project.name}`}>
             <DataTable
               label={`Kontrol ${r.project.name}`}
               rowKey={(c) => c.id}

@@ -96,7 +96,7 @@ const nomorField: Field = {
   label: 'Nomor',
   kind: 'text',
   auto: true,
-  view: (rec) => `${text(rec.nomor) || '-'} · otomatis`,
+  view: (rec) => `${text(rec.nomor) || '-'} (otomatis)`,
 }
 
 const codeField = (label = 'Kode'): Field => ({ k: 'id', label, kind: 'text', auto: true })
@@ -221,8 +221,8 @@ function buildEntities(): Record<string, ItEntity> {
             selectField('resLikelihood', 'Residual Likelihood', RISK_SCALE, { ext: true, required: true }),
             selectField('resImpact', 'Residual Impact', RISK_SCALE, { ext: true, required: true }),
             { k: 'resJust', label: 'Justifikasi Residual', kind: 'area', full: true, ext: true, required: true },
-            autoField('inherentRisk', 'Inherent Risk', (rec) => `${dash(rec.inherentRisk)} · ilustrasi`),
-            autoField('residualRisk', 'Residual Risk', (rec) => `${dash(rec.residualRisk)} · ilustrasi`),
+            autoField('inherentRisk', 'Inherent Risk', (rec) => `${dash(rec.inherentRisk)} (ilustrasi)`),
+            autoField('residualRisk', 'Residual Risk', (rec) => `${dash(rec.residualRisk)} (ilustrasi)`),
           ],
         },
         {
@@ -276,7 +276,7 @@ function buildEntities(): Record<string, ItEntity> {
             { k: 'docs', label: 'Dokumen Kontrol', kind: 'area', full: true },
             { k: 'minutes', label: 'Durasi Pengujian per Sampel (menit)', kind: 'number' },
             autoField('minutesSys', 'Durasi per Sampel oleh Sistem (menit)', (rec) =>
-              rec.minutesSys ? `${text(rec.minutesSys)} · dari KKPA` : 'Belum ada pengujian',
+              rec.minutesSys ? `${text(rec.minutesSys)} (dari KKPA)` : 'Belum ada pengujian',
             ),
           ],
         },

@@ -65,7 +65,7 @@ export function monitoringReport(monitorings: Monitoring[]) {
   const rows: MonitoringRow[] = [
     ...MONITORING_SUBS.map((sub, i) => {
       const count = monitorings.filter((m) => m.kategori === 'Dalam Pemantauan' && m.sub === sub).length
-      return { no: `1.${i + 1}`, label: `Dalam Pemantauan · ${sub}`, count, pct: pct(count) }
+      return { no: `1.${i + 1}`, label: `Dalam Pemantauan (${sub})`, count, pct: pct(count) }
     }),
     ...['Memadai', 'Tidak Memadai'].map((kategori, i) => {
       const count = monitorings.filter((m) => m.kategori === kategori).length

@@ -2,7 +2,7 @@ import { pushHistory } from '../../../../lib/workflow'
 import type { GanttPhase } from '../../../../components/plan/Gantt'
 import { store, type Data } from '../../data'
 import type { Control, KkpaKke, Mapa, MapaControl, MapaManningInput, MapaObject, Pat, PatProject, Risk, UnitKerja } from '../../data/types'
-import { controlLevels, emptyPopulation, manningTotals, sampleSize, setOutOfScope, stepState } from '../../lookups'
+import { controlLevels, emptyPopulation, setOutOfScope, stepState } from '../../lookups'
 
 export const MILESTONES = [
   'Penyusunan MAPA',
@@ -192,24 +192,6 @@ export function scheduleErrors(schedule: Mapa['schedule'], today: string, year: 
   )
 }
 
-export function manningPlan(controls: MapaControl[], catalog: Control[], input: MapaManningInput) {
-  const rows = controls
-    .filter((c) => c.inScope)
-    .map((c) => {
-      const ctl = (catalog.find((x) => x.id === c.id) ?? { id: c.id }) as Control
-      return {
-        id: c.id,
-        freq: String(ctl.freq ?? '-'),
-        level: c.level,
-        samples: sampleSize(ctl, c.level),
-        minutes: Number(ctl.minutes ?? 20),
-      }
-    })
-  const totals = manningTotals(rows, input.planningDays)
-  const people = (share: number) => (input.target > 0 ? Math.ceil(((share / 100) * totals.manhours) / (input.target * 8)) : 0)
-  return { ...totals, rows, people: { ma: people(input.ma), kta: people(input.kta), ata: people(input.ata) } }
-}
-
 export function pickKkpaGroup(controls: MapaControl[], picked: string[]) {
   const list = controls.filter((c) => picked.includes(c.id))
   if (!list.length) throw Error('Pick at least one control.')
@@ -224,7 +206,7 @@ export function pickKkpaGroup(controls: MapaControl[], picked: string[]) {
 export function submitErrors(m: Mapa, today: string) {
   const inScope = m.controls.filter((c) => c.inScope)
   const errors: string[] = []
-  if (!inScope.length) errors.push('No control is in scope. Generate the controls.')
+  if (!inScope.length) errors.push('No control is in scope. Add an object in Objek Audit.')
   const noAuditor = inScope.filter((c) => !c.auditor).length
   if (noAuditor) errors.push(`${noAuditor} controls in scope have no auditor.`)
   const noKkpa = inScope.filter((c) => !c.kkpa).length
@@ -242,10 +224,13 @@ export function stepStates(m: Mapa, today: string, homogeneityCount: number) {
   return {
     info: stepState(!!(m.name.trim() && m.background.trim() && m.objectives.trim() && m.sources.trim())),
     obj: stepState(m.objects.some((o) => o.inScope) && !!m.scopeAnalysis.trim()),
-    ctl: stepState(inScope.length > 0 && inScope.every((c) => c.auditor)),
+    ctl: stepState(inScope.length > 0),
     hom: stepState(!!m.homogeneity.trim(), homogeneityCount > 0),
-    team: stepState(m.atas.length > 0 && !errors.length, scheduled && errors.length > 0),
-    res: stepState(m.budget.reduce((sum, b) => sum + b.jumlah, 0) > 0, m.budget.some((b) => b.jumlah < 0)),
+    team: stepState(m.atas.length > 0 && inScope.length > 0 && inScope.every((c) => c.auditor), m.atas.length > 0 && inScope.some((c) => !c.auditor)),
+    res: stepState(
+      m.budget.reduce((sum, b) => sum + b.jumlah, 0) > 0 && !errors.length,
+      (scheduled && errors.length > 0) || m.budget.some((b) => b.jumlah < 0),
+    ),
     kkpa: stepState(inScope.length > 0 && inScope.every((c) => c.kkpa)),
     meet: stepState(!!m.entrance.approvedBy),
   }

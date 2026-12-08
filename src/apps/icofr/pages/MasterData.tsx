@@ -52,7 +52,7 @@ function LibraryTab({ d }: { d: Data }) {
           onChange={(e) => r(String(e ?? ''))}
         />
       </div>
-      <Section title={`Process Summary · ${n}`}>
+      <Section title={`Process Summary (${n})`}>
         {o
           ? (
             <FieldGrid

@@ -75,7 +75,7 @@ export function RpmDialog({ kkpt, req, onClose }: { kkpt: Kkpt; req: RpmDialogRe
   return (
     <Dialog
       isOpen
-      title={`${heading} · ${req.ap.nomor}`}
+      title={`${heading}: ${req.ap.nomor}`}
       onOpenChange={(open) => !open && onClose()}
       footer={(close) => (
         <><Button variant="secondary" onPress={close}>Cancel</Button><Button isDisabled={!valid} onPress={create}>Create</Button></>

@@ -1,9 +1,9 @@
 import { useState } from 'react'
+import type { Key } from 'react-aria-components'
 import { Button } from '../../../../components/ui/Button'
 import { DataTable, Muted } from '../../../../components/ui/DataTable'
 import { MutedText } from '../../../../components/ui/Detail'
 import { FormGrid, FormSection } from '../../../../components/ui/FormSection'
-import { Icon } from '../../../../components/ui/Icon'
 import { InlineSelect } from '../../../../components/ui/InlineSelect'
 import { Section } from '../../../../components/ui/Panels'
 import { StatusPill } from '../../../../components/ui/StatusPill'
@@ -79,6 +79,8 @@ export function MapaSegmentStatus({ m }: { m: Mapa }) {
   const d = useData()
   const nm = names(d)
   const [editing, setEditing] = useState<string>()
+  const [picked, setPicked] = useState<Key[]>([])
+  const [bulkStatus, setBulkStatus] = useState<string[]>()
   const canEdit = ['KTA', 'ATA'].includes(currentRole(d)) && m.status === 'Approved'
   const inScope = m.controls.filter((c) => c.scope === 'In Scope')
   const segmentOf = (ctl: string) => controlLineage(d, ctl).bc?.name ?? '-'
@@ -90,6 +92,14 @@ export function MapaSegmentStatus({ m }: { m: Mapa }) {
         control.work = work
         pushHistory(data, mapa, 'Status pekerjaan kertas kerja', `${ctl}: ${work}`)
       }
+    })
+  const setWorkMany = (ctls: string[], work: string) =>
+    updateMapa(m.id, (mapa, data) => {
+      const done = mapa.controls.filter((c) => ctls.includes(c.ctl))
+      done.forEach((c) => {
+        c.work = work
+      })
+      pushHistory(data, mapa, 'Status pekerjaan kertas kerja', `${done.map((c) => c.ctl).join(', ')}: ${work}`)
     })
   const complete = inScope.filter((c) => c.pop?.lengkap === 'Ya').length
   const dash = <span className="text-gray-500">-</span>
@@ -106,7 +116,7 @@ export function MapaSegmentStatus({ m }: { m: Mapa }) {
                   <span className="flex flex-col min-w-0">
                     <b className="text-14 leading-[20px] font-semibold text-ink">{cycle}</b>
                     <span className="text-12 leading-[18px] text-gray-700">
-                      {unit && unit !== '-' ? `${unit} · ` : ''}
+                      {unit && unit !== '-' ? `${unit}, ` : ''}
                       {seg.total} {seg.total === 1 ? 'control' : 'controls'}
                     </span>
                   </span>
@@ -139,17 +149,29 @@ export function MapaSegmentStatus({ m }: { m: Mapa }) {
           rows={inScope}
           rowKey={(c) => c.ctl}
           empty="No In Scope control yet."
+          searchText={(c) => `${c.ctl} ${c.auditor ? nm.user(c.auditor) : ''} ${c.work ?? WORK_STATES[0]}`}
+          searchLabel="Search control, auditor or status"
+          pageSize={25}
+          noun={['control', 'controls']}
+          selection={canEdit ? { selected: picked, onChange: setPicked } : undefined}
+          bulk={(keys) => (
+            <Button size="sm" variant="secondary" onPress={() => setBulkStatus(keys.map(String))}>
+              Set status
+            </Button>
+          )}
           columns={[
             {
               id: 'ctl',
               header: 'Kontrol',
               isRowHeader: true,
+              sortValue: (c) => c.ctl,
               cell: (c) => <b className="font-semibold whitespace-nowrap">{c.ctl}</b>,
             },
-            { id: 'aud', header: 'Auditor', cell: (c) => (c.auditor ? nm.user(c.auditor) : dash) },
+            { id: 'aud', header: 'Auditor', sortValue: (c) => (c.auditor ? nm.user(c.auditor) : ''), cell: (c) => (c.auditor ? nm.user(c.auditor) : dash) },
             {
               id: 'st',
               header: 'Status Pekerjaan',
+              sortValue: (c) => c.work ?? WORK_STATES[0],
               cell: (c) => {
                 const work = c.work ?? WORK_STATES[0]
                 return canEdit ? (
@@ -186,11 +208,17 @@ export function MapaSegmentStatus({ m }: { m: Mapa }) {
           rows={inScope}
           rowKey={(c) => c.ctl}
           empty="No In Scope control yet."
+          searchText={(c) => `${c.ctl} ${c.pop?.sumber ?? ''}`}
+          searchLabel="Search control or source"
+          pageSize={25}
+          noun={['control', 'controls']}
+          rowActions={canEdit ? (c) => [{ id: 'edit', label: 'Ubah', onAction: () => setEditing(c.ctl) }] : undefined}
           columns={[
             {
               id: 'ctl',
               header: 'Kontrol',
               isRowHeader: true,
+              sortValue: (c) => c.ctl,
               cell: (c) => (
                 <>
                   <b className="font-semibold whitespace-nowrap">{c.ctl}</b>
@@ -222,33 +250,45 @@ export function MapaSegmentStatus({ m }: { m: Mapa }) {
               cell: (c) => (c.pop?.selisih ? <b className="text-red-700 font-semibold">{c.pop.selisih}</b> : (c.pop?.selisih ?? dash)),
             },
             { id: 'note', header: 'Observasi', cell: (c) => c.pop?.catatan || dash },
-            ...(canEdit
-              ? [
-                  {
-                    id: 'act',
-                    header: (
-                      <span className="absolute w-px h-px overflow-hidden [clip:rect(0_0_0_0)] whitespace-nowrap">Action</span>
-                    ),
-                    align: 'end' as const,
-                    cell: (c: Mapa['controls'][number]) => (
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        icon={<Icon name="edit" size={16} />}
-                        onPress={() => setEditing(c.ctl)}
-                        aria-label={`Ubah ${c.ctl}`}
-                      >
-                        Ubah
-                      </Button>
-                    ),
-                  },
-                ]
-              : []),
           ]}
         />
       </Section>
+      {bulkStatus && (
+        <BulkStatusDialog
+          ctls={bulkStatus}
+          onClose={(work) => {
+            if (work) {
+              setWorkMany(bulkStatus, work)
+              setPicked([])
+            }
+            setBulkStatus(undefined)
+          }}
+        />
+      )}
       {editing && <PopulationDialog m={m} ctl={editing} onClose={() => setEditing(undefined)} />}
     </>
+  )
+}
+
+function BulkStatusDialog({ ctls, onClose }: { ctls: string[]; onClose: (work?: string) => void }) {
+  const [work, setWork] = useState(WORK_STATES[0])
+  return (
+    <StepDialog
+      title="Set status"
+      onClose={() => onClose()}
+      action={`Set ${ctls.length} control${ctls.length === 1 ? '' : 's'}`}
+      onAction={() => onClose(work)}
+    >
+      <ChoiceSelect label="Status Pekerjaan" value={work} onChange={setWork} options={WORK_STATES} />
+      <DataTable
+        label="Kontrol yang diubah"
+        rowKey={(c) => c}
+        rows={ctls}
+        pageSize={10}
+        noun={['control', 'controls']}
+        columns={[{ id: 'ctl', header: 'Kontrol', isRowHeader: true, cell: (c) => c }]}
+      />
+    </StepDialog>
   )
 }
 
@@ -286,7 +326,7 @@ function PopulationDialog({ m, ctl, onClose }: { m: Mapa; ctl: string; onClose: 
       }
     >
       <div className="@container/section flex flex-col min-w-0">
-        <FormSection title="Sumber populasi" description="Asal data populasi dan status permintaannya.">
+        <FormSection title="Sumber populasi">
           <FormGrid>
             <ChoiceSelect label="Sumber Populasi" value={form.sumber} onChange={field('sumber')} options={POPULATION_SOURCES} />
             <ChoiceSelect
@@ -297,7 +337,7 @@ function PopulationDialog({ m, ctl, onClose }: { m: Mapa; ctl: string; onClose: 
             />
           </FormGrid>
         </FormSection>
-        <FormSection title="Kelengkapan" description="Hasil pencocokan populasi dengan sumbernya.">
+        <FormSection title="Kelengkapan">
           <FormGrid>
             <ChoiceSelect label="Kelengkapan Terjamin" value={form.lengkap} onChange={field('lengkap')} options={['Ya', 'Belum', 'Tidak']} />
             <span className="max-[900px]:hidden" />

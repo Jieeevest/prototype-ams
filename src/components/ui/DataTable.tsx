@@ -1,6 +1,23 @@
-import type { ReactNode } from 'react'
-import { Cell, Column, Row, Table, TableBody, TableHeader, type Key, type TableProps } from 'react-aria-components'
+import { useState, type ReactNode } from 'react'
+import {
+  Button as AriaButton,
+  Cell,
+  Column,
+  Menu,
+  MenuItem,
+  MenuTrigger,
+  Popover,
+  Row,
+  Table,
+  TableBody,
+  TableHeader,
+  type Key,
+  type SortDescriptor,
+  type TableProps,
+} from 'react-aria-components'
 import { cx } from '../../lib/cx'
+import { Pager } from '../list/parts'
+import { Button } from './Button'
 import { Checkbox } from './Checkbox'
 import { Icon } from './Icon'
 
@@ -12,6 +29,21 @@ export interface TableColumn<T> {
   nowrap?: boolean
   isRowHeader?: boolean
   allowsSorting?: boolean
+  sortValue?: (row: T) => string | number
+}
+
+export interface RowAction {
+  id: string
+  label: string
+  danger?: boolean
+  disabledReason?: string
+  onAction: () => void
+}
+
+export interface TableSelection<T> {
+  selected: Key[]
+  onChange: (keys: Key[]) => void
+  disabledReason?: (row: T) => string | undefined
 }
 
 interface DataTableProps<T> extends Omit<TableProps, 'children' | 'className'> {
@@ -23,13 +55,217 @@ interface DataTableProps<T> extends Omit<TableProps, 'children' | 'className'> {
   rowHref?: (row: T) => string | undefined
   framed?: boolean
   footer?: ReactNode
+  searchText?: (row: T) => string
+  searchLabel?: string
+  pageSize?: number
+  noun?: [string, string]
+  selection?: TableSelection<T>
+  bulk?: (keys: Key[]) => ReactNode
+  rowActions?: (row: T) => RowAction[]
 }
 
 const FOCUS = 'shadow-[inset_0_0_0_2px_var(--color-brand-600)]'
 const TH_DIVIDER =
   '[background-image:linear-gradient(var(--color-line-strong),var(--color-line-strong))] [background-size:1px_20px] [background-position:100%] [background-repeat:no-repeat]'
 
+const compare = (a: string | number, b: string | number) =>
+  typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), 'id', { numeric: true, sensitivity: 'base' })
+
 export function DataTable<T>({
+  label,
+  columns,
+  rows,
+  rowKey,
+  searchText,
+  searchLabel,
+  pageSize,
+  noun = ['row', 'rows'],
+  selection,
+  bulk,
+  rowActions,
+  footer,
+  ...rest
+}: DataTableProps<T>) {
+  const [q, setQ] = useState('')
+  const [sort, setSort] = useState<SortDescriptor | undefined>()
+  const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const found = searchText && terms.length ? rows.filter((r) => terms.every((t) => searchText(r).toLowerCase().includes(t))) : rows
+  const sortCol = sort && columns.find((c) => c.id === sort.column)?.sortValue
+  const sorted = sortCol
+    ? [...found].sort((a, b) => compare(sortCol(a), sortCol(b)) * (sort?.direction === 'descending' ? -1 : 1))
+    : found
+
+  const keyOf = rowKey
+  const selectable = selection ? sorted.filter((r) => !selection.disabledReason?.(r)) : []
+  const picked = selection ? selection.selected.filter((k) => rows.some((r) => keyOf(r) === k)) : []
+  const pickedHere = selectable.filter((r) => picked.includes(keyOf(r))).length
+  const toggleAll = (on: boolean) => {
+    if (!selection) return
+    const here = selectable.map(keyOf)
+    selection.onChange(on ? [...new Set([...picked, ...here])] : picked.filter((k) => !here.includes(k)))
+  }
+  const cols: TableColumn<T>[] = [
+    ...(selection
+      ? [
+          {
+            id: '__pick',
+            header: (
+              <Checkbox
+                slot={null}
+                aria-label={terms.length ? `Select all ${selectable.length} matching` : `Select all ${selectable.length}`}
+                isSelected={selectable.length > 0 && pickedHere === selectable.length}
+                isIndeterminate={pickedHere > 0 && pickedHere < selectable.length}
+                isDisabled={!selectable.length}
+                onChange={toggleAll}
+              />
+            ),
+            cell: (r: T) => {
+              const k = keyOf(r)
+              const why = selection.disabledReason?.(r)
+              return (
+                <span title={why}>
+                  <Checkbox
+                    slot={null}
+                    aria-label={`Select ${String(k)}`}
+                    isDisabled={!!why}
+                    isSelected={picked.includes(k)}
+                    onChange={(on) => selection.onChange(on ? [...picked, k] : picked.filter((x) => x !== k))}
+                  />
+                </span>
+              )
+            },
+          },
+        ]
+      : []),
+    ...columns.map((c, i) => ({
+      ...c,
+      isRowHeader: c.isRowHeader ?? (i === 0 && !columns.some((x) => x.isRowHeader)),
+      allowsSorting: c.allowsSorting ?? !!c.sortValue,
+    })),
+    ...(rowActions
+      ? [{ id: '__actions', header: 'Aksi', cell: (r: T) => <RowMenu actions={rowActions(r)} /> }]
+      : []),
+  ]
+
+  const toolbar = (searchText || (selection && picked.length > 0)) && (
+    <div className="flex flex-col gap-2">
+      {searchText && (
+        <div className="flex flex-wrap items-center gap-2">
+          <label className="flex-1 min-w-50 max-w-100 flex items-center gap-2 h-8 py-0 px-3 rounded-lg bg-white text-gray-700 shadow-[inset_0_0_0_1px_var(--color-line-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--color-brand-300)]">
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              aria-label={searchLabel ?? `Search ${label}`}
+              placeholder={searchLabel ?? 'Search'}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              className="flex-1 min-w-0 h-full p-0 border-0 bg-transparent font-sans text-14 text-ink outline-none placeholder:text-gray-700"
+            />
+          </label>
+          {terms.length > 0 && (
+            <span className="text-12 leading-[18px] text-gray-700 tabular-nums">
+              {found.length} of {rows.length} {rows.length === 1 ? noun[0] : noun[1]}
+            </span>
+          )}
+        </div>
+      )}
+      {selection && picked.length > 0 && (
+        <div
+          role="toolbar"
+          aria-label={`${picked.length} selected`}
+          className="sticky top-[calc(64px_+_8px)] z-10 flex flex-wrap items-center gap-2 py-2 px-3 rounded-lg bg-brand-50 shadow-[inset_0_0_0_1px_var(--color-brand-300)] font-sans"
+        >
+          <b className="text-14 leading-[20px] font-semibold text-ink tabular-nums">{picked.length} selected</b>
+          <span className="flex-1" />
+          {bulk?.(picked)}
+          <Button size="sm" variant="ghost" onPress={() => selection.onChange([])}>
+            Clear selection
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+
+  const view = (page: T[], pager?: ReactNode) => (
+    <TableView
+      {...rest}
+      label={label}
+      columns={cols}
+      rows={page}
+      rowKey={rowKey}
+      sortDescriptor={rest.sortDescriptor ?? sort}
+      onSortChange={rest.onSortChange ?? setSort}
+      footer={pager || footer ? (
+        <>
+          {footer}
+          {pager}
+        </>
+      ) : undefined}
+    />
+  )
+  const body = pageSize ? (
+    <Pager rows={sorted} noun={noun} initialSize={pageSize} resetKey={q}>
+      {(page, pager) => view(page, sorted.length > 10 ? pager : undefined)}
+    </Pager>
+  ) : (
+    view(sorted)
+  )
+  if (!toolbar) return body
+  return (
+    <div className="flex flex-col gap-2 min-w-0">
+      {toolbar}
+      {body}
+    </div>
+  )
+}
+
+export function RowMenu({ actions }: { actions: RowAction[] }) {
+  if (!actions.length) return null
+  return (
+    <MenuTrigger>
+      <AriaButton
+        aria-label="Row actions"
+        className={({ isHovered, isFocusVisible, isPressed }) =>
+          cx(
+            'grid place-items-center w-8 h-8 p-0 border-0 rounded-lg text-gray-700 cursor-pointer outline-none',
+            isHovered || isPressed ? 'bg-canvas' : 'bg-transparent',
+            isFocusVisible && 'shadow-focus',
+          )
+        }
+      >
+        <Icon name="more" size={18} />
+      </AriaButton>
+      <Popover placement="bottom end" offset={4} className="min-w-50 max-w-80 bg-white border border-line-strong rounded-xl shadow-pop outline-none">
+        <Menu
+          aria-label="Row actions"
+          disabledKeys={actions.filter((a) => a.disabledReason).map((a) => a.id)}
+          onAction={(key) => actions.find((a) => a.id === key)?.onAction()}
+          className="flex flex-col p-1 font-sans outline-none"
+        >
+          {actions.map((a) => (
+            <MenuItem
+              key={a.id}
+              id={a.id}
+              textValue={a.label}
+              className={({ isFocused, isDisabled }) =>
+                cx(
+                  'flex flex-col py-1.5 px-2 rounded-lg text-14 leading-[20px] outline-none',
+                  isDisabled ? 'text-gray-500 cursor-not-allowed' : cx('cursor-pointer', a.danger ? 'text-red-700' : 'text-ink'),
+                  isFocused && 'bg-canvas',
+                )
+              }
+            >
+              {a.label}
+              {a.disabledReason && <span className="text-12 leading-[18px] text-gray-700">{a.disabledReason}</span>}
+            </MenuItem>
+          ))}
+        </Menu>
+      </Popover>
+    </MenuTrigger>
+  )
+}
+
+function TableView<T>({
   label,
   columns,
   rows,
@@ -40,7 +276,7 @@ export function DataTable<T>({
   framed,
   footer,
   ...rest
-}: DataTableProps<T>) {
+}: Omit<DataTableProps<T>, 'searchText' | 'searchLabel' | 'pageSize' | 'noun' | 'selection' | 'bulk' | 'rowActions'>) {
   const items = rows.map((row) => ({ id: rowKey(row), row }))
   const headerId = columns.some((c) => c.isRowHeader) ? undefined : columns[0]?.id
   const firstId = items[0]?.id
@@ -71,6 +307,8 @@ export function DataTable<T>({
                   framed ? 'bg-transparent py-3' : 'bg-white pt-3 pb-2 border-b border-line',
                   framed && col.id !== lastCol && TH_DIVIDER,
                   col.align === 'end' ? 'text-end' : 'text-start',
+                  (col.id === '__pick' || col.id === '__actions') && 'w-10',
+                  col.allowsSorting && 'cursor-pointer',
                   isFocusVisible && FOCUS,
                 )
               }
@@ -135,7 +373,15 @@ export function DataTable<T>({
       </Table>
     </div>
   )
-  if (!framed) return table
+  if (!framed)
+    return footer ? (
+      <div className="flex flex-col">
+        {table}
+        <div className="flex items-center flex-wrap gap-3 pt-3 border-t border-line text-14 leading-[20px] text-gray-700">{footer}</div>
+      </div>
+    ) : (
+      table
+    )
   return (
     <div className="overflow-hidden bg-gray-25 border border-line rounded-xl shadow-card">
       {table}

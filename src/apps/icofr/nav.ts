@@ -1,17 +1,16 @@
 import type { ReactNode } from 'react'
 import type { NavSection } from '../../components/shell/nav'
 
-export const navFor = (projectKind?: string, picker?: ReactNode): NavSection[] => [
+export const navFor = (projectKind?: string, picker?: ReactNode, badges: Record<string, number> = {}): NavSection[] => [
   {
     title: 'Workspace',
     items: [
       { href: '/icofr/dashboard', label: 'Dashboard', icon: 'nv-dash', meaning: 'Cycle overview' },
-      { href: '/icofr/inbox', label: 'My Approvals', icon: 'nv-approve', meaning: 'Waiting for you' },
+      { href: '/icofr/inbox', label: 'My Approvals', icon: 'nv-approve', meaning: 'Waiting for you', badge: badges.inbox },
     ],
   },
   {
     title: 'Planning',
-    step: 1,
     items: [
       { href: '/icofr/au', label: 'Audit Universe', icon: 'nv-universe', meaning: 'Auditable cycles' },
       { href: '/icofr/scoping', label: 'Scoping Evaluation', icon: 'scale', meaning: 'Lini 2 scoping review' },
@@ -20,14 +19,13 @@ export const navFor = (projectKind?: string, picker?: ReactNode): NavSection[] =
   },
   {
     title: 'Fieldwork',
-    step: 2,
     items: [
       {
         href: '/icofr/projects',
         label: 'EWP',
         full: 'Projects: Interim, Year-End, DCP, Special Review',
         icon: 'nv-panel',
-        meaning: 'Audit projects and their working papers',
+        meaning: 'Electronic Working Paper',
         picker,
         children: [
           { href: '/icofr/mapa', label: 'MAPA', full: 'Memorandum Analisis Perencanaan Audit', icon: 'nv-memo', meaning: 'Planning memo' },
@@ -35,16 +33,11 @@ export const navFor = (projectKind?: string, picker?: ReactNode): NavSection[] =
           { href: '/icofr/kkpa', label: 'KKPA', full: 'Kertas Kerja Pelaksanaan Audit', icon: 'nv-test', meaning: 'Control testing' },
           { href: '/icofr/kkpt', label: 'Matriks Defisiensi', full: 'Matriks Defisiensi dan RPM', icon: 'nv-finding', meaning: 'Deficiency matrix and RPM' },
           ...(!projectKind || projectKind === 'Year-End'
-            ? [{ href: '/icofr/ptd', label: 'PTD', full: 'Penentuan Tingkat Defisiensi', icon: 'nv-gauge', meaning: 'Severity rating' }]
+            ? [{ href: '/icofr/ptd', label: 'PTD', full: 'Penentuan Tingkat Defisiensi', icon: 'flag', meaning: 'Severity rating' }]
             : []),
           { href: '/icofr/lha', label: 'LHA', full: 'Laporan Hasil Audit', icon: 'nv-report', meaning: 'Audit report' },
         ],
       },
-    ],
-  },
-  {
-    title: 'Supporting Modules',
-    items: [
       { href: '/icofr/letters', label: 'Letters', full: 'Surat Penugasan (SPA, SPPA, Daftar Permintaan Data)', icon: 'send', meaning: 'SPA, SPPA, data request' },
       { href: '/icofr/meeting', label: 'Meetings', full: 'Briefing, entrance meeting, dan rapat lain', icon: 'nv-meeting', meaning: 'Meeting minutes' },
       { href: '/icofr/exit-meeting', label: 'Exit Meeting', icon: 'users', meaning: 'Results with the auditee' },
@@ -52,10 +45,9 @@ export const navFor = (projectKind?: string, picker?: ReactNode): NavSection[] =
   },
   {
     title: 'Follow-up',
-    step: 3,
     items: [
       { href: '/icofr/rpm', label: 'Recommendations', icon: 'nv-action', meaning: 'Action plans' },
-      { href: '/icofr/rpm/monitoring', label: 'Monitoring', icon: 'nv-pulse', meaning: 'Remediation' },
+      { href: '/icofr/rpm/monitoring', label: 'Monitoring', icon: 'nv-pulse', meaning: 'Remediation', badge: badges.overdue },
       { href: '/icofr/distribusi', label: 'Distribusi LHA', full: 'Distribusi Laporan Hasil Audit', icon: 'nv-auditee', meaning: 'Report delivery' },
     ],
   },

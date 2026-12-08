@@ -12,7 +12,7 @@ import { currentRole } from '../../../../lib/store'
 import { listWorkflow, pushHistory } from '../../../../lib/workflow'
 import { store, useData } from '../../data'
 import type { PatProject } from '../../data/types'
-import { createBlocker, elapsedPercent, newMapa, themeOf } from './logic'
+import { createBlocker, elapsedPercent, generateControls, newMapa, themeOf } from './logic'
 
 export function MapaList() {
   const d = useData()
@@ -27,6 +27,7 @@ export function MapaList() {
     const id = `MAPA-IT-${pat.year}-${seq}`
     store.update((draft) => {
       const mapa = newMapa(pat, project, id, `MAPA/IT/${pat.year}/${seq}`)
+      mapa.controls = generateControls(mapa.objects, draft.risks, draft.controls, draft.unitKerja, [])
       pushHistory(draft, mapa, 'Create MAPA', `Dari ${project.nomor}`)
       draft.mapa.push(mapa)
     })

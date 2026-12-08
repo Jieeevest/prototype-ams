@@ -36,7 +36,7 @@ import { DONE_REMEDIATION } from '../workflow'
 import {
   AddRootCauseDialog,
   GenerateNdprDialog,
-  KkptDocumentDialog,
+  KkptDocument,
   RecommendationDialog,
   RemoveRootCauseDialog,
   StakeholderDialog,
@@ -58,13 +58,13 @@ import {
   type Dampak,
 } from './kkpt/scoring'
 
-type DialogReq = 'akar' | 'akarRm' | 'rek' | 'ndpr' | 'doc' | 'rcl' | { stake: string } | { ndtpr: string }
+type DialogReq = 'akar' | 'akarRm' | 'rek' | 'ndpr' | 'rcl' | { stake: string } | { ndtpr: string }
 
 const ROOT_CAUSE_ICON: Record<string, string> = { People: 'users', Process: 'workflow', System: 'server' }
 
 const SKOR_KEMUNGKINAN_OPTIONS: Array<[string, string]> = [0, 1, 2, 3, 4, 5].map((n) => [
   String(n),
-  n ? `${n} · ${levelLabel(n)}` : '0 · Tidak ada',
+  n ? `${n} (${levelLabel(n)})` : '0 (Tidak ada)',
 ])
 
 const rupiahLabel = (n?: number) => (n ? `Rp ${n.toLocaleString('id-ID')}` : '0')
@@ -72,8 +72,11 @@ const rupiahLabel = (n?: number) => (n ? `Rp ${n.toLocaleString('id-ID')}` : '0'
 const makerCheckerSigner = (d: ReturnType<typeof useData>, r: Rekomendasi) =>
   [r.makerAuditor, r.checkerAuditor, r.signerAuditor].map((u) => (u ? names(d).user(u) : '-'))
 
-const lockMessage = (status: string) =>
-  `Read only. Only the maker edits the Matriks Defisiensi, while it is New or sent back, under the role picked in the top bar. Status now ${status}.`
+const LOCK_MESSAGE = (
+  <>
+    Hanya Maker yang bisa mengubah Matriks Defisiensi saat status <b>New</b> atau <b>Need revision</b>.
+  </>
+)
 
 export function KkptList() {
   const d = useData()
@@ -198,7 +201,7 @@ export function KkptDetail() {
   const mapa = d.mapa.find((m) => m.id === kkpt.mapa)
   const dcp = kkpa?.tipePengujian === 'DCP'
   const lineage = controlLineage(d, kkpt.ctl)
-  const attrOptions: Array<[string, string]> = (lineage.ctl?.attributes ?? []).map((a) => [a.id, `${a.id} · ${a.desc}`])
+  const attrOptions: Array<[string, string]> = (lineage.ctl?.attributes ?? []).map((a) => [a.id, `${a.id}: ${a.desc}`])
   const reks = d.rekomendasi.filter((r) => r.kkpt === kkpt.id)
   const plans = d.ap.filter((a) => reks.some((r) => r.id === a.rek))
   const ndprs = d.ndpr.filter((n) => n.kkpt === kkpt.id)
@@ -499,7 +502,7 @@ export function KkptDetail() {
           icon="nv-test"
           label="Sumber temuan"
           value={testLabel(kkpt.tipeDefisiensi)}
-          sub={`${interimYe || '-'} · ${kkpt.tipeTemuan}`}
+          sub={`${interimYe || '-'}, ${kkpt.tipeTemuan}`}
         />
         <InfoTile
           icon="refresh"
@@ -687,9 +690,9 @@ export function KkptDetail() {
                   edit={edit}
                   label="Tema Defisiensi"
                   value={dr.get('tema')}
-                  options={temas.map((t) => [t.id, `${t.kode} · ${t.judul}`])}
+                  options={temas.map((t) => [t.id, `${t.kode}: ${t.judul}`])}
                   onChange={(v) => dr.set('tema', v)}
-                  view={selectedTema ? `${selectedTema.kode} · ${selectedTema.judul}` : '-'}
+                  view={selectedTema ? `${selectedTema.kode}: ${selectedTema.judul}` : '-'}
                 />
               ),
             },
@@ -718,7 +721,7 @@ export function KkptDetail() {
                   edit={edit}
                   label="Akun Terkait"
                   value={dr.get('akunTerkait')}
-                  options={d.fsli.map((f) => [f.id, `${f.id} · ${f.name}`])}
+                  options={d.fsli.map((f) => [f.id, `${f.id}: ${f.name}`])}
                   onChange={(v) => dr.set('akunTerkait', v)}
                   view={d.fsli.find((f) => f.id === kkpt.akunTerkait)?.name ?? '-'}
                 />
@@ -1148,7 +1151,6 @@ export function KkptDetail() {
             { label: 'Upload Dokumen Pendukung', full: true, value: attachments },
           ]}
         />
-        {!jenisDampak.length && <Callout>Tick a Jenis Dampak to open its fields.</Callout>}
       </Section>
       <Section title="Analisis Kemungkinan Kejadian">
         <FieldGrid
@@ -1274,7 +1276,7 @@ export function KkptDetail() {
             { id: 'sg', header: 'Signer Auditor', cell: (r) => makerCheckerSigner(d, r)[2] },
             {
               id: 'act',
-              header: '',
+              header: 'Aksi',
               cell: (r) =>
                 role === 'KTA' && (
                   <Button size="sm" variant="secondary" onPress={() => setDialog({ stake: r.id })}>
@@ -1356,7 +1358,7 @@ export function KkptDetail() {
 
   return (
     <DetailPage
-      kicker={`Matriks Defisiensi dan RPM · ${kkpt.nomor}`}
+      kicker={kkpt.nomor}
       title={kkpt.name}
       statuses={[kkpt.status, kkpt.remediasi]}
       actions={
@@ -1366,16 +1368,13 @@ export function KkptDetail() {
               Usulan pemutakhiran RCL
             </Button>
           )}
-          <Button variant="secondary" icon={<Icon name="file" size={18} />} onPress={() => setDialog('doc')}>
-            Generate Matriks Defisiensi document
-          </Button>
           {edit && <SaveDraftButton dirty={dr.dirty} onSave={save} />}
         </>
       }
     >
       <SteppedPage
         label="Matriks Defisiensi steps"
-        lock={edit ? undefined : lockMessage(kkpt.status)}
+        lock={edit ? undefined : LOCK_MESSAGE}
         approval={<WorkflowPanel coll="kkpt" rec={kkpt} title="Matriks Defisiensi dan RPM" checks={checks} />}
         steps={[
           {
@@ -1405,6 +1404,7 @@ export function KkptDetail() {
             state: reks.length ? 'done' : undefined,
             content: recommendations,
           },
+          { id: 'dokumen', label: 'Dokumen', sub: 'Preview and download', content: <KkptDocument kkpt={kkpt} /> },
           { id: 'mon', label: 'Monitoring', sub: `${ndprs.length} NDPR`, content: monitoring },
         ]}
       />
@@ -1428,7 +1428,6 @@ export function KkptDetail() {
           onClose={() => setDialog(null)}
         />
       )}
-      {dialog === 'doc' && <KkptDocumentDialog kkpt={kkpt} onClose={() => setDialog(null)} />}
       {dialog === 'rcl' && <RclDialog kkpt={kkpt} onClose={() => setDialog(null)} />}
       {dialog && typeof dialog === 'object' && 'stake' in dialog && (
         <StakeholderDialog kkpt={kkpt} rekId={dialog.stake} onClose={() => setDialog(null)} />

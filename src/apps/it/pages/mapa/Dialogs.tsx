@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '../../../../components/ui/Button'
-import { PickTable } from '../../../../components/ui/DataTable'
+import { DataTable, PickTable } from '../../../../components/ui/DataTable'
 import { MutedText } from '../../../../components/ui/Detail'
 import { Dialog } from '../../../../components/ui/Dialog'
 import { Callout } from '../../../../components/ui/Panels'
@@ -11,7 +11,7 @@ import { isActive, listed, nameOf } from '../../../../lib/records'
 import { pushHistory } from '../../../../lib/workflow'
 import { store, useData } from '../../data'
 import type { BusinessProcess, Kkpa, Mapa } from '../../data/types'
-import { addObject, assetsByProcess, newKke, pickKkpaGroup, updateMapa } from './logic'
+import { addObject, assetsByProcess, generateControls, newKke, pickKkpaGroup, setControlOutOfScope, updateMapa } from './logic'
 
 export function ReasonDialog({
   title,
@@ -77,11 +77,12 @@ export function AddObjectDialog({ m, onClose }: { m: Mapa; onClose: () => void }
           assetsByProcess(data),
           data.mapa.filter((x) => x.id !== rec.id && x.year === rec.year),
         )
+        rec.controls = generateControls(rec.objects, data.risks, data.controls, data.unitKerja, rec.controls)
       },
       kind === 'bp' ? process : `${asset} via ${process}`,
     )
     if (error) return toast({ tone: 'err', message: error })
-    toast({ tone: 'ok', message: 'Object added. Generate the controls again to bring its controls.' })
+    toast({ tone: 'ok', message: 'Object added and its controls pulled from MD Risiko.' })
     onClose()
   }
   return (
@@ -246,6 +247,126 @@ export function CreateKkpaDialog({ m, onClose }: { m: Mapa; onClose: () => void 
         ]}
       />
       {problem && <Callout tone="error">{problem}</Callout>}
+    </Dialog>
+  )
+}
+
+function ControlList({ m, ids }: { m: Mapa; ids: string[] }) {
+  const d = useData()
+  return (
+    <DataTable
+      label="Selected controls"
+      rowKey={(id) => id}
+      rows={ids}
+      pageSize={10}
+      noun={['control', 'controls']}
+      columns={[
+        { id: 'id', header: 'Kode', nowrap: true, isRowHeader: true, cell: (id) => id },
+        { id: 'n', header: 'Kontrol', cell: (id) => String(d.controls.find((c) => c.id === id)?.name ?? id) },
+        { id: 'a', header: 'Auditor', cell: (id) => m.controls.find((c) => c.id === id)?.auditor ?? <MutedText>not assigned</MutedText> },
+      ]}
+    />
+  )
+}
+
+function lockedBy(m: Mapa, ids: string[]) {
+  const locked = ids.filter((id) => !m.controls.find((c) => c.id === id)?.inScope || m.controls.find((c) => c.id === id)?.kkpa)
+  return { locked, usable: ids.filter((id) => !locked.includes(id)) }
+}
+
+export function AssignAuditorDialog({
+  m,
+  ids,
+  team,
+  onClose,
+}: {
+  m: Mapa
+  ids: string[]
+  team: string[]
+  onClose: (done?: boolean) => void
+}) {
+  const [auditor, setAuditor] = useState('')
+  const { locked, usable } = lockedBy(m, ids)
+  const assign = () => {
+    const error = updateMapa(
+      m.id,
+      'Assign auditor',
+      (rec) => {
+        rec.controls = rec.controls.map((c) => (usable.includes(c.id) ? { ...c, auditor } : c))
+      },
+      `${usable.join(', ')} → ${auditor}`,
+    )
+    if (error) return toast({ tone: 'err', message: error })
+    toast({ tone: 'ok', message: `${usable.length} control${usable.length === 1 ? '' : 's'} assigned to ${auditor}.` })
+    onClose(true)
+  }
+  return (
+    <Dialog
+      isOpen
+      wide
+      title="Assign auditor"
+      onOpenChange={(open) => !open && onClose()}
+      footer={(close) => (
+        <>
+          <Button variant="secondary" onPress={close}>Cancel</Button>
+          <Button isDisabled={!auditor || !usable.length} onPress={assign}>
+            Assign {usable.length} control{usable.length === 1 ? '' : 's'}
+          </Button>
+        </>
+      )}
+    >
+      {locked.length > 0 && (
+        <Callout tone="warn">Skipped, out of scope or already in a KKPA: {locked.join(', ')}.</Callout>
+      )}
+      <ControlList m={m} ids={usable} />
+      <Select
+        label="Auditor"
+        size="md"
+        isRequired
+        items={team.map((name) => ({ id: name, label: name }))}
+        value={auditor || null}
+        onChange={(k) => setAuditor(String(k ?? ''))}
+      />
+    </Dialog>
+  )
+}
+
+export function OutOfScopeDialog({ m, ids, onClose }: { m: Mapa; ids: string[]; onClose: (done?: boolean) => void }) {
+  const [reason, setReason] = useState('')
+  const { locked, usable } = lockedBy(m, ids)
+  const save = () => {
+    const error = updateMapa(
+      m.id,
+      'Control out of scope',
+      (rec) => {
+        for (const id of usable) rec.controls = setControlOutOfScope(rec.controls, id, reason)
+      },
+      `${usable.join(', ')}: ${reason.trim()}`,
+    )
+    if (error) return toast({ tone: 'err', message: error })
+    toast({ tone: 'ok', message: `${usable.length} control${usable.length === 1 ? '' : 's'} set out of scope.` })
+    onClose(true)
+  }
+  return (
+    <Dialog
+      isOpen
+      wide
+      title="Set Out of Scope"
+      onOpenChange={(open) => !open && onClose()}
+      footer={(close) => (
+        <>
+          <Button variant="secondary" onPress={close}>Cancel</Button>
+          <Button variant="danger" isDisabled={!reason.trim() || !usable.length} onPress={save}>
+            Set {usable.length} control{usable.length === 1 ? '' : 's'} out of scope
+          </Button>
+        </>
+      )}
+    >
+      {locked.length > 0 && (
+        <Callout tone="warn">Skipped, already out of scope or in a KKPA: {locked.join(', ')}. Cancel the KKPA first.</Callout>
+      )}
+      <ControlList m={m} ids={usable} />
+      <TextField label="Alasan out of scope" isRequired rows={3} value={reason} onChange={setReason} />
     </Dialog>
   )
 }

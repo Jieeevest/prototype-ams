@@ -1,7 +1,10 @@
-import type { ReactNode } from 'react'
-import { TeamCards } from '../../../../components/plan/TeamPlan'
+import { useState } from 'react'
+import type { Key } from 'react-aria-components'
+import { CoverageMatrix, TeamLeads, TeamRoster } from '../../../../components/plan/TeamPlan'
 import { Gap } from '../../../../components/review/Annotations'
+import { Avatar } from '../../../../components/ui/Avatar'
 import { Button } from '../../../../components/ui/Button'
+import { DataTable } from '../../../../components/ui/DataTable'
 import { DateField } from '../../../../components/ui/DateRangeField'
 import { DocLink } from '../../../../components/ui/Detail'
 import { EditSelect, EditText } from '../../../../components/ui/Editable'
@@ -13,16 +16,15 @@ import { Callout, Section } from '../../../../components/ui/Panels'
 import { Select } from '../../../../components/ui/Select'
 import { StatusPill } from '../../../../components/ui/StatusPill'
 import { toast } from '../../../../components/ui/Toast'
-import { ApprovalRoutes } from '../../../../components/workflow/ApprovalRoutes'
 import { formatDate } from '../../../../lib/format'
 import { currentRole } from '../../../../lib/store'
 import { pushHistory } from '../../../../lib/workflow'
-import { store, useData, type Data } from '../../data'
+import { store, useData } from '../../data'
 import type { Mapa } from '../../data/types'
 import { SubHeading } from '../../fieldwork'
-import { ktaNames, ktasOf, names, needsInisiator } from '../../lookups'
+import { controlLineage, ktaNames, ktasOf, names, needsInisiator } from '../../lookups'
 import { ProjectScoping, projectOfMapa } from '../../project'
-import { AREA_OPTIONS, ChoiceChecks, PeoplePicker, SMALL_SECONDARY, Tracked, updateMapa, type MapaDraft, type OpenDialog } from './common'
+import { AREA_OPTIONS, PeoplePicker, SMALL_SECONDARY, Tracked, updateMapa, type MapaDraft, type OpenDialog } from './common'
 
 interface InfoFacts {
   nomor: string
@@ -64,12 +66,12 @@ function InfoOverview({ f }: { f: InfoFacts }) {
           value={f.pat ? <DocLink href={`/icofr/pat/${f.pat.id}`}>{breakSlashes(f.pat.nomor)}</DocLink> : f.dasar ? breakSlashes(f.dasar) : f.patRef}
           sub={f.dasar ? 'Non-PAT project, locked' : 'From the PAT, locked'}
         />
-        <InfoTile icon="nv-log" label="Jenis MAPA" value={f.kind} sub={`Versi ${f.version} · ${f.tipe}`} />
+        <InfoTile icon="nv-log" label="Jenis MAPA" value={f.kind} sub={`Versi ${f.version}, ${f.tipe}`} />
         <InfoTile
           icon="shield"
           label="Scope"
           value={`${f.scs} sub-cycles`}
-          sub={`${f.bps} business processes · ${f.controls} controls`}
+          sub={`${f.bps} business processes, ${f.controls} controls`}
         />
       </InfoTiles>
       <InfoPair>
@@ -114,47 +116,10 @@ function VersionHistory({ list }: { list: NonNullable<Mapa['versions']> }) {
   )
 }
 
-const isKtaOrHoa = (d: Data) => ['KTA', 'HOA'].includes(currentRole(d))
-
-const COMPONENTS: Array<[id: string, label: string, href: string]> = [
-  ['ToD', 'Pengujian rancangan (ToD)', '/icofr/kkpa'],
-  ['ToE', 'Pengujian operasi (ToE)', '/icofr/kkpa'],
-  ['DCP', 'Disclosure Control and Procedure (DCP)', '/icofr/kkpa'],
-  ['Pemantauan Remediasi dan Retest', 'Pemantauan remediasi dan pengujian ulang', '/icofr/rpm/ap'],
-  ['Evaluasi Tingkat Defisiensi', 'Evaluasi tingkat defisiensi (PTD)', '/icofr/ptd'],
-]
-
-function ScopeComponents({ m, edit }: { m: Mapa; edit: boolean }) {
-  const selected = m.komponen ?? []
-  return edit ? (
-    <ChoiceChecks
-      label="Komponen Ruang Lingkup"
-      choices={COMPONENTS.map(([id, label]) => [id, label])}
-      value={selected}
-      onChange={(next) =>
-        updateMapa(m.id, (rec, d) => {
-          rec.komponen = next
-          pushHistory(d, rec, 'Ubah Komponen Ruang Lingkup', next.join(', '))
-        })
-      }
-    />
-  ) : (
-    <span>
-      {COMPONENTS.map(([id, label, href]) => (
-        <span key={id}>
-          <StatusPill label={label} tone={selected.includes(id) ? 'green' : 'grey'} size="sm" />{' '}
-          {selected.includes(id) && <DocLink href={href}>open</DocLink>}{' '}
-        </span>
-      ))}
-    </span>
-  )
-}
-
 export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?: MapaDraft }) {
   const d = useData()
   const nm = names(d)
   const pat = d.pat.find((p) => p.id === m.pat)
-  const usersOf = (role: string): Array<[string, string]> => d.users.filter((u) => u.role === role).map((u) => [u.id, u.name])
   if (!edit || !dr) {
     const people: Array<{ name: string; role: string }> = []
     const inisiator = ktasOf(m).length > 1 && ktasOf(m).includes(m.ktaInisiator) ? m.ktaInisiator : undefined
@@ -234,30 +199,43 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
     dr.set('ktaInisiator', init)
     dr.set('kta', init || next[0] || '')
   }
+  const usersOf = (role: string): Array<[string, string]> => d.users.filter((u) => u.role === role).map((u) => [u.id, u.name])
   return (
     <Section title="Memorandum Analisis Perencanaan Audit Information">
-      <FormSection title="Identitas MAPA" description="Diberikan sistem dari project dan PAT atau dasar penugasan.">
+      <FieldGrid
+        columns="auto"
+        fields={[
+          { label: 'Nomor MAPA', value: Tracked(m.nomor) },
+          pat
+            ? { label: 'Nomor PAT', value: <DocLink href={`/icofr/pat/${pat.id}`}>{pat.nomor}</DocLink> }
+            : { label: 'Dasar penugasan', value: projectOfMapa(d, m.id)?.dasar?.nomor ?? '-' },
+          { label: 'Jenis MAPA', value: `${m.kind}${m.adendumType ? ` (${m.adendumType})` : ''}` },
+          { label: 'Versi', value: String(m.version) },
+        ]}
+      />
+      <FormSection title="Identitas">
         <FormGrid>
-          <LockedValue label="Project">{projectOfMapa(d, m.id)?.name ?? '-'}</LockedValue>
-          <LockedValue label="Nomor MAPA">{Tracked(m.nomor)}</LockedValue>
-          {pat ? (
-            <LockedValue label="Nomor PAT" reason="Dari PAT, tidak bisa diubah.">
-              <DocLink href={`/icofr/pat/${pat.id}`}>{pat.nomor}</DocLink>
-            </LockedValue>
-          ) : (
-            <LockedValue label="Dasar penugasan" reason="Project Non-PAT, dari dasar penugasan.">
-              {projectOfMapa(d, m.id)?.dasar?.nomor ?? '-'}
-            </LockedValue>
-          )}
+          <FormField label="Nama project" required>
+            <EditText edit={edit} label="Nama project" value={dr.get('name')} onChange={(v) => dr.set('name', v)} />
+          </FormField>
+          <FormField label="Tipe pengujian" required hint="DCP menambah milestone dan kontrol khusus DCP.">
+            <EditSelect
+              edit={edit}
+              label="Tipe Pengujian"
+              value={dr.get('tipePengujian')}
+              options={['Non-DCP', 'DCP']}
+              onChange={(v) => dr.set('tipePengujian', v)}
+            />
+          </FormField>
         </FormGrid>
       </FormSection>
-      <FormSection title="Penanggung jawab" description="Manajer Audit dan Ketua Tim Audit yang memimpin penugasan.">
+      <FormSection title="Penanggung jawab">
         <FormGrid>
           <FormField label="Manajer Audit (MA)" required>
             <EditSelect edit={edit} label="Nama MA" value={dr.get('ma')} options={usersOf('MA')} onChange={(v) => dr.set('ma', v)} view={nm.user(m.ma)} />
           </FormField>
           {ktas.length > 1 ? (
-            <FormField label="KTA Inisiator" required hint={edit ? 'Dipilih dari KTA di bawah; menyusun dan mengajukan MAPA.' : undefined}>
+            <FormField label="KTA Inisiator" required hint="Dipilih dari KTA di bawah; menyusun dan mengajukan MAPA.">
               <EditSelect
                 edit={edit}
                 label="KTA Inisiator"
@@ -275,13 +253,8 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
               {ktas[0] ? nm.user(ktas[0]) : '-'}
             </LockedValue>
           )}
-          <FormField
-            label="Ketua Tim Audit (KTA)"
-            required
-            full
-            hint={edit ? 'Satu atau lebih KTA.' : undefined}
-          >
-            {edit ? <PeoplePicker roles={['KTA']} noun="KTA" value={ktas} badge={ktas.length > 1 ? { id: initNow, label: 'Inisiator' } : undefined} onChange={setKtas} /> : ktaNames(d, m)}
+          <FormField label="Ketua Tim Audit (KTA)" required full hint="Satu atau lebih KTA.">
+            <PeoplePicker roles={['KTA']} noun="KTA" value={ktas} badge={ktas.length > 1 ? { id: initNow, label: 'Inisiator' } : undefined} onChange={setKtas} />
           </FormField>
         </FormGrid>
       </FormSection>
@@ -318,7 +291,7 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
           </FormField>
         </FormGrid>
       </FormSection>
-      <FormSection title="Uraian penugasan" description="Konteks yang dicetak di dokumen MAPA dan Surat Perintah Audit.">
+      <FormSection title="Uraian penugasan">
         <FormGrid columns={1}>
           <FormField label="Latar belakang penugasan audit" hint="Mengapa siklus ini diaudit pada periode ini.">
             <EditText edit={edit} label="Latar Belakang Penugasan Audit" rows={4} value={dr.get('latar', '')} onChange={(v) => dr.set('latar', v)} />
@@ -338,135 +311,184 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
 export function MapaTeamSection({ m, edit, open }: { m: Mapa; edit?: boolean; open?: OpenDialog }) {
   const d = useData()
   const nm = names(d)
+  const user = (id: string) => d.users.find((u) => u.id === id)
+  const ktas = ktasOf(m)
+  const initiator = ktas.length > 1 ? m.ktaInisiator : undefined
+  const team = m.team ?? []
+  const remove = (id: string) =>
+    updateMapa(m.id, (rec, data) => {
+      rec.team = (rec.team ?? []).filter((x) => x !== id)
+      pushHistory(data, rec, 'Remove Anggota Tim Audit', names(data).user(id))
+    })
   return (
     <Section
       title="Tim Audit"
       actions={
         <>
           <Gap ids={['M4-8']} note="BRI to confirm that the BRD's Divisi HOA is the SOP's WHA before the label changes." />
+          <Gap
+            ids={['BRD-MAPA-1']}
+            note="Design decision: Manning Analysis (BRD MAPA item q) is done outside the system. The MAPA records the resulting team only. PAT keeps its Manning Analysis."
+          />
           {edit && open && (
-            <>
-              <Button {...SMALL_SECONDARY} icon={<Icon name="trash" size={16} />} onPress={() => open({ k: 'teamRm' })}>
-                Remove Anggota Tim Audit
-              </Button>
-              <Button {...SMALL_SECONDARY} icon={<Icon name="plus" size={16} />} onPress={() => open({ k: 'teamAdd' })}>
-                Register Anggota Tim Audit
-              </Button>
-            </>
+            <Button {...SMALL_SECONDARY} icon={<Icon name="plus" size={16} />} onPress={() => open({ k: 'teamAdd' })}>
+              Register Anggota Tim Audit
+            </Button>
           )}
         </>
       }
     >
-      <TeamCards
-        list={(m.team ?? []).map((id) => {
+      <SubHeading>Penanggung jawab</SubHeading>
+      <TeamLeads
+        list={[
+          { id: 'ma', role: 'Manajer Audit (MA)', name: m.ma ? nm.user(m.ma) : 'Belum dipilih', jabatan: m.ma ? user(m.ma)?.jabatan : undefined },
+          ...ktas.map((id) => ({ id, role: 'Ketua Tim Audit (KTA)', name: nm.user(id), jabatan: user(id)?.jabatan, tag: id === initiator ? 'Inisiator' : undefined })),
+        ]}
+      />
+      <TeamRoster
+        showUnit
+        assigned={m.controls.filter((c) => c.auditor).length}
+        total={m.controls.length}
+        empty={`Belum ada anggota tim.${edit ? ' Tambahkan lewat Register Anggota Tim Audit.' : ''}`}
+        list={team.map((id) => {
           const unit = m.teamUnit?.[id]
           return {
             id,
             name: nm.user(id),
-            jabatan: `${d.users.find((u) => u.id === id)?.jabatan ?? '-'}${
-              unit ? ` · ${AREA_OPTIONS.find(([area]) => area === unit)?.[1] ?? unit}` : ''
-            }`,
+            jabatan: user(id)?.jabatan,
+            unit: unit ? (AREA_OPTIONS.find(([area]) => area === unit)?.[1] ?? unit) : undefined,
             controls: m.controls.filter((c) => c.auditor === id).length,
           }
         })}
+        actions={
+          edit
+            ? (e) => [
+                {
+                  id: 'rm',
+                  label: 'Remove from team',
+                  danger: true,
+                  disabledReason: e.controls ? 'Still assigned to a control. Reassign it first.' : undefined,
+                  onAction: () => remove(e.id),
+                },
+              ]
+            : undefined
+        }
       />
     </Section>
   )
 }
 
-export function MapaKindSection({
-  m,
-  edit,
-  dr,
-  type,
-  open,
-}: {
-  m: Mapa
-  edit?: boolean
-  dr?: MapaDraft
-  type?: string
-  open?: OpenDialog
-}) {
+export function MapaAssignmentSection({ m, edit, open }: { m: Mapa; edit?: boolean; open?: OpenDialog }) {
   const d = useData()
-  const kind = `${m.kind}${m.adendumType ? ` (${m.adendumType})` : ''}`
-  let body: ReactNode
-  if (edit && dr) {
-    body = (
-      <>
-        <FormSection title="Jenis dan versi" description="Jenis dan versi berubah otomatis saat adendum dibuat.">
-          <FormGrid>
-            <LockedValue label="Jenis MAPA">{kind}</LockedValue>
-            <LockedValue label="Versi">{String(m.version)}</LockedValue>
-            <FormField label="Tipe pengujian" required hint="DCP menambah milestone dan kontrol khusus DCP.">
-              <EditSelect
-                edit={edit}
-                label="Tipe Pengujian"
-                value={dr.get('tipePengujian')}
-                options={['Non-DCP', 'DCP']}
-                onChange={(v) => dr.set('tipePengujian', v)}
-              />
-            </FormField>
-          </FormGrid>
-        </FormSection>
-        <FormSection title="Komponen ruang lingkup" description="Pekerjaan yang dicakup MAPA ini. Perubahan langsung tersimpan.">
-          <ScopeComponents m={m} edit={edit} />
-        </FormSection>
-        <Callout>
-          {type === 'mapaScope'
-            ? 'Scope addendum: approval stops at the Manajer Audit.'
-            : 'MAPA Awal and parameter addenda (jadwal, anggaran, tim): Manajer Audit, then Internal Audit Head. A scope-only addendum stops at MA.'}
-        </Callout>
-      </>
-    )
-  } else {
-    body = (
-      <>
-        <FieldGrid fields={[{ label: 'Komponen Ruang Lingkup', full: true, value: <ScopeComponents m={m} edit={false} /> }]} />
-        <ApprovalRoutes
-          current={type ?? ''}
-          routes={[
-            { key: 'mapa', label: 'MAPA Awal and parameter addenda (jadwal, anggaran, tim)', wf: d.workflows.mapa },
-            { key: 'mapaScope', label: 'Scope addendum', wf: d.workflows.mapaScope },
-          ]}
-        />
-      </>
-    )
-  }
+  const nm = names(d)
+  const [picked, setPicked] = useState<Key[]>([])
+  const rows = m.controls
+    .filter((c) => c.scope === 'In Scope')
+    .map((c) => {
+      const lineage = controlLineage(d, c.ctl)
+      return { id: c.ctl, name: d.controls.find((x) => x.id === c.ctl)?.name ?? '', sc: lineage.sc?.name ?? '-', auditor: c.auditor }
+    })
+  const canAssign = !!edit && !!open && ['KTA', 'HOA'].includes(currentRole(d))
   return (
-    <Section
-      title="Jenis MAPA dan Adendum (tambahan BRD)"
-      actions={
-        m.status === 'Approved' && (
+    <Section title="Penugasan">
+      {rows.length > 0 && (
+        <CoverageMatrix
+          rows={rows.filter((r) => r.auditor).map((r) => ({ group: r.sc, auditor: nm.user(r.auditor) }))}
+          groupLabel="Sub-cycle"
+          label="Controls per sub-cycle and auditor"
+        />
+      )}
+      <DataTable
+        label="Penugasan kontrol"
+        rows={rows}
+        rowKey={(r) => r.id}
+        searchText={(r) => `${r.id} ${r.name} ${r.sc} ${nm.user(r.auditor)}`}
+        searchLabel="Search controls"
+        noun={['control', 'controls']}
+        empty="Belum ada kontrol in scope. Tambahkan di langkah Kontrol."
+        selection={canAssign ? { selected: picked, onChange: setPicked } : undefined}
+        bulk={(keys) => (
           <Button
-            size="sm"
-            icon={<Icon name="plus" size={16} />}
-            onPress={() =>
-              isKtaOrHoa(d)
-                ? open?.({ k: 'adendum' })
-                : toast({ tone: 'err', message: 'The addendum is made by KTA. Switch role.' })
-            }
+            {...SMALL_SECONDARY}
+            icon={<Icon name="users" size={16} />}
+            onPress={() => {
+              open?.({ k: 'ctlAssign', ids: keys.map(String) })
+              setPicked([])
+            }}
           >
-            Buat Adendum
+            Assign auditor
           </Button>
-        )
-      }
-    >
-      {body}
+        )}
+        columns={[
+          { id: 'id', header: 'Kode', nowrap: true, cell: (r) => r.id, sortValue: (r) => r.id },
+          { id: 'name', header: 'Nama kontrol', cell: (r) => r.name },
+          { id: 'sc', header: 'Sub-cycle', cell: (r) => r.sc, sortValue: (r) => r.sc },
+          {
+            id: 'auditor',
+            header: 'Auditor',
+            sortValue: (r) => nm.user(r.auditor),
+            cell: (r) =>
+              r.auditor ? (
+                <span className="inline-flex items-center gap-2">
+                  <Avatar name={nm.user(r.auditor)} size="sm" />
+                  {nm.user(r.auditor)}
+                </span>
+              ) : (
+                <StatusPill label="Belum ditugaskan" tone="amber" size="sm" />
+              ),
+          },
+        ]}
+      />
+    </Section>
+  )
+}
+
+export function AdendumTable({ rows }: { rows: NonNullable<Mapa['adendumTable']> }) {
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line">
+      <table className="w-full border-collapse font-sans text-14 leading-[20px]">
+        <thead>
+          <tr className="bg-canvas">
+            {['Yang diubah', 'Sebelumnya', 'Usulan perubahan', 'Alasan'].map((h) => (
+              <th key={h} scope="col" className="py-2 px-3 text-start text-12 font-medium text-gray-700 border-b border-line">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.item} className="border-b border-line last:border-b-0 align-top">
+              <th scope="row" className="py-2 px-3 text-start font-semibold text-ink">
+                {r.item}
+              </th>
+              <td className="py-2 px-3 text-gray-700">{r.sebelum || '-'}</td>
+              <td className="py-2 px-3 text-ink">{r.usulan}</td>
+              <td className="py-2 px-3 text-gray-700">{r.alasan}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+export function MapaVersionSection({ m }: { m: Mapa }) {
+  if (!m.adendumTable?.length && !(m.versions ?? []).length) return null
+  return (
+    <Section title="Riwayat versi">
       {!!m.adendumTable?.length && (
         <>
-          <SubHeading>Tabel perubahan adendum versi {m.version}</SubHeading>
-          <FieldGrid
-            fields={m.adendumTable.map((e) => ({
-              label: e.item,
-              full: true,
-              value: `${e.sebelum || '-'} ke ${e.usulan} (${e.alasan})`,
-            }))}
-          />
+          <SubHeading>
+            Perubahan di versi {m.version}
+            {m.adendumType ? ` (adendum ${m.adendumType.toLowerCase()})` : ''}
+          </SubHeading>
+          <AdendumTable rows={m.adendumTable} />
         </>
       )}
       {(m.versions ?? []).length > 0 && (
         <>
-          <SubHeading>Riwayat versi</SubHeading>
+          <SubHeading>Versi sebelumnya</SubHeading>
           <VersionHistory list={m.versions!} />
         </>
       )}

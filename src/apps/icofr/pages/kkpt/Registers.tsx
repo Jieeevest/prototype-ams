@@ -103,11 +103,11 @@ function TemaDialog({ id, onClose }: { id: string; onClose: () => void }) {
       isOpen
       wide
       onOpenChange={(open) => !open && onClose()}
-      title={`${tema.kode} · ${tema.judul}`}
+      title={`${tema.kode}: ${tema.judul}`}
       footer={(close) => <Button onPress={close}>Close</Button>}
     >
       <p className="m-0">
-        Risiko <RiskPill level={tema.risiko} /> · Kontrol{' '}
+        Risiko <RiskPill level={tema.risiko} />, Kontrol{' '}
         {tema.controls.map((c, i) => (
           <span key={c}>
             {i > 0 && ', '}
@@ -214,7 +214,7 @@ function CreateTemaDialog({ onClose }: { onClose: () => void }) {
       <Select
         label="Segmen (Business Cycle)"
         size="md"
-        items={d.businessCycles.map((c) => ({ id: c.id, label: `${c.id} · ${c.name}` }))}
+        items={d.businessCycles.map((c) => ({ id: c.id, label: `${c.id}: ${c.name}` }))}
         value={cycle || null}
         onChange={(v) => {
           setCycle(String(v ?? ''))
@@ -409,7 +409,7 @@ export function MatrixRegister({ initial }: { initial?: string }) {
               title="BERITA ACARA KESEPAKATAN DEFISIENSI"
               sub={
                 <>
-                  {ba.nomor} · {nm.mapaNo(ba.mapa)} · {formatDate(ba.tanggal)}
+                  {ba.nomor}, {nm.mapaNo(ba.mapa)}, {formatDate(ba.tanggal)}
                 </>
               }
               parts={[
@@ -432,8 +432,7 @@ export function MatrixRegister({ initial }: { initial?: string }) {
           </div>
         ) : (
           <Callout>
-            Generate the Berita Acara once the deficiencies in the matrix are agreed with the auditee. It is reviewed by the KTA,
-            approved by the MA and ratified by the Internal Audit Head.
+            The Berita Acara is reviewed by the KTA, approved by the MA and ratified by the Internal Audit Head.
           </Callout>
         )}
       </Section>
@@ -479,7 +478,7 @@ export function RclRegister() {
             header: 'Usulan',
             cell: (k) => k.usulanRcl?.note ?? <MutedText>Not proposed yet: open the Matriks Defisiensi to propose</MutedText>,
           },
-          { id: 'by', header: 'Diajukan', cell: (k) => (k.usulanRcl ? `${k.usulanRcl.by} · ${k.usulanRcl.at}` : '-') },
+          { id: 'by', header: 'Diajukan', cell: (k) => (k.usulanRcl ? `${k.usulanRcl.by} (${k.usulanRcl.at})` : '-') },
           {
             id: 'st',
             header: 'Status',
@@ -531,7 +530,7 @@ export function RclDialog({ kkpt, onClose }: { kkpt: Kkpt; onClose: () => void }
       )}
     >
       <p className="m-0">
-        {kkpt.nomor} · Kontrol {kkpt.ctl} · {kkpt.tipeDefisiensi === 'OD' ? 'design deficiency' : 'operating deficiency'}
+        {kkpt.nomor}, Kontrol {kkpt.ctl}, {kkpt.tipeDefisiensi === 'OD' ? 'design deficiency' : 'operating deficiency'}
       </p>
       <TextField label="Usulan perubahan RCL" isRequired rows={3} value={note} onChange={setNote} />
     </Dialog>

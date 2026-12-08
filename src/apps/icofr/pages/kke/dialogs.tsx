@@ -95,7 +95,6 @@ export function RegisterLocationDialog({
         label="Divisi/Wilayah"
         isRequired
         size="md"
-        description="Unit terpetakan ke control owner (MD Unit Kerja) dan pemilik aplikasi."
         items={options.map((o) => ({ id: o, label: o }))}
         value={divisi || null}
         onChange={(key) => {

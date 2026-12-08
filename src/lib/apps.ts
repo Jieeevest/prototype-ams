@@ -16,7 +16,7 @@ export const APPS: AppEntry[] = [
   {
     id: 'it',
     name: 'AMS IT',
-    sub: 'COBIT · Audit Teknologi Informasi',
+    sub: 'Audit Teknologi Informasi (COBIT)',
     desc: 'IT Assurance and IT Advisory, from the audit universe of processes and IT assets to remediation.',
     icon: 'server',
     inside: [
@@ -33,7 +33,7 @@ export const APPS: AppEntry[] = [
   {
     id: 'icofr',
     name: 'AMS ICoFR',
-    sub: 'Internal Control over Financial Reporting · COSO',
+    sub: 'Internal Control over Financial Reporting (COSO)',
     desc: 'Audit Universe, PAT, EWP (MAPA, KKPA, KKPT, PTD, LHA), RPM and Reference.',
     icon: 'shield',
     inside: [],

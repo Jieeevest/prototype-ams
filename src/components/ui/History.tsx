@@ -36,11 +36,11 @@ export function History({
           <li
             key={`${ev.at}-${i}`}
             className={cx(
-              "relative grid grid-cols-[28px_minmax(0,1fr)] gap-3 pb-4 text-ink leading-[20px] [animation:ams-rise-in_.45s_var(--ease-emph)_both] motion-reduce:[animation:none] after:content-[''] after:absolute after:left-[13.5px] after:top-8 after:bottom-0.5 after:w-px after:[background-image:linear-gradient(var(--color-line-strong),var(--color-line))]",
+              "relative grid grid-cols-[28px_minmax(0,1fr)] gap-3 pb-4 text-ink leading-[20px] after:content-[''] after:absolute after:left-[13.5px] after:top-8 after:bottom-0.5 after:w-px after:bg-line-strong",
               i === events.length - 1 && 'after:hidden',
             )}
           >
-            <Avatar name={ev.user} size="sm" ring={RING[kind]} breathe={i === 0} />
+            <Avatar name={ev.user} size="sm" ring={RING[kind]} />
             <div className="min-w-0 pt-[3px]">
               <div>
                 <b className={ACTION_TEXT[kind]}>{ev.action.replace(/ \(.*\)$/, '')}</b> by {ev.user}

@@ -195,7 +195,6 @@ export function PatList() {
   const mandays = (p: Pat) => p.manning?.mandays
   return (
     <ListPage
-      kicker="1 · Planning"
       title="Annual Audit Plan (PAT)"
       sub="The annual audit plan drawn from the Audit Universe, validated by ASQ and HOA, then approved by the SEVP SKAI."
       actions={
@@ -231,7 +230,7 @@ export function PatList() {
           return {
             code: p.nomor,
             title: p.name ?? p.id,
-            sub: `${String(p.tipe ?? '')}${p.start ? ` · ${formatDate(p.start)} to ${formatDate(p.end)}` : ''}`,
+            sub: `${String(p.tipe ?? '')}${p.start ? ` (${formatDate(p.start)} to ${formatDate(p.end)})` : ''}`,
             icon: 'nv-plan',
             status: ['status'],
             tags: ['periode'],
@@ -327,7 +326,7 @@ function RemovalRequests({ d, pat }: { d: Data; pat: Pat }) {
                 fields={[
                   { label: 'Nomor permintaan', value: r.id },
                   { label: 'Status', value: <StatusPill label={r.status} /> },
-                  { label: 'Sub-Cycle', full: true, value: `${r.target} · ${n.sc(r.target)}` },
+                  { label: 'Sub-Cycle', full: true, value: `${r.target}: ${n.sc(r.target)}` },
                   { label: 'Justifikasi Penghapusan', full: true, value: <MultiLine>{r.justification}</MultiLine> },
                 ]}
               />
@@ -479,7 +478,7 @@ export function PatDetail() {
         <>
           <DocLink href={`/icofr/scoping/${scoping.id}`}>{scoping.nomor}</DocLink>{' '}
           <MutedText>
-            Tahun buku {scoping.tahun} · {scoping.kkL2}
+            Tahun buku {scoping.tahun}, {scoping.kkL2}
           </MutedText>
         </>
       ) : (
@@ -502,7 +501,7 @@ export function PatDetail() {
             label: 'Nama PAT',
             value: <EditText edit={edit} label="Nama PAT" value={draft.get('name')} onChange={(v) => draft.set('name', v)} />,
           },
-          { label: 'Status PAT', value: <StatusPill label={pat.status} /> },
+          { label: 'Status PAT', value: <StatusPill label={pat.status} solid /> },
           {
             label: 'Nomor PAT',
             full: true,
@@ -541,7 +540,7 @@ export function PatDetail() {
                   edit={edit}
                   label="Evaluasi Ruang Lingkup ICoFR"
                   value={draft.get('scoping', '')}
-                  options={(d.scoping ?? []).map((s): [string, string] => [s.id, `${s.nomor} · Tahun buku ${s.tahun} · ${s.status}`])}
+                  options={(d.scoping ?? []).map((s): [string, string] => [s.id, `${s.nomor}, Tahun buku ${s.tahun} (${s.status})`])}
                   onChange={(v) => draft.set('scoping', v)}
                 />
                 {scopingRef}
@@ -796,7 +795,7 @@ export function PatDetail() {
               <>
                 <ScopeTree
                   bcs={scopeTree(d, pat)}
-                  empty={<Callout>Belum ada ruang lingkup. Gunakan Create Scope Audit.</Callout>}
+                  empty={<Callout>Belum ada ruang lingkup.</Callout>}
                   actions={scopeActions}
                 />
                 <div className="flex flex-col gap-4 min-w-0">
@@ -974,12 +973,12 @@ export function PatDetail() {
 
   return (
     <DetailPage
-      kicker={`PAT · ${pat.nomor}`}
+      kicker={pat.nomor}
       title={pat.name}
       statuses={[pat.status]}
       meta={
         <MutedText>
-          {pat.nomor} · {formatDate(pat.start)} s.d. {formatDate(pat.end)}
+          {pat.nomor}, {formatDate(pat.start)} s.d. {formatDate(pat.end)}
         </MutedText>
       }
       actions={edit && <SaveDraftButton dirty={draft.dirty} onSave={save} />}
@@ -1045,12 +1044,12 @@ function PatSummary({
   return (
     <InfoStack>
       <InfoTiles>
-        <InfoTile icon="file" label="Nomor PAT" value={<DocNo value={pat.nomor} />} sub={<StatusPill label={pat.status} size="sm" />} />
+        <InfoTile icon="file" label="Nomor PAT" value={<DocNo value={pat.nomor} />} sub={<StatusPill label={pat.status} size="sm" solid />} />
         <InfoTile
           icon="nv-plan"
           label="Tipe PAT"
           value={pat.tipe || '-'}
-          sub={[pat.periode && `Periode ${pat.periode}`, pat.metode].filter(Boolean).join(' · ') || undefined}
+          sub={[pat.periode && `Periode ${pat.periode}`, pat.metode].filter(Boolean).join(', ') || undefined}
         />
         <InfoTile
           icon="shield"
@@ -1073,7 +1072,7 @@ function PatSummary({
           sub={
             mandays == null
               ? 'Mandays and ATA after the manning analysis'
-              : `${mandays.toLocaleString('id-ID')} mandays · ${ata} ATA, from the manning analysis`
+              : `${mandays.toLocaleString('id-ID')} mandays, ${ata} ATA, from the manning analysis`
           }
         />
       </InfoTiles>

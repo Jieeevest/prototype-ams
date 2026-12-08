@@ -103,7 +103,7 @@ function RecordSkeleton() {
           ))}
         </div>
       </div>
-      <div className="border border-line rounded-2xl bg-white overflow-hidden">
+      <div className="border border-line rounded-lg bg-white overflow-hidden">
         <div className="py-3 px-4 bg-gray-25 border-b border-b-line">
           <Skeleton width={160} lineHeight={24} />
         </div>
@@ -163,7 +163,7 @@ function ListSkeleton() {
   return (
     <>
       <HeaderSkeleton />
-      <div className="border border-line flex items-center gap-2 p-2 rounded-2xl min-h-11">
+      <div className="border border-line flex items-center gap-2 p-2 rounded-lg min-h-11">
         <Skeleton shape="block" width="36%" height={32} />
         <Skeleton shape="block" width={88} height={32} />
         <Skeleton shape="block" width={96} height={32} />
@@ -171,7 +171,7 @@ function ListSkeleton() {
         <span className="flex-[1_1_0]" />
         <Skeleton shape="block" width={104} height={32} />
       </div>
-      <div className="border border-line rounded-2xl bg-white overflow-hidden flex items-center gap-6 p-4">
+      <div className="border border-line rounded-lg bg-white overflow-hidden flex items-center gap-6 p-4">
         <Skeleton width={64} lineHeight={20} />
         <div className="flex-[1_1_0] grid grid-cols-[repeat(3,_minmax(0,_1fr))] gap-2">
           {[0, 1, 2].map((i) => (
@@ -183,7 +183,7 @@ function ListSkeleton() {
           ))}
         </div>
       </div>
-      <div className="border border-line rounded-2xl bg-white overflow-hidden">
+      <div className="border border-line rounded-lg bg-white overflow-hidden">
         {[52, 44, 60, 38, 48, 56].map((w, i) => (
           <div
             key={i}

@@ -52,7 +52,7 @@ export function ProjectDialog({ project, onClose }: { project: PatProject; onClo
     <Dialog
       isOpen
       wide
-      title={`Team, schedule and budget · ${project.name}`}
+      title={`Team, schedule and budget: ${project.name}`}
       onOpenChange={(open) => !open && onClose()}
       footer={(close) => (
         <>
@@ -87,7 +87,7 @@ export function OutOfScopeDialog({ pat, object, onClose }: { pat: Pat; object: P
   return (
     <Dialog
       isOpen
-      title={`Out of scope · ${object.ref}`}
+      title={`Out of scope: ${object.ref}`}
       isDismissable={!reason}
       onOpenChange={(open) => !open && onClose()}
       footer={(close) => (

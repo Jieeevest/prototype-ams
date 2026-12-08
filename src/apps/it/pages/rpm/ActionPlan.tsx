@@ -35,7 +35,7 @@ export function ActionPlanSection({
   const toEvaluate = followUps.filter((f) => f.status === 'Approved' && !evaluations.some((e) => e.followUp === f.id))
   return (
     <Section
-      title={`${ap.nomor} · ${ap.title}`}
+      title={`${ap.nomor}: ${ap.title}`}
       actions={
         <>
           {unfinished && role === 'MKC' && !followUpPending && (
@@ -77,7 +77,7 @@ export function ActionPlanSection({
             rec={f}
             checks={() => ({ errors: f.uraian.trim() ? [] : ['Describe the follow-up.'], warnings: [] })}
           />
-          <MutedText>{f.uraian} · bukti: {f.evidence || '-'}</MutedText>
+          <MutedText>{f.uraian}. Bukti: {f.evidence || '-'}</MutedText>
         </Section>
       ))}
       {evaluations.map((e) => (

@@ -51,7 +51,6 @@ export function AuditeeList() {
   return (
     <div>
       <PageHeader
-        kicker="3 · Follow-up"
         title="Distribusi LHA"
         sub="Lini 3 records who received each final audit report, when it was sent and when it was received."
       />
@@ -105,8 +104,8 @@ export function AuditeeDetail() {
   const list = deliveries(lha)
   return (
     <DetailPage
-      kicker={`Distribusi LHA · ${lha.nomor}`}
-      title={`${reportTitle(lha.tipe)} · ${mapa?.name ?? ''}`}
+      kicker={lha.nomor}
+      title={`${reportTitle(lha.tipe)}: ${mapa?.name ?? ''}`}
       statuses={[distributionStatus(lha)]}
       actions={
         canRecord && (
@@ -117,7 +116,7 @@ export function AuditeeDetail() {
       }
     >
       <Stack>
-        {!canRecord && <Callout>The ATA or KTA records the distribution. Switch role in the top bar.</Callout>}
+        {!canRecord && <Callout>The ATA or KTA records the distribution.</Callout>}
         <Section title="Informasi LHA">
           <FieldGrid
             columns="auto"
@@ -157,7 +156,7 @@ export function AuditeeDetail() {
               { id: 'cat', header: 'Catatan / disposisi', cell: (p) => p.catatan || '-' },
               {
                 id: 'act',
-                header: '',
+                header: 'Aksi',
                 cell: (p) =>
                   canRecord && (
                     <Button size="sm" variant="secondary" icon={<Icon name="edit" size={16} />} onPress={() => setDialog({ edit: p })}>
@@ -267,7 +266,6 @@ function PengirimanDialog({ l, edit, onClose }: { l: Lha; edit?: LhaPengiriman; 
         size="md"
         value={form.dokumen}
         onChange={set('dokumen')}
-        description="Nomor surat DiO, memo atau tanda terima."
       />
       <div className="grid grid-cols-2 max-[640px]:grid-cols-1 gap-3">
         <Select

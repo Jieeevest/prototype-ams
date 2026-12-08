@@ -87,11 +87,11 @@ export function Sidebar({
         key={item.href}
         href={item.href}
         aria-current={on ? 'page' : undefined}
-        aria-label={collapsed ? [item.label, item.full, item.meaning].filter(Boolean).join(', ') : undefined}
+        aria-label={collapsed ? [item.label, item.full, item.meaning, item.badge ? `${item.badge} pending` : ''].filter(Boolean).join(', ') : undefined}
         className={({ isHovered, isFocusVisible }) =>
           cx(
             'relative z-1 flex items-center gap-3 rounded-lg text-ink no-underline outline-none transition-[background-color,color] duration-120',
-            collapsed ? 'justify-center w-8 min-h-8 my-0 mx-auto p-0' : nested ? 'min-h-10 py-1 pl-2 pr-2 gap-2.5' : 'min-h-10 py-1 px-2',
+            collapsed ? 'justify-center w-8 min-h-8 my-0 mx-auto p-0' : nested ? 'min-h-8 py-1 pl-2 pr-2 gap-2.5' : 'min-h-9 py-1 px-2',
             isHovered && !on && 'bg-canvas',
             isFocusVisible && 'shadow-focus',
           )
@@ -103,17 +103,26 @@ export function Sidebar({
               ? [item.full ? `${item.label} (${item.full})` : item.label, item.meaning].filter(Boolean).join(': ')
               : item.meaning
           }
-          className={cx('relative shrink-0 grid place-items-center text-brand-600', nested && !collapsed ? 'w-4 h-4' : 'w-5 h-5')}
+          className={cx('relative shrink-0 grid place-items-center text-brand-600', nested && !collapsed ? 'w-[18px] h-[18px]' : 'w-5 h-5')}
         >
-          <Icon name={item.icon} size={nested && !collapsed ? 16 : 18} />
+          <Icon name={item.icon} size={nested && !collapsed ? 18 : 20} />
+          {collapsed && !!item.badge && <i aria-hidden className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-red-500 shadow-[0_0_0_2px_var(--color-white)]" />}
         </span>
         {!collapsed && (
-          <span title={[item.full, item.meaning].filter(Boolean).join(' · ')} className="flex-1 min-w-0 flex flex-col items-start">
-            <b className={cx('text-14 leading-[20px] text-inherit', on ? 'font-semibold' : 'font-normal')}>{item.label}</b>
-            <span className="max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-12 leading-[18px] text-gray-700">
-              {item.full ?? item.meaning}
+          <>
+            <span
+              title={[item.full, item.meaning].filter(Boolean).join('\n')}
+              className={cx('flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-15 leading-[22px] text-inherit', on ? 'font-semibold' : 'font-normal')}
+            >
+              {item.label}
             </span>
-          </span>
+            {!!item.badge && (
+              <span className="shrink-0 min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-12 leading-[20px] font-semibold text-center tabular-nums">
+                <span className="sr-only">, </span>
+                {item.badge}
+              </span>
+            )}
+          </>
         )}
       </Link>
     )
@@ -225,7 +234,7 @@ export function Sidebar({
                     {({ isHovered, isFocusVisible }) => (
                       <>
                         {collapsed && i > 0 && <span aria-hidden className="block w-8 h-px bg-line" />}
-                        {!collapsed && <span className="text-12 leading-[18px] font-medium tracking-[.04em] uppercase text-gray-700">{section.title}</span>}
+                        {!collapsed && <span className="text-13 leading-[18px] font-semibold text-gray-700">{section.title}</span>}
                         {!collapsed && (
                           <span
                             className={cx(
@@ -283,7 +292,7 @@ export function Sidebar({
         <div
           aria-hidden
           onClick={() => onMobileOpenChange(false)}
-          className="hidden max-[900px]:block fixed inset-0 z-55 bg-white/50 backdrop-blur-[10px] backdrop-saturate-[1.4]"
+          className="hidden max-[900px]:block fixed inset-0 z-55 bg-[#181c2152]"
         />
       )}
     </>

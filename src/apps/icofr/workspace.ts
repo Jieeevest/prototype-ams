@@ -31,7 +31,7 @@ export function icofrTasks(d: Data, me: string): TaskGroup[] {
   const recs = new Set(d.rekomendasi.filter((r) => [r.makerAuditor, r.checkerAuditor, r.signerAuditor].includes(me)).map((r) => r.id))
   const groups = [
     taskGroup(
-      { id: 'kke', label: 'Control tests · KKE', icon: 'nv-test', href: '/icofr/kkpa' },
+      { id: 'kke', label: 'KKE ToD/ToE', icon: 'nv-test', href: '/icofr/kkpa' },
       d.kke.filter((k) => k.ata === me && k.status !== 'Canceled' && kkpas.has(k.kkpa)),
       (k) => k.status === 'Approved',
       (k) => {
@@ -39,8 +39,9 @@ export function icofrTasks(d: Data, me: string): TaskGroup[] {
         const due = testingDue(live.get(kkpa.mapa), kkpa, k.kind)
         return {
           id: k.id,
-          title: `${k.kind} · ${ctlName(k.ctl)}`,
-          sub: `${kkpa.nomor} · ${k.ctl}`,
+          title: `${k.kind}: ${ctlName(k.ctl)}`,
+          sub: kkpa.nomor,
+          ref: `Control ${k.ctl}`,
           status: docState(k, !!k.hasil),
           due,
           dueIn: dueIn(due),
@@ -50,13 +51,14 @@ export function icofrTasks(d: Data, me: string): TaskGroup[] {
       },
     ),
     taskGroup(
-      { id: 'kkpa', label: 'Working papers · KKPA', icon: 'nv-memo', href: '/icofr/kkpa' },
+      { id: 'kkpa', label: 'KKPA', icon: 'nv-memo', href: '/icofr/kkpa' },
       [...kkpas.values()].filter((k) => k.kta === me),
       (k) => k.status === 'Approved',
       (k) => ({
         id: k.id,
         title: k.name,
-        sub: `${k.nomor} · ${k.controls.length} controls`,
+        sub: k.nomor,
+        ref: `${k.controls.length} controls`,
         status: docState(k),
         due: live.get(k.mapa)?.end,
         dueIn: dueIn(live.get(k.mapa)?.end),
@@ -65,7 +67,7 @@ export function icofrTasks(d: Data, me: string): TaskGroup[] {
       }),
     ),
     taskGroup(
-      { id: 'kkpt', label: 'Findings · KKPT', icon: 'nv-finding', href: '/icofr/kkpt' },
+      { id: 'kkpt', label: 'Matriks Defisiensi', icon: 'nv-finding', href: '/icofr/kkpt' },
       d.kkpt.filter((t) => {
         const k = kkpas.get(t.kkpa)
         return !!k && (k.ata === me || k.kta === me)
@@ -74,13 +76,14 @@ export function icofrTasks(d: Data, me: string): TaskGroup[] {
       (t) => ({
         id: t.id,
         title: t.name,
-        sub: `${t.nomor} · ${t.ctl}`,
+        sub: t.nomor,
+        ref: `Control ${t.ctl}`,
         status: docState(t),
         href: `/icofr/kkpt/${t.id}`,
       }),
     ),
     taskGroup(
-      { id: 'mapa', label: 'Planning memos · MAPA', icon: 'nv-plan', href: '/icofr/mapa' },
+      { id: 'mapa', label: 'MAPA', icon: 'nv-plan', href: '/icofr/mapa' },
       [...live.values()].filter((m) => m.kta === me || m.ma === me),
       (m) => m.status === 'Approved',
       (m) => {
@@ -88,7 +91,8 @@ export function icofrTasks(d: Data, me: string): TaskGroup[] {
         return {
           id: m.id,
           title: m.name,
-          sub: `${m.nomor} · fieldwork starts`,
+          sub: m.nomor,
+          ref: 'Entrance meeting',
           status: docState(m),
           due: start,
           dueIn: dueIn(start),
@@ -98,13 +102,14 @@ export function icofrTasks(d: Data, me: string): TaskGroup[] {
       },
     ),
     taskGroup(
-      { id: 'ap', label: 'Action plans to monitor · RPM', icon: 'nv-action', href: '/icofr/rpm' },
+      { id: 'ap', label: 'Action plans', icon: 'nv-action', href: '/icofr/rpm' },
       d.ap.filter((a) => recs.has(a.rek) && a.status !== 'Canceled'),
       (a) => a.remediasi === DONE_REMEDIATION,
       (a) => ({
         id: a.id,
         title: a.name,
-        sub: `${a.rek} · ${a.remediasi}`,
+        sub: a.rek,
+        ref: a.remediasi,
         status: a.status === 'In Review' ? 'In review' : 'Monitoring',
         due: a.deadline,
         dueIn: dueIn(a.deadline),
@@ -137,7 +142,8 @@ export function icofrSnapshot(d: Data, project?: Project): Snapshot {
   return {
     headline: project && {
       title: project.name,
-      sub: mapa ? `${mapa.nomor} · ${mapa.status}` : 'No MAPA yet',
+      sub: mapa ? mapa.nomor : 'No MAPA yet',
+      status: mapa?.status,
       href: mapa ? `/icofr/mapa/${mapa.id}` : '/icofr/projects',
       stages: [
         { label: 'MAPA', state: stateOf(mapa?.status) },
@@ -149,6 +155,7 @@ export function icofrSnapshot(d: Data, project?: Project): Snapshot {
     metrics: [
       {
         label: 'Control tests',
+        icon: 'nv-test',
         value: `${tested}/${kke.length}`,
         note: 'KKE approved in the active project',
         href: kkpa ? `/icofr/kkpa/${kkpa.id}` : '/icofr/kkpa',
@@ -156,15 +163,28 @@ export function icofrSnapshot(d: Data, project?: Project): Snapshot {
       },
       {
         label: 'Open deficiencies',
+        icon: 'alert',
         value: String(open.length),
-        note: `MW ${count('MW')} · SD ${count('SD')} · CD ${count('CD')}${count(null) ? ` · ${count(null)} not assessed in PTD yet` : ''}`,
+        note:
+          (
+            [
+              [count('MW'), 'Material Weakness'],
+              [count('SD'), 'Significant Deficiency'],
+              [count('CD'), 'Control Deficiency'],
+              [count(null), 'not rated yet'],
+            ] as const
+          )
+            .filter(([n]) => n)
+            .map(([n, l]) => `${n} ${l}`)
+            .join(', ') || 'None open',
         href: '/icofr/kkpt',
         tone: count('MW') ? 'bad' : open.length ? 'warn' : 'ok',
       },
       {
         label: 'Overdue action plans',
+        icon: 'clock',
         value: String(late),
-        note: `${aps.length} in remediation · as of ${formatDate(PROTOTYPE_DATE)}`,
+        note: `${aps.length} in remediation as of ${formatDate(PROTOTYPE_DATE)}`,
         href: '/icofr/rpm',
         tone: late ? 'bad' : 'ok',
       },

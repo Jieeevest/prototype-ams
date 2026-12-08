@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Checkbox as AriaCheckbox, CheckboxGroup, Label, Text } from 'react-aria-components'
 import { cx } from '../../lib/cx'
+import { Button } from './Button'
 import { Icon } from './Icon'
+import { Callout } from './Panels'
 
 export function DocSheet({
   title,
@@ -198,5 +200,32 @@ export function FlowSteps({
         </li>
       ))}
     </ol>
+  )
+}
+
+export function DocumentStep({
+  label,
+  intro,
+  missing = [],
+  onPrint,
+  children,
+}: {
+  label: string
+  intro: ReactNode
+  missing?: string[]
+  onPrint: () => void
+  children: ReactNode
+}) {
+  return (
+    <section aria-label={label} className="flex flex-col gap-4 min-w-0">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className="flex-1 min-w-60 text-14 leading-[20px] text-gray-700">{intro}</span>
+        <Button icon={<Icon name="print" size={18} />} isDisabled={missing.length > 0} onPress={onPrint}>
+          Download
+        </Button>
+      </div>
+      {missing.length > 0 && <Callout tone="warn">The document cannot be downloaded yet. Fill in: {missing.join(', ')}.</Callout>}
+      {children}
+    </section>
   )
 }

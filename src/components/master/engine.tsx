@@ -87,7 +87,7 @@ function CreateDialog({ entity, onClose }: { entity: Entity; onClose: () => void
         source: 'BRISMA',
         history: [],
       } as MdRecord
-      pushHistory(data, rec, 'Create', `Dibuat di BRISMA${duplicate ? ` · peringatan: ${duplicate}` : ''}`)
+      pushHistory(data, rec, 'Create', `Dibuat di BRISMA${duplicate ? `. Peringatan: ${duplicate}` : ''}`)
       ;((data as unknown as Record<string, MdRecord[]>)[entity.coll] ??= []).push(rec)
     })
     toast({
@@ -128,7 +128,7 @@ function CreateDialog({ entity, onClose }: { entity: Entity; onClose: () => void
       <TextField label={`Nama ${entity.title}`} isRequired size="md" value={name} onChange={setName} />
       {duplicate && <Callout tone="warn">{duplicate} You can still create it.</Callout>}
       <Callout>
-        Nomor is given by the system. The new record goes through {approvalRoles(d)} before it is used.
+        The new record goes through {approvalRoles(d)} before it is used.
       </Callout>
     </Dialog>
   )
@@ -264,7 +264,7 @@ function MappingDialog({
         </>
       )}
     >
-      <Callout>Only active records are listed. Tick to map, untick to unmap.</Callout>
+      <Callout>Only active records are listed.</Callout>
       {conflicts.map((message) => (
         <Callout key={message} tone="error">
           {message}
@@ -429,7 +429,7 @@ function RecordPage({ entity, rec }: { entity: Entity; rec: MdRecord }) {
   const lock = !canEdit && isAdmin ? editLock(d, entity.coll, canEdit, rec, `${entity.title} ${rec.id}`) : undefined
   return (
     <DetailPage
-      kicker={`Master Data · ${entity.title} · ${text(rec.nomor) || rec.id}`}
+      kicker={text(rec.nomor) || rec.id}
       title={text(rec.name || rec.desc || rec.id)}
       statuses={[text(rec.status), text(rec.active) || 'Aktif'].filter(Boolean)}
       meta={<Meta icon="link">Sumber: {text(rec.source) || entity.source}</Meta>}
@@ -626,15 +626,14 @@ export function MasterListPage({
   return (
     <div>
       <PageHeader
-        kicker="Library and reference"
         title="Reference: Master Data"
         sub={
           onExtra ? (
             extraTab.sub
           ) : (
             <>
-              {`${entity.brd}${entity.sop ? ` · ${entity.sop}` : ''} · Sumber data: ${sourceLabel(entity.source)}`}
-              {synced ? ` · Sinkron terakhir ${formatDate(synced.at)} (${synced.received} record, ${synced.errors} error)` : ''}{' '}
+              {`${entity.brd}${entity.sop ? `, ${entity.sop}` : ''}. Sumber data: ${sourceLabel(entity.source)}.`}
+              {synced ? ` Sinkron terakhir ${formatDate(synced.at)} (${synced.received} record, ${synced.errors} error).` : ''}{' '}
               {headGap}
             </>
           )

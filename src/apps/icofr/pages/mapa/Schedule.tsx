@@ -1,24 +1,20 @@
 import { useEffect, useState } from 'react'
-import { Gap, ProposalNote } from '../../../../components/review/Annotations'
+import { ProposalNote } from '../../../../components/review/Annotations'
 import { Button } from '../../../../components/ui/Button'
-import { Checkbox } from '../../../../components/ui/Checkbox'
-import { DataTable } from '../../../../components/ui/DataTable'
 import { DateRangeField } from '../../../../components/ui/DateRangeField'
 import { MutedText } from '../../../../components/ui/Detail'
-import { FormField, FormGrid, LockedValue } from '../../../../components/ui/FormSection'
 import { Icon } from '../../../../components/ui/Icon'
-import { Callout, Section } from '../../../../components/ui/Panels'
-import { TextField } from '../../../../components/ui/TextField'
+import { Section } from '../../../../components/ui/Panels'
 import { toast } from '../../../../components/ui/Toast'
 import { formatDate } from '../../../../lib/format'
 import { pushHistory } from '../../../../lib/workflow'
 import { BudgetSummary } from '../../../../components/plan/Budget'
-import { ManningLevels, PeriodKpis, type ManningLevel } from '../../../../components/plan/Resources'
+import { PeriodKpis } from '../../../../components/plan/Resources'
 import { DAY_MS, ScheduleGantt, dayNumber } from '../../../../components/plan/Gantt'
-import { useData, type Data } from '../../data'
-import type { Mapa, MapaManningInput, MapaMilestone } from '../../data/types'
+import { useData } from '../../data'
+import type { Mapa, MapaMilestone } from '../../data/types'
 import { PROTOTYPE_DATE, ktasOf, names } from '../../lookups'
-import { SMALL_SECONDARY, StepDialog, masterOf, riskLevel, sampleSize, updateMapa, type OpenDialog } from './common'
+import { SMALL_SECONDARY, updateMapa, type OpenDialog } from './common'
 
 const MILESTONE_COLUMNS = 'grid-cols-[minmax(120px,1fr)_minmax(260px,320px)_64px_minmax(80px,1fr)] @max-[820px]/section:grid-cols-[minmax(0,1fr)_64px]'
 
@@ -103,114 +99,6 @@ function MilestoneEditor({
   )
 }
 
-const MANNING_FIELDS: Array<[keyof MapaManningInput, string, string?]> = [
-  ['target', 'Target Penyelesaian Proyek Audit (mandays)'],
-  ['ma', 'Estimasi % kontribusi per level (Manajer Audit)'],
-  ['kta', 'Estimasi % kontribusi per level (Ketua Tim Audit)'],
-  ['ata', 'Estimasi % kontribusi per level (Anggota Tim Audit)'],
-  ['menit', 'Estimasi waktu/sample (menit)', 'From MD Kontrol, adjustable'],
-  ['perencanaan', 'Waktu Perencanaan & Pelaporan Audit (mandays)'],
-]
-
-const MANNING_DEFAULTS: MapaManningInput = { target: 60, ma: 10, kta: 25, ata: 65, menit: 60, perencanaan: 10 }
-
-const MANNING_LABELS: Record<keyof MapaManningInput, string> = {
-  target: 'Target Penyelesaian Proyek Audit',
-  ma: 'Estimasi % kontribusi (Manajer Audit)',
-  kta: 'Estimasi % kontribusi (Ketua Tim Audit)',
-  ata: 'Estimasi % kontribusi (Anggota Tim Audit)',
-  menit: 'Estimasi waktu/sample (menit)',
-  perencanaan: 'Waktu Perencanaan & Pelaporan Audit',
-}
-
-const missingManningFields = (input: Record<keyof MapaManningInput, string>) =>
-  (Object.keys(MANNING_LABELS) as Array<keyof MapaManningInput>)
-    .filter(
-      (key) =>
-        input[key] === undefined ||
-        input[key] === '' ||
-        !Number.isFinite(+input[key]) ||
-        +input[key] < 0 ||
-        (key === 'target' && +input[key] == 0),
-    )
-    .map((key) => MANNING_LABELS[key])
-
-const round2 = (value: number) => Math.round(value * 100) / 100
-
-interface ManningControl {
-  bp: string
-  frequency: string
-  risk: string
-  apps: string[]
-}
-
-function manningWorksheet(project: string, bps: string[], controls: ManningControl[], input: MapaManningInput) {
-  const rows = bps.map((bp) => {
-    const own = controls.filter((x) => x.bp === bp)
-    const freq: Record<string, number> = {}
-    own.forEach((x) => (freq[x.frequency] = (freq[x.frequency] ?? 0) + 1))
-    const sample = own.reduce((sum, x) => sum + sampleSize(x.frequency, x.risk), 0)
-    const hours = (sample * input.menit) / 60
-    return {
-      bp,
-      apps: new Set(own.flatMap((x) => x.apps)).size,
-      freq,
-      kontrol: own.length,
-      sample,
-      menit: input.menit,
-      jam: round2(hours),
-      hari: round2(hours / 8),
-    }
-  })
-  const total = (key: 'kontrol' | 'sample' | 'menit' | 'jam' | 'hari') => round2(rows.reduce((sum, row) => sum + row[key], 0))
-  const testing = total('hari')
-  const mandays = round2(testing + input.perencanaan)
-  const manhours = round2(mandays * 8)
-  const share = (percent: number) => (input.target ? round2(((percent / 100) * manhours) / input.target) : 0)
-  return {
-    proyek: project,
-    rows,
-    kontrol: total('kontrol'),
-    sample: total('sample'),
-    menit: total('menit'),
-    jam: total('jam'),
-    hari: testing,
-    mandays,
-    manhours,
-    usulan: { ma: share(input.ma), kta: share(input.kta), ata: share(input.ata) },
-  }
-}
-
-function manningControls(d: Data, m: Mapa): ManningControl[] {
-  const md = masterOf(d)
-  return m.controls
-    .filter((c) => c.scope === 'In Scope')
-    .map((c) => {
-      const ctl = md.ctl(c.ctl)
-      const risk = d.risks.find((x) => x.id === ctl?.risk)
-      return {
-        bp: ctl?.bp ?? '-',
-        frequency: ctl?.frequency ?? 'Bulanan',
-        risk: riskLevel(risk?.level),
-        apps: c.apps ?? md.bp(ctl?.bp ?? '')?.apps ?? [],
-      }
-    })
-}
-
-function manningPlan(m: Mapa) {
-  const manning = m.manning
-  if (!manning || manning.target == null) return null
-  const target = manning.target
-  const rows: ManningLevel[] = (
-    [
-      ['Manajer Audit', manning.ma ?? 0, m.ma ? [m.ma] : []],
-      ['Ketua Tim Audit', manning.kta ?? 0, ktasOf(m)],
-      ['Anggota Tim Audit', manning.ata ?? 0, m.team ?? []],
-    ] as Array<[string, number, string[]]>
-  ).map(([lvl, pct, who]) => ({ lvl, pct, md: Math.round((target * pct) / 100), who: who.map((id) => ({ name: id })) }))
-  return { target, rows }
-}
-
 const periodOf = (m: Mapa) => {
   const starts = m.milestones.map((x) => x.start).filter(Boolean).sort()
   const ends = m.milestones.map((x) => x.end).filter(Boolean).sort()
@@ -247,7 +135,6 @@ export function MapaPeriodBar({ m }: { m: Mapa }) {
       days={start && end ? Math.round((Date.parse(end) - Date.parse(start)) / DAY_MS) + 1 : 0}
       budget={sumAmount(budget.rencana)}
       spent={sumAmount(budget.realisasi)}
-      mandays={manningPlan(m)?.target}
       people={[m.ma, ...ktasOf(m), ...(m.team ?? [])].filter(Boolean).length}
     />
   )
@@ -375,148 +262,5 @@ export function MapaBudgetSection({ m, edit, open }: { m: Mapa; edit?: boolean; 
         Spending is recorded without approval: its Status and Submit For Approval exist only in the UI Simulasi, not in the BRD.
       </ProposalNote>
     </Section>
-  )
-}
-
-const headcount = (value: number, perDay: boolean) => (perDay ? Math.round((value / 8) * 100) / 100 : value)
-
-export function MapaManningSection({ m, edit }: { m: Mapa; edit?: boolean }) {
-  const d = useData()
-  const nm = names(d)
-  const md = masterOf(d)
-  const [dialog, setDialog] = useState(false)
-  const [perDay, setPerDay] = useState(false)
-  const plan = manningPlan(m)
-  const sheet = m.manningInput ? manningWorksheet(m.name, m.bps, manningControls(d, m), m.manningInput) : undefined
-  const actions = (
-    <>
-      <Gap
-        ids={['BRD-MAPA-1']}
-        note="Item q as the BRD writes it gives manhours per target day; BRI to confirm whether it is divided by 8 hours to give heads."
-      />
-      {edit && (
-        <Button
-          size="sm"
-          variant={plan ? 'secondary' : 'primary'}
-          icon={<Icon name="refresh" size={16} />}
-          onPress={() => setDialog(true)}
-        >
-          {plan ? 'Ubah Manning Analysis' : 'Perform Manning Analysis'}
-        </Button>
-      )}
-    </>
-  )
-  if (!plan || !sheet || !m.manningInput)
-    return (
-      <Section title="Manning Analysis" actions={actions}>
-        <MutedText>
-          Not done yet. The KTA Inisiator runs Perform Manning Analysis to propose the mandays and the number of MA, KTA and ATA.
-        </MutedText>
-        {dialog && <ManningDialog m={m} onClose={() => setDialog(false)} />}
-      </Section>
-    )
-  const levels = plan.rows.map((row) => ({
-    ...row,
-    who: row.who.map((person) => ({
-      name: nm.user(person.name),
-      jabatan: d.users.find((u) => u.id === person.name)?.jabatan,
-      controls: m.controls.filter((c) => c.auditor === person.name).length || undefined,
-    })),
-  }))
-  const frequencies = [...new Set(sheet.rows.flatMap((row) => Object.keys(row.freq)))]
-  return (
-    <Section title="Manning Analysis" actions={actions}>
-      <FormGrid columns={3}>
-        <LockedValue label="Usulan Jumlah MA">{headcount(sheet.usulan.ma, perDay)}</LockedValue>
-        <LockedValue label="Usulan Jumlah KTA">{headcount(sheet.usulan.kta, perDay)}</LockedValue>
-        <LockedValue label="Usulan Jumlah ATA">{headcount(sheet.usulan.ata, perDay)}</LockedValue>
-        <LockedValue label="Total Waktu Kegiatan Audit (Mandays)">{sheet.mandays}</LockedValue>
-        <LockedValue label="Total Waktu Kegiatan Audit (Manhours)">{sheet.manhours}</LockedValue>
-        <LockedValue label="Target Penyelesaian Proyek Audit">{m.manningInput.target} mandays</LockedValue>
-      </FormGrid>
-      <Checkbox isSelected={perDay} onChange={setPerDay}>
-        Show the proposed head count per 8-hour day (option, not the BRD formula)
-      </Checkbox>
-      <ManningLevels levels={levels} target={plan.target} />
-      <DataTable
-        label={`Kertas kerja manning ${sheet.proyek}`}
-        rows={sheet.rows}
-        rowKey={(row) => row.bp}
-        empty="No business process in scope."
-        columns={[
-          { id: 'bp', header: 'Business Process', cell: (row) => md.bp(row.bp)?.name ?? row.bp },
-          { id: 'apps', header: 'Jumlah Aplikasi', align: 'end', cell: (row) => row.apps },
-          {
-            id: 'freq',
-            header: 'Frekuensi Kontrol',
-            cell: (row) => frequencies.filter((f) => row.freq[f]).map((f) => `${row.freq[f]} ${f}`).join(', ') || '-',
-          },
-          { id: 'ctl', header: 'Total Kontrol', align: 'end', cell: (row) => row.kontrol },
-          { id: 'smp', header: 'Total Sample', align: 'end', cell: (row) => row.sample },
-          { id: 'mnt', header: 'Estimasi waktu/sample (menit)', align: 'end', cell: (row) => row.menit },
-          { id: 'jam', header: 'Estimasi (Jam)', align: 'end', cell: (row) => row.jam },
-          { id: 'hari', header: 'Estimasi (hari/mandays)', align: 'end', cell: (row) => row.hari },
-        ]}
-      />
-      <MutedText>
-        Per project: {sheet.kontrol} controls, {sheet.sample} samples, {sheet.jam} hours, {sheet.hari} mandays of testing plus{' '}
-        {m.manningInput.perencanaan} mandays of planning and reporting. Samples per control follow the SOP table by frequency and
-        control risk.
-      </MutedText>
-      <ProposalNote>
-        Ad Hoc and Semesteran controls take an illustrative sample row: the SOP table gives none for them.
-      </ProposalNote>
-      {dialog && <ManningDialog m={m} onClose={() => setDialog(false)} />}
-    </Section>
-  )
-}
-
-function ManningDialog({ m, onClose }: { m: Mapa; onClose: () => void }) {
-  const [values, setValues] = useState(
-    () =>
-      Object.fromEntries(MANNING_FIELDS.map(([key]) => [key, String((m.manningInput ?? MANNING_DEFAULTS)[key])])) as Record<
-        keyof MapaManningInput,
-        string
-      >,
-  )
-  const calculate = () => {
-    const missing = missingManningFields(values)
-    if (missing.length) {
-      toast({ tone: 'err', title: 'Manning analysis not calculated', message: `Fill in: ${missing.join(', ')}.` })
-      return false
-    }
-    const input = Object.fromEntries(MANNING_FIELDS.map(([key]) => [key, +values[key]])) as unknown as MapaManningInput
-    updateMapa(m.id, (mapa, data) => {
-      const sheet = manningWorksheet(mapa.name, mapa.bps, manningControls(data, mapa), input)
-      mapa.manningInput = input
-      mapa.manning = { target: Math.round(sheet.mandays), ma: input.ma, kta: input.kta, ata: input.ata }
-      pushHistory(
-        data,
-        mapa,
-        m.manningInput ? 'Ubah Manning Analysis' : 'Perform Manning Analysis',
-        MANNING_FIELDS.map(([key, label]) => `${label.split(' (')[0]} ${input[key]}`).join('; '),
-      )
-    })
-    toast({ tone: 'ok', message: 'Manning analysis calculated.' })
-  }
-  return (
-    <StepDialog title="Perform Manning Analysis" onClose={onClose} action="Calculate" onAction={calculate}>
-      <FormGrid columns={1}>
-        {MANNING_FIELDS.map(([key, label, description]) => (
-          <FormField key={key} label={label} hint={description} required>
-            <TextField
-              label={label}
-              labelHidden
-              isRequired
-              size="md"
-              type="number"
-              value={values[key]}
-              onChange={(value) => setValues((v) => ({ ...v, [key]: value }))}
-            />
-          </FormField>
-        ))}
-      </FormGrid>
-      <Callout>The worksheet counts the In Scope business processes and controls of this MAPA.</Callout>
-    </StepDialog>
   )
 }

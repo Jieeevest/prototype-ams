@@ -49,7 +49,7 @@ export function Dashboard() {
                 key: m.slug,
                 icon: m.icon,
                 id: m.stage,
-                title: m.full ? `${m.label} · ${m.full}` : m.label,
+                title: m.full ? `${m.label}: ${m.full}` : m.label,
                 meta: [
                   `${docs.length} ${noun}${docs.length === 1 ? '' : 's'}`,
                   `${approved} ${m.slug === 'rpm' ? 'Memadai' : 'approved'}`,
@@ -61,7 +61,7 @@ export function Dashboard() {
           />
         </Section>
         <InfoPair>
-          <Section title={`Waiting on you · ${roleOf(d, role).name}`}>
+          <Section title={`Waiting on you (${roleOf(d, role).name})`}>
             <LinkList
               empty="Nothing waits on this role. Switch role in the top bar to see another queue."
               rows={waiting.map((w) => ({

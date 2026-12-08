@@ -134,7 +134,6 @@ export function Monitoring() {
   return (
     <div>
       <PageHeader
-        kicker="3 · Follow-up"
         title="Remediation Monitoring"
         sub={
           <>
@@ -216,11 +215,16 @@ export function Monitoring() {
             rowKey={(x) => x.id}
             rows={d.ndpr}
             empty="No NDPR yet."
+            searchText={(x) => `${x.id} ${x.triwulan ?? ''} ${(x.aps ?? []).join(' ')} ${x.catatan ?? ''} ${x.dio ?? ''} ${x.ndtpr ?? ''}`}
+            searchLabel="Search NDPR, action plan or letter number"
+            pageSize={25}
+            noun={['NDPR', 'NDPRs']}
             columns={[
               {
                 id: 'id',
                 header: 'Nomor NDPR',
                 nowrap: true,
+                sortValue: (x) => x.id,
                 cell: (x) => (
                   <>
                     <b>{x.id}</b>
@@ -230,12 +234,13 @@ export function Monitoring() {
                   </>
                 ),
               },
-              { id: 'tgl', header: 'Tanggal', nowrap: true, cell: (x) => formatDate(x.tanggal) },
-              { id: 'ap', header: 'Action Plan', cell: (x) => (x.aps ?? []).join(', ') },
+              { id: 'tgl', header: 'Tanggal', nowrap: true, sortValue: (x) => x.tanggal, cell: (x) => formatDate(x.tanggal) },
+              { id: 'ap', header: 'Action Plan', sortValue: (x) => (x.aps ?? []).join(', '), cell: (x) => (x.aps ?? []).join(', ') },
               { id: 'cat', header: 'Catatan', cell: (x) => x.catatan },
               {
                 id: 'st',
                 header: 'Status',
+                sortValue: (x) => x.status,
                 cell: (x) => (
                   <>
                     <StatusPill label={x.status} size="sm" />
@@ -245,10 +250,11 @@ export function Monitoring() {
                   </>
                 ),
               },
-              { id: 'dio', header: 'Nomor Surat DiO', nowrap: true, cell: (x) => x.dio || '-' },
+              { id: 'dio', header: 'Nomor Surat DiO', nowrap: true, sortValue: (x) => x.dio || '', cell: (x) => x.dio || '-' },
               {
                 id: 'rep',
                 header: 'Dibalas (NDTPR)',
+                sortValue: (x) => x.replied,
                 cell: (x) => (
                   <>
                     <StatusPill label={x.replied} size="sm" />
@@ -262,7 +268,7 @@ export function Monitoring() {
               },
               {
                 id: 'act',
-                header: '',
+                header: 'Aksi',
                 cell: (x) => (
                   <div className="flex gap-1 flex-wrap">
                     <Button size="sm" variant="ghost" onPress={() => setParams({ ndpr: x.id })}>
@@ -313,7 +319,7 @@ export function Monitoring() {
               { id: 'dio', header: 'Nomor Surat DiO', cell: (x) => x.dio || '-' },
               {
                 id: 'act',
-                header: '',
+                header: 'Aksi',
                 cell: (x) => (
                   <Button size="sm" variant="ghost" onPress={() => setParams({ lapmon: x.id })}>
                     Open
@@ -445,7 +451,7 @@ function GenerateNdprDialog({ ids, onClose, onSent }: { ids: string[]; onClose: 
       ) : (
         <DocSheet
           title="NOTA DINAS PEMANTAUAN REMEDIASI"
-          sub={`${quarter} · ${formatDate(PROTOTYPE_DATE)}`}
+          sub={`${quarter}, ${formatDate(PROTOTYPE_DATE)}`}
           parts={[
             { title: 'Catatan', body: note.trim() },
             { title: 'Action Plan', body: ids.join(', ') },
@@ -465,7 +471,7 @@ function NdprDetailDialog({ id, onClose }: { id: string; onClose: () => void }) 
       isOpen
       wide
       onOpenChange={(open) => !open && onClose()}
-      title={`${ndpr.id} · ${ndpr.triwulan ?? ''}`}
+      title={`${ndpr.id} (${ndpr.triwulan ?? ''})`}
       footer={(close) => (
         <>
           {ndpr.status === 'Approved' && !ndpr.dio && currentRole(d) === 'ATA' && (
@@ -481,7 +487,7 @@ function NdprDetailDialog({ id, onClose }: { id: string; onClose: () => void }) 
     >
       <DocSheet
         title="NOTA DINAS PEMANTAUAN REMEDIASI"
-        sub={`${ndpr.triwulan ?? ''} · ${formatDate(ndpr.tanggal)}${ndpr.dio ? ` · ${ndpr.dio}` : ''}`}
+        sub={`${ndpr.triwulan ?? ''}, ${formatDate(ndpr.tanggal)}${ndpr.dio ? `, ${ndpr.dio}` : ''}`}
         parts={[
           { title: 'Catatan', body: ndpr.catatan },
           { title: 'Action Plan', body: (ndpr.aps ?? []).join(', ') },
@@ -580,7 +586,7 @@ function LapmonDetailDialog({ id, onClose }: { id: string; onClose: () => void }
       isOpen
       wide
       onOpenChange={(open) => !open && onClose()}
-      title={`${lapmon.nomor} · ${lapmon.triwulan}`}
+      title={`${lapmon.nomor} (${lapmon.triwulan})`}
       footer={(close) => (
         <>
           {lapmon.status === 'Approved' && !lapmon.dio && currentRole(d) === 'ATA' && (
@@ -596,7 +602,7 @@ function LapmonDetailDialog({ id, onClose }: { id: string; onClose: () => void }
     >
       <DocSheet
         title="LAPORAN MONITORING REALISASI PERBAIKAN MANAJEMEN"
-        sub={`Posisi ${lapmon.triwulan} · ${formatDate(lapmon.tanggal)}${lapmon.dio ? ` · ${lapmon.dio}` : ''}`}
+        sub={`Posisi ${lapmon.triwulan}, ${formatDate(lapmon.tanggal)}${lapmon.dio ? `, ${lapmon.dio}` : ''}`}
         parts={[
           {
             title: 'Pengantar',

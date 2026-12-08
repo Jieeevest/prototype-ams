@@ -85,7 +85,7 @@ export function FilterPanel<T>({
   return (
     <section
       aria-label="Filters"
-      className="grid grid-cols-[minmax(0,1fr)_minmax(260px,340px)] max-[900px]:grid-cols-[minmax(0,1fr)] gap-[16px_24px] p-4 bg-white border border-line rounded-2xl [animation:ams-rise-in-sm_.22s]"
+      className="grid grid-cols-[minmax(0,1fr)_minmax(260px,340px)] max-[900px]:grid-cols-[minmax(0,1fr)] gap-[16px_24px] p-4 bg-white border border-line rounded-lg"
     >
       <div className="flex flex-col gap-2 min-w-0">
         <div className="flex flex-wrap items-center gap-2 min-h-9">

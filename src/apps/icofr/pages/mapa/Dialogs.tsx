@@ -4,7 +4,7 @@ import { Gap } from '../../../../components/review/Annotations'
 import { Button } from '../../../../components/ui/Button'
 import { Checkbox } from '../../../../components/ui/Checkbox'
 import { DataTable, type TableColumn } from '../../../../components/ui/DataTable'
-import { Dialog } from '../../../../components/ui/Dialog'
+import { DocSheet, DocumentStep } from '../../../../components/ui/Doc'
 import { FieldGrid } from '../../../../components/ui/FieldGrid'
 import { Icon } from '../../../../components/ui/Icon'
 import { Callout, Prose } from '../../../../components/ui/Panels'
@@ -13,31 +13,16 @@ import { FormGrid, LockedValue } from '../../../../components/ui/FormSection'
 import { TextField } from '../../../../components/ui/TextField'
 import { toast } from '../../../../components/ui/Toast'
 import { formatDate, nowStamp, rupiah } from '../../../../lib/format'
-import { currentRole, currentUser } from '../../../../lib/store'
-import { UPLOAD_RULES, missingFields, pushHistory, uploadError } from '../../../../lib/workflow'
+import { currentRole, currentUser, roleOf } from '../../../../lib/store'
+import { UPLOAD_RULES, missingFields, pushHistory, transition, uploadError } from '../../../../lib/workflow'
 import { store, useData, type Data } from '../../data'
 import type { Control, Mapa, MapaControl, Removal, User } from '../../data/types'
 import { kesiapan } from '../../kesiapan'
 import { controlLineage, ktaNames, ktasOf, names } from '../../lookups'
 import { projectOfMapa } from '../../project'
 import { auSubCycleIds } from '../pat/shared'
-import {
-  AREA_OPTIONS,
-  ChoiceChecks,
-  ChoiceSelect,
-  ListSearch,
-  StepDialog,
-  Tracked,
-  masterOf,
-  matches,
-  nextId,
-  reject,
-  sampleSize,
-  startAddendum,
-  updateMapa,
-  type Choice,
-  type MapaDialogReq,
-} from './common'
+import { AREA_OPTIONS, ChoiceChecks, ChoiceSelect, ListSearch, StepDialog, Tracked, masterOf, matches, nextId, pullControls, reject, sampleSize, startAddendum, updateMapa, type Choice, type MapaDialogReq } from './common'
+import { AdendumTable } from './Info'
 
 type DialogProps = { m: Mapa; onClose: () => void }
 type StepProps = DialogProps & { onBack: () => void }
@@ -274,7 +259,7 @@ function UploadField({ label, value, onChange }: { label: string; value: string;
           </Button>
         </FileTrigger>
         <span className="m-0 min-w-0 wrap-anywhere text-12 leading-[18px] text-gray-700">
-          {value || `No file chosen · ${UPLOAD_RULES.types.join(', ')}, up to ${UPLOAD_RULES.maxMb} MB`}
+          {value || `No file chosen (${UPLOAD_RULES.types.join(', ')}, up to ${UPLOAD_RULES.maxMb} MB)`}
         </span>
       </span>
     </div>
@@ -284,12 +269,8 @@ function UploadField({ label, value, onChange }: { label: string; value: string;
 export function MapaDialogs({ m, dlg, onClose }: { m: Mapa; dlg: MapaDialogReq; onClose: () => void }) {
   const props = { m, onClose }
   switch (dlg.k) {
-    case 'doc':
-      return <DocDialog {...props} />
     case 'teamAdd':
       return <TeamAddDialog {...props} />
-    case 'teamRm':
-      return <TeamRemoveDialog {...props} />
     case 'scopeAdd':
       return <ScopeAddDialog {...props} />
     case 'scopeRm':
@@ -315,7 +296,7 @@ const DocHeading = ({ children }: { children: ReactNode }) => (
   <h3 className="mt-2 mx-0 mb-0 text-14 font-semibold">{children}</h3>
 )
 
-function DocDialog({ m, onClose }: DialogProps) {
+export function MapaDocument({ m }: { m: Mapa }) {
   const d = useData()
   const n = names(d)
   const md = masterOf(d)
@@ -330,37 +311,15 @@ function DocDialog({ m, onClose }: DialogProps) {
     window.print()
   }
   return (
-    <Dialog
-      isOpen
-      wide
-      title="Dokumen MAPA"
-      isDismissable={false}
-      onOpenChange={(open) => !open && onClose()}
-      footer={(close) => (
-        <>
-          <Button variant="secondary" onPress={close}>
-            Close
-          </Button>
-          <Button icon={<Icon name="print" size={18} />} isDisabled={missing.length > 0} onPress={print}>
-            Download
-          </Button>
-        </>
-      )}
-    >
-      <div className="flex flex-col gap-3 min-w-0 font-sans">
-        {missing.length > 0 && <Callout>The document cannot be generated yet. Fill in: {missing.join(', ')}.</Callout>}
-        <h2 className="m-0 text-center text-16 tracking-[.04em]">MEMORANDUM ANALISIS PERENCANAAN AUDIT</h2>
-        <p className="m-0 text-center text-gray-700">
-          {m.nomor} · {m.kind} · Versi {m.version}
-        </p>
+    <DocumentStep label="Dokumen MAPA" intro="Preview of the MAPA document as it will be printed, from the data in the previous steps." missing={missing} onPrint={print}>
+      <DocSheet title="MEMORANDUM ANALISIS PERENCANAAN AUDIT" sub={`${m.nomor}, ${m.kind}, Versi ${m.version}`}>
         <DocHeading>a. Nama Project dan b. Periode Audit</DocHeading>
         <FieldGrid
           fields={[
             { label: 'Nama Project', value: m.name },
-            { label: pat ? 'PAT' : 'Dasar penugasan', value: pat ? pat.nomor : `Non-PAT · ${projectOfMapa(d, m.id)?.dasar?.nomor ?? '-'}` },
+            { label: pat ? 'PAT' : 'Dasar penugasan', value: pat ? pat.nomor : `Non-PAT (${projectOfMapa(d, m.id)?.dasar?.nomor ?? '-'})` },
             { label: 'Periode Audit', value: `${formatDate(m.start)} s.d. ${formatDate(m.end)}` },
             { label: 'Tipe Pengujian', value: m.tipePengujian ?? '-' },
-            { label: 'Komponen Ruang Lingkup', full: true, value: (m.komponen ?? []).join(', ') || '-' },
           ]}
         />
         <DocHeading>c. Latar Belakang Penugasan Audit</DocHeading>
@@ -458,8 +417,8 @@ function DocDialog({ m, onClose }: DialogProps) {
             { id: 'e', header: 'Selesai', nowrap: true, cell: (x) => (x.end ? formatDate(x.end) : '-') },
           ]}
         />
-      </div>
-    </Dialog>
+      </DocSheet>
+    </DocumentStep>
   )
 }
 
@@ -544,7 +503,7 @@ function AddAppDialog({ m, onClose, onBack }: StepProps) {
           options={m.bps.map((id) => [id, md.bp(id)?.name ?? id])}
         />
       </Group>
-      <Group title="Aplikasi" description="Pilih aplikasi kandidat yang belum terdaftar pada kontrol.">
+      <Group title="Aplikasi">
       <PickList
         label="Daftar Aplikasi"
         rows={rows}
@@ -616,7 +575,7 @@ function RemoveAppDialog({ m, onClose, onBack }: StepProps) {
             data,
             rec,
             'Remove Aplikasi',
-            `${md.bp(bpId)?.name ?? bpId}: ${picked.map(md.app).join(', ')}. ${reason.trim()}${file ? ` · Lampiran: ${file}` : ''}`,
+            `${md.bp(bpId)?.name ?? bpId}: ${picked.map(md.app).join(', ')}. ${reason.trim()}${file ? `. Lampiran: ${file}` : ''}`,
           )
         })
         toast({ tone: 'ok', message: appsAddedLabel(picked.length, 'removed', opened) })
@@ -688,7 +647,7 @@ function ControlEditDialog({ m, i, onClose }: DialogProps & { i: number }) {
     }
     updateMapa(m.id, (rec, data) => {
       const target = rec.controls[i]
-      const before = `${n.user(target.auditor)} · ${target.metode}`
+      const before = `${n.user(target.auditor)} (${target.metode})`
       Object.assign(target, {
         auditor: form.auditor,
         metode: form.metode,
@@ -697,7 +656,7 @@ function ControlEditDialog({ m, i, onClose }: DialogProps & { i: number }) {
         unit: form.unit,
         plan: { populasi: form.populasi, sampel: +form.sampel || undefined, kriteria: form.kriteria, dokumen: form.dokumen },
       })
-      pushHistory(data, rec, `Ubah ${row.ctl}`, `${before} ke ${n.user(form.auditor)} · ${form.metode}`)
+      pushHistory(data, rec, `Ubah ${row.ctl}`, `${before} ke ${n.user(form.auditor)} (${form.metode})`)
     })
   }
   const auditorOptions = [...new Set([...(m.team ?? []), ...ktasOf(m)])].map((id): [string, string] => [
@@ -718,7 +677,7 @@ function ControlEditDialog({ m, i, onClose }: DialogProps & { i: number }) {
       onAction={save}
       description={`${master?.name ?? row.ctl}. Kolom bergembok hanya bisa diubah oleh peran yang berwenang.`}
     >
-      <Group title="Penugasan" description="Siapa yang menguji kontrol ini dan bagaimana.">
+      <Group title="Penugasan">
         <FormGrid>
           {isLead ? (
             <ChoiceSelect label="Auditor" value={form.auditor} onChange={field('auditor')} options={auditorOptions} />
@@ -747,7 +706,7 @@ function ControlEditDialog({ m, i, onClose }: DialogProps & { i: number }) {
           )}
         </FormGrid>
       </Group>
-      <Group title="Kontrol" description="Status ruang lingkup dan pemilik kontrol.">
+      <Group title="Kontrol">
         <FormGrid>
           {isLead ? (
             <ChoiceSelect label="In / Out Scope" value={form.scope} onChange={field('scope')} options={['In Scope', 'Out Scope']} />
@@ -757,7 +716,7 @@ function ControlEditDialog({ m, i, onClose }: DialogProps & { i: number }) {
           {locked('Control Owner', master?.owner ?? '-', 'Dari Master Data.')}
         </FormGrid>
       </Group>
-      <Group title="Program Audit (rencana)" description="Rencana pengambilan sampel untuk pengujian.">
+      <Group title="Program Audit (rencana)">
         <FormGrid>
           <TextField label="Populasi" size="md" isReadOnly={!isLead} value={form.populasi} onChange={field('populasi')} />
           <TextField
@@ -820,7 +779,7 @@ function AdditionalControlDialog({ m, onClose }: DialogProps) {
     .map((id): [string, string] => [id, md.bp(id)?.name ?? id])
   const riskOptions = (d.risks ?? [])
     .filter((r) => (f('bp') ? r.bp === f('bp') : m.bps.includes(r.bp)))
-    .map((r): [string, string] => [r.id, `${r.id} · ${r.desc}`])
+    .map((r): [string, string] => [r.id, `${r.id}: ${r.desc}`])
   const brdFrequency = lov.frequencyBrd ?? lov.frequency
   const frequencyOptions: Choice[] = [
     ...brdFrequency.map((x): [string, string] => [x, x]),
@@ -904,7 +863,7 @@ function AdditionalControlDialog({ m, onClose }: DialogProps) {
       onAction={create}
       description="Kontrol tambahan di luar Master Data, diberi nomor sendiri (ADD.*). Isian bertanda * wajib."
     >
-      <Group title="Lokasi kontrol" description="Tentukan Business Process dan risiko yang dikendalikan.">
+      <Group title="Lokasi kontrol">
         <FormGrid>
         <ChoiceSelect
           label="Business Cycle"
@@ -936,7 +895,7 @@ function AdditionalControlDialog({ m, onClose }: DialogProps) {
         <TextField label="Dokumen Kontrol" rows={3} value={f('dokumen')} onChange={field('dokumen')} />
         </FormGrid>
       </Group>
-      <Group title="Karakteristik kontrol" description="Sistem terkait, frekuensi, dan klasifikasi kontrol.">
+      <Group title="Karakteristik kontrol">
         <FormGrid>
         <ChoiceSelect
           label="System/Application in relation to control activity"
@@ -1009,7 +968,6 @@ function TeamAddDialog({ m, onClose }: DialogProps) {
       wide
       onClose={onClose}
       action={rows.length ? 'Add' : undefined}
-      description="Pilih auditor yang bergabung ke tim, lalu tentukan unit kerja audit mereka."
       onAction={() => {
         if (!picked.length) return reject('Pick Nama ATA.')
         updateMapa(m.id, (rec, data) => {
@@ -1058,39 +1016,6 @@ function TeamAddDialog({ m, onClose }: DialogProps) {
   )
 }
 
-function TeamRemoveDialog({ m, onClose }: DialogProps) {
-  const n = names(useData())
-  const [picked, setPicked] = useState<string[]>([])
-  return (
-    <StepDialog
-      title="Remove Anggota Tim Audit"
-      onClose={onClose}
-      action="Remove"
-      tone="danger"
-      description="Anggota yang masih ditugaskan pada kontrol tidak bisa dihapus; alihkan penugasannya dulu."
-      onAction={() => {
-        if (!picked.length) return reject('Pick the members to remove.')
-        const assigned = picked.filter((id) => m.controls.some((c) => c.auditor === id))
-        if (assigned.length) return reject(`${assigned.map((id) => n.user(id)).join(', ')} still assigned to a control. Reassign first.`)
-        updateMapa(m.id, (rec) => {
-          rec.team = (rec.team ?? []).filter((id) => !picked.includes(id))
-        })
-      }}
-    >
-      <PickList
-        label="Anggota Tim Audit"
-        rows={m.team ?? []}
-        idOf={(id) => id}
-        value={picked}
-        onChange={setPicked}
-        empty="No team member yet."
-        columns={[{ id: 'name', header: 'Nama ATA', cell: (id) => n.user(id) }]}
-      />
-      {picked.length > 0 && <Summary>{plural(picked.length, 'anggota', 'anggota')} akan dihapus dari tim</Summary>}
-    </StepDialog>
-  )
-}
-
 function ScopeAddDialog({ m, onClose }: DialogProps) {
   const d = useData()
   const n = names(d)
@@ -1107,11 +1032,13 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
     if (!picked.length) return reject('Pick the objects to add.')
     const shared = [...scIds, ...bpIds].filter((id) => siblings.some((x) => x.scope.includes(id) || x.bps.includes(id)))
     let opened: number | undefined
+    let pulled = 0
     updateMapa(m.id, (rec, data) => {
       opened = startAddendum(data, rec, `Add Scope Audit: ${picked.join(', ')}`)
       rec.scope = [...rec.scope, ...scIds]
       rec.bps = [...rec.bps, ...bpIds]
-      pushHistory(data, rec, 'Add Scope Audit', picked.join(', '))
+      pulled = pullControls(data, rec, bpIds).length
+      pushHistory(data, rec, 'Add Scope Audit', `${picked.join(', ')}${pulled ? `; ${pulled} kontrol ditarik dari Master Data` : ''}`)
     })
     if (shared.length)
       toast({
@@ -1121,7 +1048,7 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
       })
     toast({
       tone: 'ok',
-      message: `${picked.length} object${picked.length > 1 ? 's' : ''} added${opened ? `; version ${opened} opened as an addendum` : ''}.`,
+      message: `${picked.length} object${picked.length > 1 ? 's' : ''} added, ${pulled} control${pulled === 1 ? '' : 's'} pulled from Master Data${opened ? `; version ${opened} opened as an addendum` : ''}.`,
     })
   }
   if (stepNo === 1)
@@ -1135,7 +1062,7 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
           return false
         }}
       >
-        <Group title="Jenis ruang lingkup" description="Pilih tingkat yang ingin ditambahkan, lalu lanjut memilih objeknya.">
+        <Group title="Jenis ruang lingkup">
           <ChoiceSelect label="Ruang Lingkup yang ingin ditambahkan" value={kind} onChange={setKind} options={SCOPE_KINDS} />
         </Group>
         {m.status === 'Approved' && (
@@ -1244,7 +1171,7 @@ function ScopeRemoveDialog({ m, onClose }: DialogProps) {
           return false
         }}
       >
-        <Group title="Jenis ruang lingkup" description="Pilih tingkat yang ingin dihapus, lalu lanjut memilih objeknya.">
+        <Group title="Jenis ruang lingkup">
           <ChoiceSelect label="Ruang Lingkup yang ingin dihapuskan" value={kind} onChange={setKind} options={SCOPE_KINDS} />
         </Group>
       </StepDialog>
@@ -1283,7 +1210,7 @@ function ScopeRemoveDialog({ m, onClose }: DialogProps) {
           step: 0,
           history: [],
         }
-        pushHistory(data, removal, 'Submit for Approval', `${reason.trim()}${file ? ` · Lampiran: ${file}` : ''}`)
+        pushHistory(data, removal, 'Submit for Approval', `${reason.trim()}${file ? `. Lampiran: ${file}` : ''}`)
         removals.push(removal)
       })
     })
@@ -1359,7 +1286,7 @@ function KindDialog({ verb, onClose, onNext }: { verb: 'Add' | 'Remove'; onClose
         return false
       }}
     >
-      <Group title="Jenis objek" description="Pilih kontrol atau aplikasi, lalu lanjut memilih objeknya.">
+      <Group title="Jenis objek">
         <ChoiceSelect
           label={`Ruang Lingkup yang ingin ${verb === 'Add' ? 'ditambahkan' : 'dihapuskan'}`}
           value={kind}
@@ -1397,7 +1324,6 @@ function ControlAddDialog({ m, onClose }: DialogProps) {
       onClose={onClose}
       onBack={() => setKind('')}
       action={rows.length ? 'Add' : undefined}
-      description="Pilih kontrol Master Data dari Business Process in-scope untuk dijadikan In Scope."
       onAction={() => {
         if (!picked.length) return reject('Pick the controls.')
         let opened: number | undefined
@@ -1523,7 +1449,7 @@ function ControlRemoveDialog({ m, onClose, ids }: DialogProps & { ids?: string[]
               c.file = file || undefined
             }
           })
-          pushHistory(data, rec, 'Remove Control', `${picked.join(', ')}: ${reason.trim()}${file ? ` · Lampiran: ${file}` : ''}`)
+          pushHistory(data, rec, 'Remove Control', `${picked.join(', ')}: ${reason.trim()}${file ? `. Lampiran: ${file}` : ''}`)
         })
         const stillActive = picked.filter((id) => md.ctl(id)?.active === 'Aktif' && !md.ctl(id)?.additional)
         if (stillActive.length)
@@ -1566,7 +1492,6 @@ function BudgetDialog({ m, kind, onClose }: DialogProps & { kind: string }) {
   return (
     <StepDialog
       title={kind === 'rencana' ? 'Create Rencana Anggaran' : 'Create Realisasi Anggaran'}
-      description={kind === 'rencana' ? 'Rencana biaya penugasan audit ini.' : 'Pemakaian anggaran yang sudah terjadi.'}
       onClose={onClose}
       action={kind === 'rencana' ? 'Ok' : 'Simpan'}
       onAction={() => {
@@ -1603,74 +1528,108 @@ function BudgetDialog({ m, kind, onClose }: DialogProps & { kind: string }) {
 
 type AdendumRow = { sebelum: string; usulan: string; alasan: string }
 
+const ADDENDUM_STEPS = ['Pilih perubahan', 'Isi perubahan', 'Review dan ajukan']
+
+function currentValue(m: Mapa, item: string) {
+  if (item === 'Jadwal') return `${formatDate(m.start)} – ${formatDate(m.end)}`
+  if (item === 'Anggaran') return rupiah((m.budget?.rencana ?? []).reduce((n, r) => n + r.jumlah, 0))
+  if (item === 'Jumlah Auditor') return `${(m.team ?? []).length} auditor`
+  if (item === 'Ruang Lingkup') return `${m.scope.length} sub-cycle, ${m.bps.length} business process`
+  return ''
+}
+
 function AdendumDialog({ m, onClose }: DialogProps) {
+  const d = useData()
+  const [at, setAt] = useState(0)
   const [items, setItems] = useState<string[]>(['Jadwal'])
   const [rows, setRows] = useState<Record<string, AdendumRow>>({})
   const nextVersion = Number(m.version) + 1
   const type = addendumType(items)
-  const rowOf = (item: string): AdendumRow => rows[item] ?? { sebelum: '', usulan: '', alasan: '' }
+  const approvers = (d.workflows[type === 'Parameter' ? 'mapa' : 'mapaScope']?.steps ?? []).map((s) => roleOf(d, s.role).name)
+  const rowOf = (item: string): AdendumRow => rows[item] ?? { sebelum: currentValue(m, item), usulan: '', alasan: '' }
   const field = (item: string, key: keyof AdendumRow) => (value: string) =>
     setRows((r) => ({ ...r, [item]: { ...rowOf(item), [key]: value } }))
+  const table = items.map((item) => ({ item, ...rowOf(item) }))
+  const next = () => {
+    if (at === 0 && !items.length) return reject('Pick what the addendum changes.')
+    if (at === 1) {
+      const incomplete = items.filter((i) => !rowOf(i).usulan.trim() || !rowOf(i).alasan.trim())
+      if (incomplete.length) return reject(`Fill in the proposed change and the reason for ${incomplete.join(', ')}.`)
+    }
+    setAt(at + 1)
+    return false
+  }
+  const submit = () => {
+    updateMapa(m.id, (rec, data) => {
+      rec.versions = [...(rec.versions ?? []), { version: rec.version, kind: rec.kind, status: rec.status, at: nowStamp() }]
+      rec.version = Number(rec.version) + 1
+      rec.kind = 'Adendum MAPA'
+      rec.adendumType = type
+      rec.adendumTable = table
+      rec.teamBefore = [...(rec.team ?? [])]
+      rec.status = 'New'
+      rec.step = -1
+      pushHistory(
+        data,
+        rec,
+        `Buat Adendum v${rec.version} (${type})`,
+        table.map((r) => `${r.item}: ${r.sebelum || '-'} ke ${r.usulan} (${r.alasan})`).join('; '),
+      )
+    })
+    const result = transition('mapa', m.id, 'submit', `Adendum versi ${nextVersion}: ${items.join(', ')}`)
+    toast({ tone: 'ok', title: `Adendum versi ${nextVersion} diajukan`, message: result.next ? `Waiting on ${result.next}.` : undefined })
+  }
   return (
     <StepDialog
-      title={`Buat Adendum MAPA (versi ${nextVersion})`}
-      description="Adendum membuka versi baru MAPA untuk disetujui; versi sebelumnya tetap tersimpan."
+      title={`Ajukan Adendum MAPA (versi ${nextVersion})`}
+      description={`Langkah ${at + 1} dari ${ADDENDUM_STEPS.length}: ${ADDENDUM_STEPS[at]}`}
       wide
       onClose={onClose}
-      action="Buat Adendum"
-      onAction={() => {
-        if (!items.length) return reject('Pick what the addendum changes.')
-        const incomplete = items.filter((i) => !rowOf(i).usulan.trim() || !rowOf(i).alasan.trim())
-        if (incomplete.length) return reject(`Fill in the proposed change and the reason for ${incomplete.join(', ')}.`)
-        const table = items.map((item) => ({ item, ...rowOf(item) }))
-        updateMapa(m.id, (rec, data) => {
-          rec.versions = [...(rec.versions ?? []), { version: rec.version, kind: rec.kind, status: rec.status, at: nowStamp() }]
-          rec.version = Number(rec.version) + 1
-          rec.kind = 'Adendum MAPA'
-          rec.adendumType = type
-          rec.adendumTable = table
-          rec.teamBefore = [...(rec.team ?? [])]
-          rec.status = 'New'
-          rec.step = -1
-          pushHistory(
-            data,
-            rec,
-            `Buat Adendum v${rec.version} (${type})`,
-            table.map((r) => `${r.item}: ${r.sebelum || '-'} ke ${r.usulan} (${r.alasan})`).join('; '),
-          )
-        })
-        toast({
-          tone: 'ok',
-          message: `Addendum version ${nextVersion} created; ${type === 'Parameter' ? 'MA, then the Internal Audit Head' : 'MA only'} approves it.`,
-        })
-      }}
+      action={at < 2 ? 'Next' : 'Ajukan'}
+      onAction={at < 2 ? next : submit}
+      onBack={at > 0 ? () => setAt(at - 1) : undefined}
     >
-      <Group title="Yang diubah" description="Pilih bagian MAPA yang diusulkan berubah.">
-        <ChoiceChecks label="Yang diubah" choices={[...ADDENDUM_ITEMS]} value={items} onChange={setItems} />
-      </Group>
-      {items.map((item) => (
-        <Group key={item} title={item} description="Isi nilai sebelumnya, usulan perubahan, dan alasannya.">
-          <FormGrid columns={3}>
-            <TextField label={`${item}: MAPA sebelumnya`} size="md" value={rowOf(item).sebelum} onChange={field(item, 'sebelum')} />
-            <TextField label="Usulan perubahan" isRequired size="md" value={rowOf(item).usulan} onChange={field(item, 'usulan')} />
-            <TextField label="Alasan" isRequired size="md" value={rowOf(item).alasan} onChange={field(item, 'alasan')} />
-          </FormGrid>
-        </Group>
-      ))}
-      {items.length > 0 && (
-        <Summary>
-          Adendum {type} versi {nextVersion}: {items.join(', ')}
-        </Summary>
+      {at === 0 && (
+        <>
+          <Group title="Apa yang berubah?" description="MAPA yang sudah disetujui terkunci. Perubahan diajukan sebagai versi baru dan disetujui ulang.">
+            <ChoiceChecks label="Yang diubah" choices={[...ADDENDUM_ITEMS]} value={items} onChange={setItems} />
+          </Group>
+          {items.length > 0 && (
+            <Callout>
+              Disetujui oleh {approvers.join(', lalu ')}.{' '}
+              {type === 'Parameter' ? 'Perubahan jadwal, anggaran atau jumlah auditor naik sampai Internal Audit Head.' : 'Perubahan ruang lingkup cukup sampai Manajer Audit.'}
+            </Callout>
+          )}
+        </>
       )}
-      <Callout>
-        {type === 'Parameter'
-          ? 'Jadwal, anggaran or the number of auditors change: MA reviews, then the Internal Audit Head approves.'
-          : 'No change to jadwal, anggaran or the number of auditors: MA approves alone.'} The previous version stays in the version history.
-      </Callout>
-      <Gap
-        ids="M4-9"
-        note="BRI to confirm the drafting role: the BRD has the KTA Inisiator draft the MAPA, the SOP the ATA with KTA review."
-      />
+      {at === 1 &&
+        items.map((item) => (
+          <Group key={item} title={item}>
+            <FormGrid columns={3}>
+              {item === 'Lainnya' ? (
+                <TextField label="Sebelumnya" size="md" value={rowOf(item).sebelum} onChange={field(item, 'sebelum')} />
+              ) : (
+                <LockedValue label="Sebelumnya" reason="Dari MAPA yang berlaku.">
+                  {rowOf(item).sebelum || '-'}
+                </LockedValue>
+              )}
+              <TextField label="Usulan perubahan" isRequired size="md" value={rowOf(item).usulan} onChange={field(item, 'usulan')} />
+              <TextField label="Alasan" isRequired size="md" value={rowOf(item).alasan} onChange={field(item, 'alasan')} />
+            </FormGrid>
+          </Group>
+        ))}
+      {at === 2 && (
+        <>
+          <AdendumTable rows={table} />
+          <Callout>
+            Setelah diajukan, adendum menunggu {approvers[0] ?? 'approver'}. Versi {m.version} tetap tersimpan di Riwayat versi.
+          </Callout>
+          <Gap
+            ids="M4-9"
+            note="BRI to confirm the drafting role: the BRD has the KTA Inisiator draft the MAPA, the SOP the ATA with KTA review."
+          />
+        </>
+      )}
     </StepDialog>
   )
 }

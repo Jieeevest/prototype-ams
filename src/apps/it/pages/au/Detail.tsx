@@ -301,7 +301,7 @@ export function AuDetail() {
       </Section>
       <Section title="Dari AMS IT: histori audit intern, temuan berulang, RPM">
         <Callout>
-          These come from AMS IT's own MAPA, KKPT and RPM. They are empty until those documents exist (build steps 6 and 7), so they count as zero in the scores.
+          Empty until AMS IT's MAPA, KKPT and RPM exist (build steps 6 and 7), so they count as zero in the scores.
         </Callout>
       </Section>
     </Parts>
@@ -334,8 +334,8 @@ export function AuDetail() {
                 fields={[
                   { label: 'Perubahan Signifikan Score', value: fixed(score.components.change) },
                   { label: 'NAF Score', value: fixed(score.components.naf) },
-                  { label: 'Temuan Berulang Score', value: `${fixed(score.components.repeat)} · no KKPT yet` },
-                  { label: 'RPM Score', value: `${fixed(score.components.rpm)} · no RPM yet` },
+                  { label: 'Temuan Berulang Score', value: `${fixed(score.components.repeat)} (no KKPT yet)` },
+                  { label: 'RPM Score', value: `${fixed(score.components.rpm)} (no RPM yet)` },
                   { label: 'Vulnerability Score', value: <b>{fixed(score.vulnerability)}</b> },
                 ]}
               />
@@ -346,7 +346,7 @@ export function AuDetail() {
                 fields={[
                   {
                     label: 'Penilaian risiko bank',
-                    value: [bank.pojk, bank.rr, bank.rcsa].filter((v) => v !== undefined).join(' · ') || '-',
+                    value: [bank.pojk, bank.rr, bank.rcsa].filter((v) => v !== undefined).join(', ') || '-',
                   },
                   { label: 'Management concern score', value: fixed(concernScore(au, PLAN_YEAR), 0) },
                   {
@@ -441,7 +441,7 @@ export function AuDetail() {
   const addKind = typeof open === 'string' && open in ADD_FORMS ? (open as AddKind) : null
   return (
     <DetailPage
-      kicker={`Audit Universe · ${au.nomor}`}
+      kicker={au.nomor}
       title={au.name}
       statuses={[au.status, au.active]}
       meta={<MutedText>{au.type}</MutedText>}
@@ -454,9 +454,9 @@ export function AuDetail() {
             <>
               Audit Universe{' '}
               {au.year}
-              {' '}is{' '}
-              <b>locked</b>
-              {' '}for the PAT, so its parameters and scope no longer change (BRD 01 FR 18).
+              {' '}sudah{' '}
+              <b>dikunci</b>
+              {' '}untuk PAT, jadi parameter dan ruang lingkupnya tidak bisa diubah lagi (BRD 01 FR 18).
               {' '}
               <Button variant="ghost" size="sm" onPress={() => unlock(au.year)}>Unlock for the demo</Button>
               <Illustrative>
@@ -493,7 +493,7 @@ export function AuDetail() {
             id: 'scope',
             label: 'Ruang Lingkup',
             state: states.scope,
-            sub: isIt ? `${au.bps.length} BP · ${au.assets.length} IT asset` : 'Not for this type',
+            sub: isIt ? `${au.bps.length} BP, ${au.assets.length} IT asset` : 'Not for this type',
             content: scope,
           },
           { id: 'params', label: 'Parameter', state: states.params, sub: 'Inputs to the scores', content: params },

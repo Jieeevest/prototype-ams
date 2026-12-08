@@ -16,12 +16,10 @@ export function Avatar({
   name,
   size = 'md',
   ring,
-  breathe,
 }: {
   name: string
   size?: keyof typeof SIZE
   ring?: string
-  breathe?: boolean
 }) {
   let hash = 0
   for (const ch of name) hash = (hash + ch.charCodeAt(0)) % PALETTE.length
@@ -34,7 +32,6 @@ export function Avatar({
         'relative grid place-items-center shrink-0 rounded-full font-sans font-medium',
         SIZE[size],
         ring !== undefined && 'shadow-[0_0_0_2px_#fff,0_0_0_3.5px_var(--pilar-ring)]',
-        breathe && '[animation:ams-pilar-pulse_2.4s_infinite] motion-reduce:[animation:none]',
       )}
       style={style}
     >

@@ -1,8 +1,8 @@
 import { useEffect, useReducer, useRef, useState, type ReactNode } from 'react'
-import { Button as AriaButton, Link, ToggleButton } from 'react-aria-components'
+import { Button as AriaButton } from 'react-aria-components'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { cx } from '../../lib/cx'
-import { bridexLabel, reviewMode, toggleBridexMode, useBridexMode, useReviewMode, useStoredState } from '../../lib/prefs'
+import { useStoredState } from '../../lib/prefs'
 import { resetData, useData, type Data } from '../../lib/store'
 import { docHref, waitingOn } from '../../lib/workflow'
 import { ReviewOverlay } from '../review/ReviewOverlay'
@@ -13,6 +13,7 @@ import { Callout } from '../ui/Panels'
 import { PageSkeleton, type SkeletonKind } from '../ui/Skeleton'
 import { RailSlotContext } from '../ui/Steps'
 import { toast, Toasts } from '../ui/Toast'
+import { AppSwitcher } from './AppSwitcher'
 import { CommandPalette, type PaletteItem } from './CommandPalette'
 import { breadcrumb, flatItems, type NavSection } from './nav'
 import { RoleSwitcher } from './RoleSwitcher'
@@ -29,10 +30,10 @@ export function paletteItems(d: Data, nav: NavSection[], extra: PaletteItem[] = 
   )
   const waiting = waitingOn(d).map(({ c, rec, step }) => ({
     section: 'Waiting on you',
-    label: `${rec.nomor ?? rec.id} · ${rec.name ?? rec.judul ?? c.label}`,
+    label: rec.name ?? rec.judul ?? c.label,
     href: docHref(c, rec),
     icon: 'inbox',
-    meta: step.label,
+    meta: `${rec.nomor ?? rec.id}, ${step.label}`,
   }))
   return [...pages, ...waiting, ...extra]
 }
@@ -119,8 +120,6 @@ export function AppShell({ nav, navPath = (path) => path, brand, notifications, 
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const [rail, setRail] = useState<HTMLElement | null>(null)
-  const review = useReviewMode()
-  const bridex = useBridexMode()
   const mainRef = useRef<HTMLElement>(null)
   const crumb = breadcrumb(nav, navPath(pathname), brand.title)
   const loading = useFirstVisit(pathname)
@@ -189,50 +188,7 @@ export function AppShell({ nav, navPath = (path) => path, brand, notifications, 
             <Icon name="search" size={20} />
           </AriaButton>
           <span className="flex-[1_1_0] max-[900px]:flex-[0_0_0]" />
-          <ToggleButton
-            isSelected={review}
-            onChange={(on) => reviewMode.set(on)}
-            aria-label="Review mode"
-            className={({ isSelected, isHovered, isFocusVisible }) =>
-              cx(
-                'h-9 py-0 px-3 max-[900px]:px-2 border-0 rounded-full font-sans text-12 leading-[18px] font-medium whitespace-nowrap cursor-pointer outline-none',
-                isSelected ? 'bg-brand-100 text-brand-600' : cx(isHovered ? 'bg-line' : 'bg-canvas', 'text-gray-700'),
-                isFocusVisible && 'shadow-focus',
-              )
-            }
-          >
-            {({ isSelected }) => (
-              <span title="Show or hide BRD, wireframe and gap annotations" className="inline-flex items-center gap-2">
-                <span
-                  aria-hidden
-                  className={cx(
-                    'relative block w-7 h-4 rounded-full transition-[background-color] duration-150',
-                    isSelected ? 'bg-brand-600' : 'bg-gray-400',
-                  )}
-                >
-                  <i
-                    className={cx(
-                      'absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-[transform] duration-150',
-                      isSelected && '[transform:translateX(12px)]',
-                    )}
-                  />
-                </span>
-                <span className="inline max-[900px]:hidden">Review mode</span>
-              </span>
-            )}
-          </ToggleButton>
-          <AriaButton
-            aria-label={`Switch BRIDex mode, now ${bridexLabel(bridex)}`}
-            onPress={() => toast({ tone: 'info', title: 'Display', message: `BRIDex mode: ${bridexLabel(toggleBridexMode())}.` })}
-            className={(s) => iconButton(s)}
-          >
-            <span title={`BRIDex mode: ${bridexLabel(bridex)}`} className="grid place-items-center">
-              <Icon name="sparkle" size={20} />
-            </span>
-          </AriaButton>
-          <Link href="/apps" aria-label="Switch application" className={(s) => iconButton(s, 'grid max-[900px]:hidden')}>
-            <Icon name="apps" size={20} />
-          </Link>
+          <AppSwitcher className={(s) => iconButton(s, 'grid max-[900px]:hidden')} />
           {notifications}
           <RoleSwitcher />
         </header>
@@ -241,10 +197,7 @@ export function AppShell({ nav, navPath = (path) => path, brand, notifications, 
             {loading ? (
               <PageSkeleton kind={skeletonOf(pathname)} />
             ) : (
-              <div
-                key={pathname}
-                className="[animation-name:ams-page-in] motion-reduce:[animation-name:none] [animation-duration:360ms] [animation-timing-function:var(--ease-standard)]"
-              >
+              <div key={pathname}>
                 <Outlet />
               </div>
             )}

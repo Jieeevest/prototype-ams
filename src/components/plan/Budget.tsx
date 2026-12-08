@@ -87,7 +87,7 @@ export function BudgetSummary({ rencana, realisasi, empty }: { rencana: BudgetPl
       </ul>
       {realisasi.length > 0 && (
         <>
-          <span className="text-10 leading-[16px] font-medium tracking-[.04em] uppercase text-gray-700">Expenses</span>
+          <span className="text-12 leading-[18px] font-medium text-gray-700">Expenses</span>
           <ul className="flex flex-col gap-2 m-0 p-0 list-none">
             {realisasi.map((x, i) => (
               <li key={x.id ?? i} className="flex items-center gap-3 py-2 px-3 rounded-xl border border-line">
@@ -100,7 +100,7 @@ export function BudgetSummary({ rencana, realisasi, empty }: { rencana: BudgetPl
                 <span className="flex flex-col gap-0.5 min-w-0">
                   <span className="text-14 leading-[20px] font-medium text-ink">{x.catatan || x.tipe}</span>
                   <span className="text-12 leading-[18px] text-gray-700">
-                    {[x.id, x.tipe, x.by].filter(Boolean).join(' · ')}
+                    {[x.id, x.tipe, x.by].filter(Boolean).join(', ')}
                   </span>
                 </span>
                 <b className="ml-auto whitespace-nowrap text-14 leading-[20px] font-semibold text-ink tabular-nums">

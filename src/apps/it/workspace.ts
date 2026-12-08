@@ -28,7 +28,7 @@ export function itTasks(d: Data, me: string, today: string): TaskGroup[] {
   const mine = d.kkpt.filter((k) => k.auditor === me || k.kta === me)
   const groups = [
     taskGroup(
-      { id: 'kkpa', label: 'Working papers · KKPA', icon: 'nv-test', href: '/it/kkpa' },
+      { id: 'kkpa', label: 'KKPA', icon: 'nv-test', href: '/it/kkpa' },
       d.kkpa.filter((k) => k.auditor === me && live.has(k.mapa)),
       (k) => k.status === 'Approved',
       (k) => {
@@ -36,7 +36,8 @@ export function itTasks(d: Data, me: string, today: string): TaskGroup[] {
         return {
           id: k.id,
           title: k.name,
-          sub: `${k.nomor} · ${tested(k.kkes)}/${k.kkes.length} controls tested`,
+          sub: k.nomor,
+          ref: `${tested(k.kkes)} of ${k.kkes.length} controls tested`,
           status: docState(k, started(k.kkes)),
           due,
           dueIn: daysBetween(today, due),
@@ -46,19 +47,20 @@ export function itTasks(d: Data, me: string, today: string): TaskGroup[] {
       },
     ),
     taskGroup(
-      { id: 'kkpt', label: 'Findings · KKPT', icon: 'nv-finding', href: '/it/kkpt' },
+      { id: 'kkpt', label: 'KKPT', icon: 'nv-finding', href: '/it/kkpt' },
       d.kkpt.filter((k) => k.auditor === me),
       (k) => k.status === 'Approved',
-      (k) => ({ id: k.id, title: k.name, sub: `${k.nomor} · ${k.ctl}`, status: docState(k), href: `/it/kkpt/${k.id}` }),
+      (k) => ({ id: k.id, title: k.name, sub: k.nomor, ref: `Control ${k.ctl}`, status: docState(k), href: `/it/kkpt/${k.id}` }),
     ),
     taskGroup(
-      { id: 'ap', label: 'Action plans to monitor · RPM', icon: 'nv-action', href: '/it/rpm' },
+      { id: 'ap', label: 'RPM', icon: 'nv-action', href: '/it/rpm' },
       mine.filter((k) => k.status === 'Approved').flatMap((k) => k.recs.flatMap((r) => r.actionPlans.map((ap) => ({ k, ap })))),
       ({ ap }) => ap.status === 'Memadai',
       ({ k, ap }) => ({
         id: `${k.id}:${ap.id}`,
         title: ap.title,
-        sub: `${ap.nomor} · ${ap.status}`,
+        sub: ap.nomor,
+        ref: ap.status,
         status: 'Monitoring',
         due: ap.end,
         dueIn: daysBetween(today, ap.end),
@@ -80,16 +82,18 @@ export function itSnapshot(d: Data, today: string): Snapshot {
     metrics: [
       {
         label: 'Control tests',
+        icon: 'nv-test',
         value: `${done}/${kkes.length}`,
-        note: `ToD concluded across ${d.kkpa.length} KKPA`,
+        note: `TOD concluded across ${d.kkpa.length} KKPA`,
         href: '/it/kkpa',
         progress: kkes.length ? done / kkes.length : 0,
       },
-      { label: 'Open findings', value: String(openFindings), note: `${d.kkpt.length} KKPT in total`, href: '/it/kkpt', tone: openFindings ? 'warn' : 'ok' },
+      { label: 'Open findings', icon: 'alert', value: String(openFindings), note: `${d.kkpt.length} KKPT in total`, href: '/it/kkpt', tone: openFindings ? 'warn' : 'ok' },
       {
         label: 'Overdue action plans',
+        icon: 'clock',
         value: String(late),
-        note: `${plans.length} still open · as of ${formatDate(today)}`,
+        note: `${plans.length} still open as of ${formatDate(today)}`,
         href: '/it/rpm',
         tone: late ? 'bad' : 'ok',
       },

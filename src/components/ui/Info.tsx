@@ -74,7 +74,7 @@ export function InfoNote({ icon, label, extra, children }: { icon: string; label
 export function InfoGroup({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section aria-label={label} className="flex flex-col gap-3 min-w-0 font-sans">
-      <span className="text-10 leading-[16px] font-medium tracking-[.04em] uppercase text-gray-700">{label}</span>
+      <span className="text-12 leading-[18px] font-medium text-gray-700">{label}</span>
       {children}
     </section>
   )
@@ -114,7 +114,7 @@ export function PeriodBar({ start, end, unset }: { start?: string; end?: string;
       <div className="flex items-baseline justify-between gap-3">
         <b className="text-14 leading-[20px] font-medium text-ink">{formatDate(start)}</b>
         <span className="text-12 leading-[18px] text-gray-700">
-          {days} days · {state}
+          {done > 0 && done < 1 ? state : `${days} days, ${state.toLowerCase()}`}
         </span>
         <b className="text-14 leading-[20px] font-medium text-ink">{formatDate(end)}</b>
       </div>

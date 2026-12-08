@@ -202,7 +202,7 @@ export function KkpaDetail() {
   )
   return (
     <DetailPage
-      kicker={`KKPA · ${kkpa.nomor}`}
+      kicker={kkpa.nomor}
       title={kkpa.name}
       statuses={[kkpa.status]}
       meta={<MutedText>Auditor {kkpa.auditor}</MutedText>}

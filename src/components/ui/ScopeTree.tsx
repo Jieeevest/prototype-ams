@@ -99,7 +99,7 @@ export function ScopeTree({
           >
             <div className="flex items-center py-3 px-4 border-b border-b-line">
               <span className="flex flex-col text-16 leading-[20px] font-semibold text-ink">
-                <span className="text-10 leading-[16px] font-medium tracking-[.04em] uppercase text-gray-700">Business cycle</span>
+                <span className="text-12 leading-[18px] font-medium text-gray-700">Business cycle</span>
                 {bc.name}
               </span>
             </div>
@@ -120,9 +120,8 @@ export function ScopeTree({
                     <b className="text-14 leading-[20px] font-semibold text-ink">{sc.name}</b>
                     {sc.desc && <About title={sc.name}>{sc.desc}</About>}
                   </span>
-                  <span className={META}>
+                  <span className={META.replace('gap-1', 'gap-3')}>
                     <span className="font-sans tabular-nums">{sc.id}</span>
-                    <span aria-hidden>·</span>
                     {sc.bps.length} process{sc.bps.length === 1 ? '' : 'es'}
                   </span>
                 </div>
@@ -151,7 +150,7 @@ export function ScopeTree({
                               title="Business Process Model and Risk Control Matrix"
                               className={bp.docs.bpm === 'Terkini' && bp.docs.rcm === 'Terkini' ? 'text-green-800' : 'text-amber-600'}
                             >
-                              BPM {bp.docs.bpm} · RCM {bp.docs.rcm}
+                              BPM {bp.docs.bpm}, RCM {bp.docs.rcm}
                             </span>
                           )}
                           {docAction?.(bp)}

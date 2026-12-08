@@ -130,7 +130,7 @@ export function CommandPalette({
       isDismissable
       className={({ isEntering }) =>
         cx(
-          'fixed inset-0 z-50 flex justify-center items-start pt-[12vh] bg-white/50 backdrop-blur-[10px] backdrop-saturate-[1.4]',
+          'fixed inset-0 z-50 flex justify-center items-start pt-[12vh] bg-[#181c2152]',
           isEntering &&
             '[animation-name:ams-fade-in] [animation-duration:200ms] motion-reduce:[animation-duration:0s] [animation-timing-function:var(--ease-standard)]',
         )

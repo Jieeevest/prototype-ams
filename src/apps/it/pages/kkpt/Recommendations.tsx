@@ -36,7 +36,7 @@ export function Recommendations({ k, edit }: { k: Kkpt; edit: boolean }) {
   return (
     <>
       <Callout>
-        Each recommendation has one or more action plans. The KTA sets who follows it in the RPM: Maker, Checker and Signer Auditor. Agreeing them with the PIC Client happens outside the system, as the BRD says.{' '}
+        The KTA sets who follows it in the RPM: Maker, Checker and Signer Auditor. Agreeing them with the PIC Client happens outside the system, as the BRD says.{' '}
         <Gap ids="8KKPT-14" />
       </Callout>
       {!k.recs.length && <MutedText>No recommendation yet.</MutedText>}
@@ -59,7 +59,7 @@ export function Recommendations({ k, edit }: { k: Kkpt; edit: boolean }) {
             return (
               <Section
                 key={rec.id}
-                title={`${rec.id} · ${rec.title}`}
+                title={`${rec.id}: ${rec.title}`}
                 actions={edit && (
                   <Button
                     variant="secondary"
@@ -227,7 +227,7 @@ function AddActionPlanDialog({ k, rec, onClose }: { k: Kkpt; rec: KkptRec; onClo
   return (
     <Dialog
       isOpen
-      title={`Action plan · ${rec.id}`}
+      title={`Action plan: ${rec.id}`}
       onOpenChange={(open) => !open && onClose()}
       footer={(close) => (
         <>

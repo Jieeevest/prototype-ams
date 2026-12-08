@@ -72,7 +72,7 @@ export function RekDetail() {
       edit={edit}
       label={label}
       value={draft.get(key, '')}
-      options={users.map((u): [string, string] => [u.id, `${u.name} · ${u.jabatan}`])}
+      options={users.map((u): [string, string] => [u.id, `${u.name} (${u.jabatan})`])}
       onChange={(value) => draft.set(key, value)}
       view={n.user(rek[key])}
     />
@@ -229,7 +229,7 @@ export function RekDetail() {
   )
   return (
     <DetailPage
-      kicker={`Rekomendasi · ${rek.id}`}
+      kicker={rek.id}
       title={rek.judul}
       statuses={[rek.status === 'Canceled' ? 'Canceled' : rek.remediasi]}
       actions={

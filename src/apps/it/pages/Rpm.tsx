@@ -1,8 +1,9 @@
 import { useState } from 'react'
+import type { Key } from 'react-aria-components'
 import { useNavigate, useParams } from 'react-router'
 import { Gap } from '../../../components/review/Annotations'
 import { Button } from '../../../components/ui/Button'
-import { DataTable, PickTable } from '../../../components/ui/DataTable'
+import { DataTable } from '../../../components/ui/DataTable'
 import { DetailPage, DocLink, MutedText, NotFound } from '../../../components/ui/Detail'
 import { EditText, SaveDraftButton } from '../../../components/ui/Editable'
 import { Icon } from '../../../components/ui/Icon'
@@ -28,15 +29,16 @@ import { lhmText, openOwners, type RpmDialogReq } from './rpm/model'
 export function RpmList() {
   const d = useData()
   const navigate = useNavigate()
-  const [picked, setPicked] = useState<string[]>([])
+  const [planPicked, setPlanPicked] = useState<Key[]>([])
+  const [duePicked, setDuePicked] = useState<Key[]>([])
   const rows = actionPlanRows(d)
   const due = dueSoon(rows, today())
   const isMaker = currentRole(d) === 'MKA'
   const ratedKkpts = d.kkpt.map((k) => rated(d, k))
-  const sendReminder = () => {
+  const sendReminder = (noms: Key[]) => {
     const at = today()
     const letterNo = `B.${String(Math.floor(Math.random() * 900) + 100)}-SKAI/AIT/RMD/${at.slice(0, 4)}`
-    const chosen = due.filter((x) => picked.includes(x.ap.nomor))
+    const chosen = rows.filter((x) => noms.includes(x.ap.nomor))
     store.update((data) => {
       const id = `RMD-${String(data.reminders.length + 1).padStart(3, '0')}`
       data.reminders.push({
@@ -47,7 +49,8 @@ export function RpmList() {
         to: [...new Set(chosen.map((x) => x.k.owner))],
       })
     })
-    setPicked([])
+    setPlanPicked([])
+    setDuePicked([])
     toast({ tone: 'ok', message: `Reminder sent. Digital Office returned ${letterNo}.` })
   }
   const draftLhm = (owner: string) => {
@@ -74,6 +77,11 @@ export function RpmList() {
     })
     navigate(`/it/rpm/lhm/${id}`)
   }
+  const reminderButton = (keys: Key[]) => (
+    <Button size="sm" icon={<Icon name="send" size={16} />} onPress={() => sendReminder(keys)}>
+      Send reminder
+    </Button>
+  )
   const countStatus = (status: string) => rows.filter((x) => monitoringStatus(x.ap, today()) === status).length
   return (
     <div>
@@ -103,47 +111,79 @@ export function RpmList() {
             rowKey={(x) => x.ap.nomor}
             rows={rows}
             empty="No approved finding has an action plan yet."
+            searchText={(x) => `${x.k.nomor} ${x.ap.nomor} ${x.ap.title} ${x.k.owner}`}
+            searchLabel="Search finding, action plan or owner"
+            pageSize={25}
+            noun={['action plan', 'action plans']}
+            selection={
+              isMaker
+                ? {
+                    selected: planPicked,
+                    onChange: setPlanPicked,
+                    disabledReason: (x) => (x.ap.status === 'Memadai' ? 'Already Memadai' : undefined),
+                  }
+                : undefined
+            }
+            bulk={reminderButton}
+            rowActions={
+              isMaker
+                ? (x) => [
+                    {
+                      id: 'remind',
+                      label: 'Send reminder',
+                      disabledReason: x.ap.status === 'Memadai' ? 'Already Memadai' : undefined,
+                      onAction: () => sendReminder([x.ap.nomor]),
+                    },
+                  ]
+                : undefined
+            }
             columns={[
               {
                 id: 'k',
                 header: 'Temuan',
                 isRowHeader: true,
+                sortValue: (x) => x.k.nomor,
                 cell: (x) => <DocLink href={`/it/rpm/${x.k.id}`}>{x.k.nomor}</DocLink>,
               },
               {
                 id: 'a',
                 header: 'Action plan',
+                sortValue: (x) => x.ap.title,
                 cell: (x) => <><b>{x.ap.title}</b>{' '}<MutedText>{x.ap.nomor}</MutedText></>,
               },
-              { id: 'o', header: 'Pemilik', cell: (x) => x.k.owner },
-              { id: 'e', header: 'Batas waktu', nowrap: true, cell: (x) => x.ap.end },
-              { id: 's', header: 'Status', cell: (x) => monitoringPill(monitoringStatus(x.ap, today())) },
+              { id: 'o', header: 'Pemilik', sortValue: (x) => x.k.owner, cell: (x) => x.k.owner },
+              { id: 'e', header: 'Batas waktu', nowrap: true, sortValue: (x) => x.ap.end, cell: (x) => x.ap.end },
+              { id: 's', header: 'Status', sortValue: (x) => monitoringStatus(x.ap, today()), cell: (x) => monitoringPill(monitoringStatus(x.ap, today())) },
               {
                 id: 'r',
                 header: 'Rekomendasi',
+                sortValue: (x) => recStatus(x.r.actionPlans, today()),
                 cell: (x) => <MutedText>{recStatus(x.r.actionPlans, today())}</MutedText>,
               },
             ]}
           />
         </Section>
-        <Section
-          title="Outstanding: due within 30 days or overdue"
-          actions={isMaker && picked.length > 0 && (
-            <Button size="sm" icon={<Icon name="send" size={16} />} onPress={sendReminder}>Send reminder</Button>
-          )}
-        >
+        <Section title="Outstanding: due within 30 days or overdue">
           {due.length
             ? isMaker
               ? (
-                <PickTable
+                <DataTable
                   label="Outstanding"
-                  rows={due.map((x) => ({ ...x, id: x.ap.nomor }))}
-                  picked={picked}
-                  onChange={setPicked}
+                  rowKey={(x) => x.ap.nomor}
+                  rows={due}
+                  searchText={(x) => `${x.ap.nomor} ${x.ap.title} ${x.k.owner}`}
+                  searchLabel="Search action plan or owner"
+                  pageSize={25}
+                  noun={['action plan', 'action plans']}
+                  selection={{ selected: duePicked, onChange: setDuePicked }}
+                  bulk={reminderButton}
+                  rowActions={(x) => [
+                    { id: 'remind', label: 'Send reminder', onAction: () => sendReminder([x.ap.nomor]) },
+                  ]}
                   columns={[
-                    { id: 'a', header: 'Action plan', cell: (x) => x.ap.nomor },
-                    { id: 'o', header: 'Pemilik', cell: (x) => x.k.owner },
-                    { id: 'e', header: 'Batas waktu', cell: (x) => x.ap.end },
+                    { id: 'a', header: 'Action plan', isRowHeader: true, sortValue: (x) => x.ap.nomor, cell: (x) => x.ap.nomor },
+                    { id: 'o', header: 'Pemilik', sortValue: (x) => x.k.owner, cell: (x) => x.k.owner },
+                    { id: 'e', header: 'Batas waktu', sortValue: (x) => x.ap.end, cell: (x) => x.ap.end },
                   ]}
                 />
               )
@@ -174,7 +214,7 @@ export function RpmList() {
               },
               {
                 id: 'x',
-                header: '',
+                header: 'Aksi',
                 align: 'end',
                 cell: (owner) => (
                   <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onPress={() => draftLhm(owner)}>
@@ -201,7 +241,7 @@ export function RpmDetail() {
   const userOf = (role: string, label: string) => ({ name: d.users.find((u) => u.role === role)?.name ?? '-', role: label })
   return (
     <DetailPage
-      kicker={`RPM · ${kkpt.nomor}`}
+      kicker={kkpt.nomor}
       title={kkpt.name || kkpt.nomor}
       statuses={[kkpt.status]}
       meta={<MutedText>Pemilik {kkpt.owner}</MutedText>}
@@ -246,7 +286,7 @@ export function RpmDetail() {
             {kkpt.recs.map((r) => (
               <Section
                 key={r.id}
-                title={`${r.id} · ${r.title}`}
+                title={`${r.id}: ${r.title}`}
                 actions={<StatusPill label={recStatus(r.actionPlans, today())} size="sm" />}
               >
                 <InfoPair>
@@ -302,7 +342,7 @@ export function LhmDetail() {
   }
   return (
     <DetailPage
-      kicker={`LHM · ${lhm.nomor}`}
+      kicker={lhm.nomor}
       title={lhm.name}
       statuses={[lhm.status]}
       meta={<MutedText>{lhm.owner}</MutedText>}

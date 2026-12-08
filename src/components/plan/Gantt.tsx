@@ -133,7 +133,7 @@ function timeScale(zoom: Zoom, from: number, to: number) {
     days.push({ from: at, to: at + 1, label: String(dayToDate(at).getUTCDate()), shade: weekday === 0 || weekday === 6 })
   }
   return {
-    top: weeks.map((cell) => ({ ...cell, label: `${cell.label} · ${MONTHS_SHORT[dayToDate(cell.from).getUTCMonth()]}` })),
+    top: weeks.map((cell) => ({ ...cell, label: `${cell.label} ${MONTHS_SHORT[dayToDate(cell.from).getUTCMonth()]}` })),
     bottom: days,
   }
 }
@@ -426,14 +426,14 @@ export function ScheduleGantt({ items, phases }: { items: GanttItem[]; phases?: 
                         {x.name}
                       </span>
                       <span className="m-0 text-12 leading-[16px] text-gray-700 tabular-nums">
-                        {range} · {itemLength} hari
+                        {range} ({itemLength} hari)
                       </span>
                     </span>
                     <div
                       role="cell"
                       className="relative flex-1 min-w-0"
                       style={widthStyle}
-                      title={`${x.name}\n${range} · ${itemLength} hari`}
+                      title={`${x.name}\n${range} (${itemLength} hari)`}
                     >
                       {gridLines}
                       {itemLength === 1 ? (
@@ -518,7 +518,7 @@ export function ScheduleGantt({ items, phases }: { items: GanttItem[]; phases?: 
       </div>
       {undated.length > 0 && (
         <p className="m-0 py-2 px-3 rounded-lg bg-canvas text-12 text-gray-700">
-          <b className="font-semibold text-ink">Not scheduled</b> {undated.map((x) => x.name).join(' · ')}
+          <b className="font-semibold text-ink">Not scheduled</b> {undated.map((x) => x.name).join(', ')}
         </p>
       )}
     </div>

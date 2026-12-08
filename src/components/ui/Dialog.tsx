@@ -18,7 +18,7 @@ export function Dialog({ title, children, footer, wide = false, isDismissable = 
       isDismissable={isDismissable}
       className={({ isEntering, isExiting }) =>
         cx(
-          'fixed inset-0 z-50 flex justify-center items-start pt-[8vh] bg-white/50 backdrop-blur-[10px] backdrop-saturate-[1.4]',
+          'fixed inset-0 z-50 flex justify-center items-start pt-[8vh] bg-[#181c2152]',
           isEntering && '[animation:ams-fade-in_200ms_var(--ease-standard)] motion-reduce:[animation-duration:0s]',
           isExiting && '[animation:ams-fade-out_.18s_forwards] motion-reduce:[animation-duration:0s]',
         )
@@ -27,7 +27,7 @@ export function Dialog({ title, children, footer, wide = false, isDismissable = 
       <Modal
         className={({ isEntering, isExiting }) =>
           cx(
-            'max-h-[84vh] flex bg-white border border-line rounded-2xl shadow-pop outline-none overflow-hidden',
+            'max-h-[84vh] flex bg-white border border-line rounded-xl shadow-pop outline-none overflow-hidden',
             wide ? 'w-[min(920px,96vw)]' : 'w-[min(580px,94vw)]',
             isEntering && '[animation:ams-dialog-in_.28s_var(--ease-emph)] motion-reduce:[animation-duration:0s]',
             isExiting && '[animation:ams-pop-out_.18s_forwards] motion-reduce:[animation-duration:0s]',

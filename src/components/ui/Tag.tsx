@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cx } from '../../lib/cx'
-import { SEVERITY_TONE, STATUS_TONE, TONE_VARS, type Tone } from '../../lib/tones'
+import { SEVERITY_TONE, STATUS_TONE, TONE_VARS, statusLabel, type Tone } from '../../lib/tones'
 import { Icon } from './Icon'
 
 const QUIET: Tone[] = ['grey', 'idle', 'void']
@@ -16,7 +16,7 @@ export function Tag({ label, tone, size = 'md' }: { label: ReactNode; tone?: Ton
       )}
     >
       {t && !QUIET.includes(t) && <i aria-hidden className="shrink-0 w-1.5 h-1.5 rounded-full bg-[var(--t)]" />}
-      <span className="min-w-0 overflow-hidden text-ellipsis">{label}</span>
+      <span className="min-w-0 overflow-hidden text-ellipsis">{typeof label === 'string' ? statusLabel(label) : label}</span>
     </span>
   )
 }

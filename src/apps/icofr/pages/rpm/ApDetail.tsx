@@ -185,7 +185,7 @@ function Lini2Section({ ap }: { ap: Ap }) {
                     sumberDok: form.sumberDok.trim(),
                     tglTerima: form.tglTerima,
                   }
-                  pushHistory(data, rec, 'Status pemantauan Lini 2 dicatat Lini 3', `${form.status} · ${form.pct}% · ${form.sumberDok.trim()}`)
+                  pushHistory(data, rec, 'Status pemantauan Lini 2 dicatat Lini 3', `${form.status}, ${form.pct}%, ${form.sumberDok.trim()}`)
                 }
               })
               toast({ tone: 'ok', message: `Lini 2 status ${form.status} saved.` })
@@ -836,7 +836,7 @@ export function ApDetail() {
             </span>
           </>
         ) : (
-          <Callout>Menunggu Maker Auditor (ATA) membuat verifikasi. Ganti peran ke ATA.</Callout>
+          <Callout>Menunggu Maker Auditor (ATA) membuat verifikasi.</Callout>
         )
       ) : (
         <Callout>Verifikasi tersedia setelah KTA memverifikasi data auditee.</Callout>
@@ -845,7 +845,7 @@ export function ApDetail() {
   )
   return (
     <DetailPage
-      kicker={`Action Plan · ${ap.id}`}
+      kicker={ap.id}
       title={ap.name}
       statuses={[ap.status, ap.remediasi]}
       actions={
@@ -865,7 +865,11 @@ export function ApDetail() {
         label="Action plan steps"
         lock={
           !asClient && role === 'ATA'
-            ? `Read only. The Maker Auditor records the auditee's follow-up only while it is New or sent back. Status now ${ap.status}.`
+            ? (
+                <>
+                  Maker Auditor hanya bisa mencatat tindak lanjut auditee saat status <b>New</b> atau <b>Need revision</b>.
+                </>
+              )
             : undefined
         }
         approval={
@@ -1044,7 +1048,6 @@ function NegotiationDialog({ rek, ap, onClose }: { rek: Rekomendasi; ap: Ap; onC
         <TextField label="Alasan kesepakatan ulang" isRequired rows={3} value={form.alasan} onChange={set('alasan')} />
         <TextField label="Kendala / Hambatan" rows={3} value={form.kendala} onChange={set('kendala')} />
       </div>
-      <Callout>The negotiation goes to {d.workflows.neg.steps.map((s) => s.label).join(', then ')}.</Callout>
     </Dialog>
   )
 }
@@ -1125,7 +1128,7 @@ function BeritaAcaraDialog({ rek, onClose }: { rek: Rekomendasi; onClose: () => 
       />
       <DocSheet
         title="BERITA ACARA KESEPAKATAN ULANG ATAS DEFISIENSI DAN REALISASI PERBAIKAN MANAJEMEN"
-        sub={`${mapa?.name ?? ''}\nUnit Kerja ${kkpt?.lokasi ?? '-'} · ${formatDate(PROTOTYPE_DATE)}`}
+        sub={`${mapa?.name ?? ''}\nUnit Kerja ${kkpt?.lokasi ?? '-'}, ${formatDate(PROTOTYPE_DATE)}`}
       >
         <MultiLine>
           Telah dilakukan kesepakatan ulang atas Rencana Perbaikan Manajemen hasil audit periode{' '}

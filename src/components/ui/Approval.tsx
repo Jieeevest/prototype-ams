@@ -4,6 +4,7 @@ import { Button as AriaButton, Disclosure, DisclosurePanel, Heading } from 'reac
 import type { HistoryEntry } from '../../lib/types'
 import { cx } from '../../lib/cx'
 import { formatStamp } from '../../lib/format'
+import { stepWordEn } from '../../lib/roles'
 import { Dialog } from './Dialog'
 import { History } from './History'
 import { Icon } from './Icon'
@@ -17,6 +18,7 @@ export interface ChainStep {
   who: string
   state: StepState
   status: string
+  you?: boolean
   by?: { user: string; at: string }
 }
 
@@ -29,6 +31,7 @@ export interface ApprovalState {
 export interface ApprovalFlow {
   makers: string[]
   makerLabel?: string
+  makerRoles?: string[]
   steps: Array<{ role: string; roleName: string; label?: string; onApprove?: string }>
 }
 
@@ -50,8 +53,9 @@ export function approvalState(
   const steps: ChainStep[] = [
     {
       label: flow.makerLabel ?? 'Maker',
-      who: flow.makers.join(' / '),
+      who: flow.makers.join(' or '),
       state: makerTurn ? 'current' : 'done',
+      you: makerTurn && !!flow.makerRoles?.includes(role),
       status: makerTurn
         ? rec.status === 'Rejected'
           ? 'Sent back, fix and resubmit'
@@ -65,9 +69,10 @@ export function approvalState(
       const state: StepState = allDone || rec.step > i ? 'done' : rec.step === i ? 'current' : 'todo'
       const approved = state === 'done' ? by(`Approve${s.label ? ` (${s.label})` : ''}`) : undefined
       return {
-        label: s.label?.split(' ')[0] ?? 'Approval',
+        label: s.label ? stepWordEn(s.label.split(' ')[0]) : 'Approval',
         who: s.roleName,
         state,
+        you: state === 'current' && s.role === role,
         status:
           state === 'done'
             ? approved
@@ -89,7 +94,7 @@ export function approvalState(
     note: mine
       ? { tone: 'ok', text: `Waiting on ${mine.roleName}, your current role. Approve or send back above.` }
       : rec.status === 'Rejected'
-        ? { tone: 'warn', text: 'Sent back to the maker. Fix it, then submit again.' }
+        ? { tone: 'warn', text: 'Sent back to the Maker. Fix it, then submit again.' }
         : undefined,
   }
 }
@@ -97,7 +102,7 @@ export function approvalState(
 const NODE: Record<StepState, string> = {
   done: 'bg-green-600 shadow-[0_0_0_4px_var(--color-green-100)] text-white',
   current:
-    'bg-white shadow-[inset_0_0_0_2px_var(--color-brand-600),0_0_0_4px_var(--color-brand-50)] text-brand-600 [animation:ams-ring-pulse_2.2s_cubic-bezier(.2,.8,.2,1)_infinite] motion-reduce:[animation:none]',
+    'bg-white shadow-[inset_0_0_0_2px_var(--color-brand-600),0_0_0_4px_var(--color-brand-50)] text-brand-600',
   todo: 'bg-transparent outline-1 outline-dashed outline-line-strong -outline-offset-1 text-gray-700',
 }
 
@@ -207,34 +212,39 @@ function SideApproval({ state, history, actions }: PanelProps) {
       aria-label="Approval"
       className="order-1 flex flex-col gap-3 mt-6 pt-4 px-2 pb-0 border-t border-line font-sans"
     >
-      <span className="text-10 leading-[16px] font-medium tracking-[.04em] uppercase text-gray-700">Approval</span>
+      <span className="text-13 leading-[18px] font-medium text-gray-700">Approval</span>
       <ol className="flex flex-col gap-3 m-0 p-0 list-none">
         {state.steps.map((s, i) => (
           <li key={i} className="flex items-start gap-2">
             <StepDot state={s.state} />
             <span className="flex flex-col min-w-0">
-              <b className="text-12 leading-[18px] font-semibold text-ink">{s.label}</b>
-              <span className={cx('text-12 leading-[18px]', s.state === 'current' ? 'text-brand-600' : 'text-gray-700')}>
-                {sideStatus(s)}
+              <span className="flex flex-wrap items-center gap-x-2">
+                <b className="text-14 leading-[20px] font-semibold text-ink">{s.label}</b>
+                {s.you && (
+                  <span className="inline-flex items-center h-5 px-1.5 rounded-md bg-brand-600 text-white text-12 leading-[16px] font-semibold">Your turn</span>
+                )}
+              </span>
+              <span className={cx('text-13 leading-[19px]', s.state === 'current' && !s.you ? 'text-brand-600' : 'text-gray-700')}>
+                {s.you ? s.who : sideStatus(s)}
               </span>
             </span>
           </li>
         ))}
       </ol>
-      {state.note && <p className="m-0 text-12 leading-[18px] text-ink">{state.note.text}</p>}
+      {state.note && <p className="m-0 text-13 leading-[19px] text-ink">{state.note.text}</p>}
       {actions && <div className="flex flex-col gap-2">{actions}</div>}
       {history.length > 0 && (
         <AriaButton
           onPress={() => setOpen(true)}
           className={({ isHovered, isFocusVisible }) =>
             cx(
-              'self-start p-0 border-0 rounded-sm bg-transparent text-brand-600 font-sans text-12 leading-[18px] font-medium cursor-pointer outline-none',
+              'self-start p-0 border-0 rounded-sm bg-transparent text-brand-600 font-sans text-13 leading-[18px] font-medium cursor-pointer outline-none',
               isHovered && 'underline',
               isFocusVisible && INSET_FOCUS,
             )
           }
         >
-          History, {history.length} {history.length === 1 ? 'entry' : 'entries'}
+          View history ({history.length})
         </AriaButton>
       )}
       <Dialog isOpen={open} onOpenChange={setOpen} title="Approval history">

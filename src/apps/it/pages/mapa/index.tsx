@@ -17,7 +17,7 @@ import { isActive, listed, nameOf } from '../../../../lib/records'
 import { collection } from '../../../../lib/store'
 import { canSubmit, type WfRecord } from '../../../../lib/workflow'
 import { useData } from '../../data'
-import type { Homogenita, Mapa, MapaManningInput, MapaObject } from '../../data/types'
+import type { Homogenita, Mapa, MapaObject } from '../../data/types'
 import { MeetingPanel } from '../../Meeting'
 import { today } from '../../lookups'
 import { ControlsStep } from './Controls'
@@ -74,7 +74,6 @@ export function MapaDetail() {
   }
   const first = m.schedule.find((s) => s.name === 'Penyusunan MAPA')
   const last = m.schedule[m.schedule.length - 1]
-  const manningInput = (dr.draft.manningInput as MapaManningInput | undefined) ?? m.manningInput
   const editable = (
     <Section title="Informasi MAPA">
       <FieldGrid
@@ -85,7 +84,7 @@ export function MapaDetail() {
             value: <EditText edit={edit} label="Judul MAPA" value={dr.get('name')} onChange={(v) => dr.set('name', v)} />,
           },
           { label: 'Nomor MAPA', value: <>{m.nomor} <MutedText>otomatis</MutedText></> },
-          { label: 'Project MAPA', value: project ? `${project.nomor} · ${project.name}` : '-' },
+          { label: 'Project MAPA', value: project ? `${project.nomor}: ${project.name}` : '-' },
           {
             label: 'Metode pelaksanaan',
             value: (
@@ -151,7 +150,7 @@ export function MapaDetail() {
               cell: (o) => (
                 <>
                   <b>{objectName(o)}</b>{' '}
-                  <MutedText>{o.kind === 'bp' ? 'Business Process' : 'IT Asset'} · {o.ref}</MutedText>
+                  <MutedText>{o.kind === 'bp' ? 'Business Process' : 'IT Asset'} {o.ref}</MutedText>
                 </>
               ),
             },
@@ -174,7 +173,7 @@ export function MapaDetail() {
             },
             {
               id: 'x',
-              header: '',
+              header: 'Aksi',
               align: 'end',
               cell: (o) =>
                 edit &&
@@ -255,10 +254,11 @@ export function MapaDetail() {
   const inScope = m.controls.filter((c) => c.inScope)
   const kkpas = d.kkpa.filter((k) => k.mapa === m.id)
   const scheduleIssues = scheduleErrors(m.schedule, today(), m.year).length
+  const unassigned = m.controls.filter((c) => c.inScope && !c.auditor).length
   const state = stepStates(m, today(), warnings.length)
   return (
     <DetailPage
-      kicker={`MAPA · ${m.nomor}`}
+      kicker={m.nomor}
       title={m.name}
       statuses={[m.status]}
       meta={<MutedText>KTA {m.kta}</MutedText>}
@@ -293,18 +293,19 @@ export function MapaDetail() {
           },
           {
             id: 'team',
-            label: 'Tim dan Jadwal',
+            label: 'Tim dan Penugasan',
+            short: 'Tim',
             state: state.team,
-            sub: scheduleIssues ? `${scheduleIssues} to fix` : `${m.atas.length + 2} people`,
+            sub: unassigned ? `${unassigned} kontrol belum ditugaskan` : `${m.atas.length} ATA`,
             content: <TeamStep m={m} edit={edit} />,
           },
           {
             id: 'res',
-            label: 'Anggaran dan Manning',
-            short: 'Anggaran',
+            label: 'Jadwal dan Anggaran',
+            short: 'Jadwal',
             state: state.res,
-            sub: `${inScope.length} controls`,
-            content: <ResourcesStep m={m} edit={edit} input={manningInput} setInput={(v) => dr.set('manningInput', v)} />,
+            sub: scheduleIssues ? `${scheduleIssues} to fix` : 'Milestone dan anggaran',
+            content: <ResourcesStep m={m} edit={edit} />,
           },
           {
             id: 'kkpa',
@@ -326,7 +327,7 @@ export function MapaDetail() {
       {dialog === 'add' && <AddObjectDialog m={m} onClose={() => setDialog(null)} />}
       {dialog && typeof dialog === 'object' && (
         <ReasonDialog
-          title={`Out of scope · ${dialog.out.ref}`}
+          title={`Out of scope: ${dialog.out.ref}`}
           label="Alasan out of scope"
           action="Set out of scope"
           onClose={() => setDialog(null)}

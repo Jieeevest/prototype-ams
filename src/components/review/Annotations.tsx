@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Button as AriaButton, Dialog as AriaDialog, DialogTrigger, Popover } from 'react-aria-components'
 import { cx } from '../../lib/cx'
+import { Icon } from '../ui/Icon'
 import { useReviewMode } from '../../lib/prefs'
-import { getReview, type FnRef, type Source } from '../../lib/review'
+import { brdPages, getReview, type FnRef, type Source } from '../../lib/review'
 
 export type { Source }
 
@@ -183,62 +184,105 @@ function fnShort(fns: FnRef[]) {
   return (nums.length ? `#${ranges(nums)}` : '') + (nums.length && rest.length ? ', ' : '') + rest.join(', ')
 }
 
-function fnLong(fns: FnRef[]) {
+function fnText(fns: FnRef[]) {
   const nums = fns.filter(isNumber)
   const rest = fns.filter((f) => !isNumber(f))
-  return [nums.length ? `Fungsi 2.1.3 nomor ${ranges(nums)}` : '', rest.length ? `${rest.join(', ')} (tanpa nomor fungsi)` : '']
-    .filter(Boolean)
-    .join('; ')
+  return [nums.length ? `Function no. ${ranges(nums)} (section 2.1.3)` : '', rest.join(', ')].filter(Boolean).join('; ')
 }
 
 const sheetName = (sheet: string) => sheet.replace(/^UI\s+/, '').replace(/^Audit\s+\w+\s+\((\w+)\)$/, '$1')
 
-function SourceDetail({ e }: { e: Source }) {
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
+      <dt className="text-gray-700">{label}</dt>
+      <dd className="m-0 min-w-0 text-ink">{children}</dd>
+    </>
+  )
+}
+
+function SourceGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5 pt-3 border-t border-line first:pt-0 first:border-t-0">
+      <span className="text-12 leading-[18px] font-semibold uppercase tracking-[.04em] text-gray-500">{title}</span>
+      <dl className="m-0 grid grid-cols-[88px_minmax(0,_1fr)] gap-x-3 gap-y-1 text-14 leading-[20px]">{children}</dl>
+    </div>
+  )
+}
+
+const COVERAGE = {
+  both: { label: 'BRD and wireframe', className: 'bg-green-25 text-green-800' },
+  brd: { label: 'BRD only', className: 'bg-brand-50 text-brand-700' },
+  wf: { label: 'Wireframe only', className: 'bg-line text-gray-700' },
+  none: { label: 'Prototype proposal', className: 'bg-amber-25 text-amber-900' },
+}
+
+function SourceDetail({ e }: { e: Source }) {
+  const cov = COVERAGE[e.brd && e.wf ? 'both' : e.brd ? 'brd' : e.wf ? 'wf' : 'none']
+  return (
+    <>
+      <span className={cx('self-start inline-flex items-center h-6 px-2 rounded-md text-12 font-medium', cov.className)}>{cov.label}</span>
       {e.brd && (
-        <Block title="BRD PwC" doc={getReview().brdDocs?.[e.brd.doc] ?? e.brd.doc}>
-          {!!e.brd.fns?.length && <Line>{fnLong(e.brd.fns)}</Line>}
-          {e.brd.flow && <Line quiet>Alur: {e.brd.flow}</Line>}
-        </Block>
+        <SourceGroup title="Requirement (BRD)">
+          <Row label="Document">BRD {getReview().brdDocs?.[e.brd.doc] ?? e.brd.doc}</Row>
+          <Row label="Reference">{e.brd.fns?.length ? fnText(e.brd.fns) : 'No function row'}</Row>
+          <Row label="Page">{brdPages(e).join(', ') || <span className="text-gray-500">Not recorded</span>}</Row>
+          {e.brd.flow && <Row label="Process">{e.brd.flow}</Row>}
+        </SourceGroup>
       )}
       {e.wf && (
-        <Block title="Wireframe UI Simulasi" doc="03b Simulasi Antarmuka BRISMA ICoFR">
-          <Line>
-            Sheet {e.wf.sheet}
-            {e.wf.band ? `, bagian ${e.wf.band}` : ''}
-          </Line>
-        </Block>
+        <SourceGroup title="Wireframe (UI Simulasi)">
+          <Row label="Sheet">{e.wf.sheet}</Row>
+          {e.wf.band && <Row label="Section">{e.wf.band}</Row>}
+        </SourceGroup>
       )}
       {!e.brd && !e.wf && (
-        <Block title="Usulan" doc="Tidak ada di BRD maupun UI Simulasi">
-          <Line>{e.usulan ?? ''}</Line>
-        </Block>
+        <SourceGroup title="Why it is here">
+          <Row label="Basis">{e.usulan ?? 'Not in the BRD or the wireframe.'}</Row>
+        </SourceGroup>
       )}
-      {e.note && <Aside label="Dasar pemetaan">{e.note}</Aside>}
+      {e.note && (
+        <div className="flex flex-col gap-1 py-2 px-3 rounded-lg bg-canvas">
+          <span className="text-12 leading-[18px] font-semibold text-gray-700">Mapping note</span>
+          <p className="m-0 text-14 leading-[20px] text-ink">{e.note}</p>
+        </div>
+      )}
     </>
   )
 }
 
 export function SourceChips({ e }: { e: Source }) {
-  const title = `Source of ${e.section}`
+  if (!e.brd && !e.wf && !e.usulan) return null
+  const summary = [e.brd && `BRD ${e.brd.doc}${e.brd.fns?.length ? ` ${fnShort(e.brd.fns)}` : ''}`, e.wf && `Wireframe ${sheetName(e.wf.sheet)}`, !e.brd && !e.wf && 'Usulan'].filter(Boolean).join(', ')
   return (
-    <>
-      {e.brd && (
-        <ReviewChip tone="brd" title={title} label={`BRD ${e.brd.doc}${e.brd.fns?.length ? ` · ${fnShort(e.brd.fns)}` : ''}`}>
+    <DialogTrigger>
+      <AriaButton
+        aria-label={`Source of ${e.section}: ${summary}`}
+        className={({ isHovered, isFocusVisible, isPressed }) =>
+          cx(
+            'inline-grid place-items-center shrink-0 w-6 h-6 p-0 border-0 rounded-full cursor-pointer outline-none align-middle transition-[background-color,color] duration-120',
+            isHovered || isPressed ? 'bg-brand-50 text-brand-600' : 'bg-transparent text-gray-500',
+            isFocusVisible && 'shadow-focus',
+          )
+        }
+      >
+        <Icon name="info" size={16} />
+      </AriaButton>
+      <Popover
+        placement="bottom start"
+        offset={8}
+        className={({ isEntering }) =>
+          cx(
+            'w-[min(360px,_100vw_-_16px)] max-h-[60vh] overflow-y-auto bg-white border border-line-strong rounded-xl shadow-stack outline-none',
+            isEntering && '[animation-name:ams-drop-in] [animation-duration:120ms] motion-reduce:[animation-duration:0s]',
+          )
+        }
+      >
+        <AriaDialog aria-label={`Source of ${e.section}`} className="flex flex-col gap-3 p-4 outline-none font-sans text-12 leading-[18px] text-ink">
+          <b className="text-14 leading-[20px] font-semibold">Source of {e.section}</b>
           <SourceDetail e={e} />
-        </ReviewChip>
-      )}
-      {e.wf && (
-        <ReviewChip tone="wireframe" title={title} label={`Wireframe · ${sheetName(e.wf.sheet)}`}>
-          <SourceDetail e={e} />
-        </ReviewChip>
-      )}
-      {!e.brd && !e.wf && e.usulan && (
-        <ReviewChip tone="proposal" title={title} label="Usulan">
-          <SourceDetail e={e} />
-        </ReviewChip>
-      )}
-    </>
+        </AriaDialog>
+      </Popover>
+    </DialogTrigger>
   )
 }

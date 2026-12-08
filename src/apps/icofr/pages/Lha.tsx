@@ -3,7 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { ListView } from '../../../components/list/ListView'
 import { Gap } from '../../../components/review/Annotations'
 import { Button } from '../../../components/ui/Button'
-import { DetailPage, DocLink, MultiLine, MutedText, NotFound } from '../../../components/ui/Detail'
+import { DetailPage, DocLink, MultiLine, NotFound } from '../../../components/ui/Detail'
 import { Dialog } from '../../../components/ui/Dialog'
 import { FlowSteps } from '../../../components/ui/Doc'
 import { SaveDraftButton } from '../../../components/ui/Editable'
@@ -204,7 +204,7 @@ function GenerateDialog({ onClose, initial }: { onClose: () => void; initial?: {
         label="MAPA"
         isRequired
         size="md"
-        items={d.mapa.map((m) => ({ id: m.id, label: `${m.nomor} · ${m.name}` }))}
+        items={d.mapa.map((m) => ({ id: m.id, label: `${m.nomor}: ${m.name}` }))}
         value={mapaId || null}
         onChange={(v) => setMapaId(String(v ?? ''))}
       />
@@ -220,9 +220,6 @@ function GenerateDialog({ onClose, initial }: { onClose: () => void; initial?: {
         isDisabled
         description="Mengikuti jenis project dari MAPA."
       />
-      <MutedText>
-        Ruang lingkup, pendekatan, Surat Hasil Audit and the distribution are prefilled from the MAPA, PAT and PTD; every field stays editable.
-      </MutedText>
     </Dialog>
   )
 }
@@ -390,7 +387,6 @@ export function LhaDetail() {
                   { label: 'Kelemahan Material (MW)', value: counts.MW, tone: counts.MW ? 'bad' : undefined },
                 ]}
               />
-              <MutedText>Dihitung otomatis dari kesimpulan PTD atas MAPA ini.</MutedText>
             </>
           )}
         </>
@@ -433,8 +429,8 @@ export function LhaDetail() {
 
   return (
     <DetailPage
-      kicker={`LHA · ${lha.nomor}`}
-      title={`${lha.tipe === 'DCP' ? 'LHA DCP' : `LHA ${lha.tipe}`} · ${mapa?.name ?? ''}`}
+      kicker={lha.nomor}
+      title={`${lha.tipe === 'DCP' ? 'LHA DCP' : `LHA ${lha.tipe}`}: ${mapa?.name ?? ''}`}
       statuses={[lha.status, lha.tahap ?? '', ...(lha.dio ? ['Terkirim ke DiO'] : [])].filter(Boolean)}
       actions={
         <>
@@ -456,7 +452,13 @@ export function LhaDetail() {
     >
       <SteppedPage
         label="LHA sections"
-        lock={edit ? undefined : 'Penyuntingan hanya saat status New atau Rejected oleh ATA / KTA.'}
+        lock={
+          edit ? undefined : (
+            <>
+              Hanya ATA atau KTA yang bisa mengubah LHA saat status <b>New</b> atau <b>Need revision</b>.
+            </>
+          )
+        }
         approval={
           <WorkflowPanel
             coll="lha"

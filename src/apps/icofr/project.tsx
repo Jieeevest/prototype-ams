@@ -97,7 +97,7 @@ export function KindMark({ kind, size = 'md' }: { kind: string; size?: 'sm' | 'm
   )
 }
 
-const mapaLine = (m?: { nomor: string; status: string }) => (m ? `MAPA ${m.nomor.split('/').at(-1)} · ${m.status}` : 'Belum ada MAPA')
+const mapaLine = (m?: { nomor: string; status: string }) => (m ? `MAPA ${m.nomor.split('/').at(-1)} (${m.status})` : 'Belum ada MAPA')
 
 export function ProjectPicker() {
   const d = useData()
@@ -242,8 +242,8 @@ export function ProjectScoping({ project }: { project?: Project }) {
   return (
     <div className="flex flex-col gap-2 font-sans text-14 leading-[20px] text-ink">
       <span>
-        Evaluasi Ruang Lingkup <DocLink href={`/icofr/scoping/${erl.id}`}>{erl.nomor}</DocLink> · tahun buku {erl.tahun} · data per {formatDate(erl.tanggalData)}
-        {project.pat ? ' · melalui PAT' : ' · dipilih saat project dibuat'} · OM {rupiah(erl.materialitas.omL2)} · PM {rupiah(erl.materialitas.pmL2)}
+        Evaluasi Ruang Lingkup <DocLink href={`/icofr/scoping/${erl.id}`}>{erl.nomor}</DocLink>, tahun buku {erl.tahun}, data per {formatDate(erl.tanggalData)}
+        {project.pat ? ', melalui PAT' : ', dipilih saat project dibuat'}, OM {rupiah(erl.materialitas.omL2)}, PM {rupiah(erl.materialitas.pmL2)}
       </span>
       {stale && <Callout tone="warn">The ERL is for {erl.tahun}, more than one fiscal year before the project ({project.tahun}).</Callout>}
       {newer.map((s) => (

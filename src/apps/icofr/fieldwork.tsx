@@ -8,7 +8,7 @@ import { StatusPill } from '../../components/ui/StatusPill'
 import { toast } from '../../components/ui/Toast'
 import { cx } from '../../lib/cx'
 import { roleOf } from '../../lib/store'
-import type { Tone } from '../../lib/tones'
+import { statusLabel, type Tone } from '../../lib/tones'
 import { UPLOAD_RULES, uploadError } from '../../lib/workflow'
 import type { Data } from './data'
 import type { DeficiencyLevel } from './ptd'
@@ -29,14 +29,14 @@ export function lockNote(d: Data, key: string, rec: { status: string; step: numb
   if (rec.status === 'Approved' || rec.status === 'Canceled')
     return (
       <>
-        <b>Read only.</b> {noun} is <b>{rec.status}</b>, so its fields are locked.
+        {noun} sudah <b>{statusLabel(rec.status)}</b>, jadi isiannya terkunci.
       </>
     )
   const step = rec.step >= 0 ? d.workflows[key]?.steps[rec.step] : undefined
   return (
     <>
-      <b>Read only.</b> {step ? `The document is with ${roleOf(d, step.role).name} for ${step.label ?? 'approval'}. ` : ''}
-      Only the maker edits it, while it is New or Rejected, under the role picked in the top bar. Status now <b>{rec.status}</b>.
+      {step ? `Dokumen sedang menunggu ${roleOf(d, step.role).name} (${step.label ?? 'approval'}). ` : ''}
+      Hanya Maker yang bisa mengubahnya saat status <b>New</b> atau <b>Need revision</b>.
     </>
   )
 }
@@ -107,10 +107,10 @@ export function Attachments({
         columns={[
           { id: 'name', header: 'Nama file', cell: (row) => row.name },
           { id: 'size', header: 'Ukuran', align: 'end', nowrap: true, cell: (row) => `${row.sizeMb} MB` },
-          { id: 'by', header: 'Diunggah oleh', cell: (row) => `${row.by} · ${row.at}` },
+          { id: 'by', header: 'Diunggah oleh', cell: (row) => `${row.by} (${row.at})` },
           {
             id: 'rm',
-            header: '',
+            header: 'Aksi',
             cell: (row) =>
               edit && (
                 <Button size="sm" variant="ghost" onPress={() => onRemove(row.i)}>

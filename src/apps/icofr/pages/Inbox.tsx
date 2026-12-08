@@ -74,7 +74,7 @@ function approvalChain(d: Data, x: Waiting) {
     {
       st: 'done',
       label: 'Submitted',
-      who: submit ? `${submit.user} (${submit.role}) · ${formatDate(submit.at)}` : roleOf(d, wf.maker[0]).name,
+      who: submit ? `${submit.user} (${submit.role}), ${formatDate(submit.at)}` : roleOf(d, wf.maker[0]).name,
       note: submit?.note || undefined,
     },
   ]
@@ -86,8 +86,8 @@ function approvalChain(d: Data, x: Waiting) {
       st,
       label: step.label ?? 'Approval',
       who: approved
-        ? `${approved.user} · approved`
-        : `${user ? user.name : roleOf(d, step.role).name}${st === 'now' ? ' · waiting' : ''}`,
+        ? `${approved.user} (approved)`
+        : `${user ? user.name : roleOf(d, step.role).name}${st === 'now' ? ' (waiting)' : ''}`,
       note: approved?.note || undefined,
     })
   })
@@ -202,7 +202,7 @@ function QueueItem({ row, on, onPick }: { row: Row; on: boolean; onPick: () => v
         <b className="text-14 leading-[20px] font-semibold line-clamp-2">{docTitle(x)}</b>
         <small className="text-12 leading-[18px] text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">
           <span className="tracking-[.03em]">{x.rec.nomor ?? x.rec.id}</span>
-          {last ? ` · from ${last.user}` : ''}
+          {last ? `, from ${last.user}` : ''}
         </small>
         <span className="flex items-center gap-2 mt-1 min-w-0 text-12 leading-[18px] text-gray-700">
           <StepDots n={wf.steps.length} at={at} />
@@ -237,11 +237,11 @@ function Preview({
   const text = String(rec.uraian || rec.desc || rec.latar || rec.kondisi || '')
   const chain = approvalChain(d, x)
   return (
-    <section aria-label="Document preview" className="min-w-0 p-4 bg-white border border-line rounded-2xl">
+    <section aria-label="Document preview" className="min-w-0 p-4 bg-white border border-line rounded-lg">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="[flex:240px] min-w-0 flex flex-col gap-1">
           <span className="text-14 leading-[20px] font-medium text-gray-700">
-            {x.c.label} · {rec.nomor ?? rec.id}
+            {x.c.label}: {rec.nomor ?? rec.id}
           </span>
           <h2 className="m-0 text-16 leading-[24px] font-semibold text-ink">{docTitle(x)}</h2>
         </div>
@@ -392,11 +392,11 @@ export function Inbox() {
     }
     toast({
       tone: op === 'approve' ? 'ok' : 'err',
-      title: `${op === 'approve' ? 'Approved' : 'Sent back'} · ${no}`,
+      title: `${op === 'approve' ? 'Approved' : 'Sent back'}: ${no}`,
       message:
         op === 'approve'
           ? `Approved. ${result.next ? `Now with ${result.next}.` : `Status: ${result.status}.`}`
-          : 'Sent back to the maker.',
+          : 'Sent back to the Maker.',
     })
     setNote('')
     bump((n) => n + 1)
@@ -453,7 +453,7 @@ export function Inbox() {
       <div className="grid grid-cols-[minmax(280px,_360px)_minmax(0,_1fr)] max-[1100px]:grid-cols-[minmax(0,_1fr)] gap-4 items-start font-sans">
         <section
           aria-label="Queue"
-          className="sticky max-[1100px]:static top-[calc(64px_+_16px)] max-h-[calc(100vh_-_64px_-_32px)] max-[1100px]:max-h-[70vh] flex flex-col overflow-hidden bg-white border border-line rounded-2xl"
+          className="sticky max-[1100px]:static top-[calc(64px_+_16px)] max-h-[calc(100vh_-_64px_-_32px)] max-[1100px]:max-h-[70vh] flex flex-col overflow-hidden bg-white border border-line rounded-lg"
         >
           <div className="flex flex-col gap-2 p-3 border-b border-b-line">
             <span className="text-14 leading-[20px] font-medium text-gray-700">
@@ -510,11 +510,11 @@ export function Inbox() {
         </section>
         {current ? (
           current.d ? (
-            <section className="min-w-0 p-4 bg-white border border-line rounded-2xl">
+            <section className="min-w-0 p-4 bg-white border border-line rounded-lg">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="[flex:240px] min-w-0 flex flex-col gap-1">
                   <span className="text-14 leading-[20px] font-medium text-gray-700">
-                    {current.d.label} · {current.d.no}
+                    {current.d.label}: {current.d.no}
                   </span>
                   <h2 className="m-0 text-16 leading-[24px] font-semibold text-ink">{current.d.title}</h2>
                 </div>
@@ -532,12 +532,12 @@ export function Inbox() {
                   <Icon name={current.d.op === 'approve' ? 'okc' : 'left'} size={20} />
                 </span>
                 <h3 className="m-0 text-16 leading-[24px] font-semibold text-ink">
-                  {current.d.op === 'approve' ? `Approved, ${current.d.step}` : 'Sent back to the maker'}
+                  {current.d.op === 'approve' ? `Approved, ${current.d.step}` : 'Sent back to the Maker'}
                 </h3>
                 <p className="text-gray-700 m-0 text-14 leading-[20px]">
                   {current.d.op === 'approve'
                     ? `${current.d.next ? `Now with ${current.d.next}. ` : 'This was the final step. '}The step is recorded in the history and the audit trail.`
-                    : 'The maker is notified and the document reopens for editing.'}
+                    : 'The Maker is notified and the document reopens for editing.'}
                 </p>
               </div>
             </section>
@@ -545,7 +545,7 @@ export function Inbox() {
             <Preview x={current.x} note={note} setNote={setNote} meName={me.name} userName={user.name} onDecide={decide} />
           )
         ) : (
-          <section className="min-w-0 bg-white border border-line rounded-2xl flex flex-col items-center gap-3 py-10 px-6 text-center">
+          <section className="min-w-0 bg-white border border-line rounded-lg flex flex-col items-center gap-3 py-10 px-6 text-center">
             <span className="grid place-items-center w-13 h-13 rounded-xl bg-brand-100 text-brand-600">
               <Icon name="okc" size={24} />
             </span>

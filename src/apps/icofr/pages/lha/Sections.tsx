@@ -42,7 +42,7 @@ const SUB_HEADING = 'mt-3 mx-0 mb-0 font-sans text-14 leading-[20px] font-semibo
 export function RatingPill({ cls }: { cls: Rating | null }) {
   return cls ? (
     <StatusPill
-      label={`${cls.rating} · ${cls.label}`}
+      label={`${cls.rating} (${cls.label})`}
       tone={cls.rating >= 4 ? 'red' : cls.rating === 3 ? 'amber' : 'green'}
       size="sm"
     />
@@ -134,7 +134,7 @@ export function RatingSection({ d, l, edit }: { d: Data; l: Lha; edit: boolean }
                 columns={[
                   {
                     id: 'a',
-                    header: 'a · Kontrol (risiko)',
+                    header: 'a. Kontrol (risiko)',
                     cell: (r) => (
                       <>
                         {r.ctl}
@@ -144,13 +144,13 @@ export function RatingSection({ d, l, edit }: { d: Data; l: Lha; edit: boolean }
                       </>
                     ),
                   },
-                  { id: 'b', header: 'b · Skor TOD', align: 'end', cell: (r) => score(r.b) },
-                  { id: 'c', header: 'c · Skor TOE', align: 'end', cell: (r) => score(r.c) },
-                  { id: 'd', header: 'd · Agregasi', align: 'end', cell: (r) => score(r.d) },
-                  { id: 'e', header: 'e · Efektivitas', cell: (r) => r.e.label },
-                  { id: 'f', header: 'f · Bobot', align: 'end', cell: (r) => r.f },
-                  { id: 'h', header: 'h · Bobot risiko', align: 'end', cell: (r) => r.h },
-                  { id: 'j', header: 'j · Skor akhir', align: 'end', cell: (r) => score(r.j) },
+                  { id: 'b', header: 'b. Skor TOD', align: 'end', cell: (r) => score(r.b) },
+                  { id: 'c', header: 'c. Skor TOE', align: 'end', cell: (r) => score(r.c) },
+                  { id: 'd', header: 'd. Agregasi', align: 'end', cell: (r) => score(r.d) },
+                  { id: 'e', header: 'e. Efektivitas', cell: (r) => r.e.label },
+                  { id: 'f', header: 'f. Bobot', align: 'end', cell: (r) => r.f },
+                  { id: 'h', header: 'h. Bobot risiko', align: 'end', cell: (r) => r.h },
+                  { id: 'j', header: 'j. Skor akhir', align: 'end', cell: (r) => score(r.j) },
                 ]}
               />
             </div>
@@ -314,14 +314,14 @@ export function SegmentSummary({ d, l }: { d: Data; l: Lha }) {
     { id: 'g1', label: 'Hasil Pengujian Efektivitas atas Rancangan Pengendalian Utama', group: true, vals: {} },
     { id: 'de', label: 'Efektif', vals: count((c) => kkeOf(c, 'ToD')?.hasil === 'Efektif') },
     { id: 'dt', label: 'Tidak Efektif', vals: count((c) => kkeOf(c, 'ToD')?.hasil === 'Tidak Efektif') },
-    ...CAUSE_GROUPS.map((g) => ({ id: `dc${g}`, label: `Akar penyebab · ${g}`, vals: causes(g, 'OD') })),
-    ...CAUSE_GROUPS.map((g) => ({ id: `dp${g}`, label: `Rencana tindak lanjut · ${g}`, vals: plans(g, 'OD') })),
+    ...CAUSE_GROUPS.map((g) => ({ id: `dc${g}`, label: `Akar penyebab (${g})`, vals: causes(g, 'OD') })),
+    ...CAUSE_GROUPS.map((g) => ({ id: `dp${g}`, label: `Rencana tindak lanjut (${g})`, vals: plans(g, 'OD') })),
     { id: 'g2', label: 'Hasil Pengujian Efektivitas atas Operasi Pengendalian Utama', group: true, vals: {} },
     { id: 'en', label: 'Efektif – Tidak ada populasi', vals: count((c) => kkeOf(c, 'ToE')?.hasil === 'Tidak Ada Populasi') },
     { id: 'oe', label: 'Efektif', vals: count((c) => kkeOf(c, 'ToE')?.hasil === 'Efektif') },
     { id: 'ot', label: 'Tidak Efektif', vals: count((c) => kkeOf(c, 'ToE')?.hasil === 'Tidak Efektif') },
-    ...CAUSE_GROUPS.map((g) => ({ id: `oc${g}`, label: `Akar penyebab · ${g}`, vals: causes(g, 'OE') })),
-    ...CAUSE_GROUPS.map((g) => ({ id: `op${g}`, label: `Rencana tindak lanjut · ${g}`, vals: plans(g, 'OE') })),
+    ...CAUSE_GROUPS.map((g) => ({ id: `oc${g}`, label: `Akar penyebab (${g})`, vals: causes(g, 'OE') })),
+    ...CAUSE_GROUPS.map((g) => ({ id: `op${g}`, label: `Rencana tindak lanjut (${g})`, vals: plans(g, 'OE') })),
   ]
   return (
     <>
@@ -341,7 +341,7 @@ export function SegmentSummary({ d, l }: { d: Data; l: Lha }) {
         ]}
       />
       <MutedText>
-        Generated from the approved KKE and the Matriks Defisiensi of this report's KKPAs. CSA certification and Lini 2 validation results join here once those inputs exist in BRISMA.
+        CSA certification and Lini 2 validation results join here once those inputs exist in BRISMA.
       </MutedText>
     </>
   )
@@ -392,7 +392,7 @@ function FindingCard({ d, k }: { d: Data; k: Kkpt }) {
       'Divisi / PIC sampel',
       <>
         {k.lokasi || '-'}
-        {pic && <MutedText> · {nm.user(pic)}</MutedText>}
+        {pic && <MutedText> ({nm.user(pic)})</MutedText>}
       </>,
     ],
     ['Sampel / Defisiensi', `${k.kemungkinan?.sampel ?? '-'} / ${k.kemungkinan?.bermasalah ?? '-'}`],
@@ -474,7 +474,7 @@ function FindingCard({ d, k }: { d: Data; k: Kkpt }) {
 export function FindingGroups({ d, l, tipe }: { d: Data; l: Lha; tipe?: string }) {
   const findings = findingsOf(d, l, tipe)
   const groupOf = (k: Kkpt) =>
-    `${controlLineage(d, k.ctl).bc?.name ?? '-'} · ${String(d.kkpa.find((x) => x.id === k.kkpa)?.periode ?? '-')}`
+    `${controlLineage(d, k.ctl).bc?.name ?? '-'} (${String(d.kkpa.find((x) => x.id === k.kkpa)?.periode ?? '-')})`
   const groups = [...new Set(findings.map(groupOf))]
   return groups.length ? (
     <>
@@ -567,7 +567,7 @@ export function RemediationTable({ d, l }: { d: Data; l: Lha }) {
         {
           id: 'l2',
           header: 'Lini 2',
-          cell: (r) => `${r.a.lini2?.status ?? 'Not Started'}${r.a.lini2?.too ? ' · TOO' : ''}`,
+          cell: (r) => `${r.a.lini2?.status ?? 'Not Started'}${r.a.lini2?.too ? ', TOO' : ''}`,
         },
         { id: 'tgt', header: 'Target', nowrap: true, cell: (r) => formatDate(r.a.deadline) },
       ]}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { Key } from 'react-aria-components'
 import { Gap } from '../../../../components/review/Annotations'
 import { Button } from '../../../../components/ui/Button'
 import { DataTable } from '../../../../components/ui/DataTable'
@@ -11,34 +12,36 @@ import { toast } from '../../../../components/ui/Toast'
 import { nameOf } from '../../../../lib/records'
 import { useData } from '../../data'
 import type { Mapa, MapaControl } from '../../data/types'
-import { ReasonDialog } from './Dialogs'
-import { generateControls, setControlOutOfScope, updateMapa } from './logic'
+import { OutOfScopeDialog, ReasonDialog } from './Dialogs'
+import { generateControls, updateMapa } from './logic'
 
-type ControlDialog = { out: MapaControl } | { program: MapaControl } | null
+type ControlDialog = { out: string[] } | { program: MapaControl } | null
 
 export function ControlsStep({ m, edit }: { m: Mapa; edit: boolean }) {
   const d = useData()
   const [dialog, setDialog] = useState<ControlDialog>(null)
+  const [picked, setPicked] = useState<Key[]>([])
   const processName = nameOf(d, 'businessProcesses')
   const master = (id: string) => d.controls.find((c) => c.id === id)
   const owners = [
     ...new Set(d.unitKerja.filter((u) => u.active === 'Aktif').map((u) => String(u.controlOwner ?? '')).filter(Boolean)),
   ]
-  const team = [m.kta, ...m.atas].filter(Boolean)
-  const assign = (ctl: MapaControl, field: 'owner' | 'auditor', value: string) =>
+  const assign = (ctl: MapaControl, field: 'owner', value: string) =>
     updateMapa(
       m.id,
-      field === 'owner' ? 'Set control owner' : 'Assign auditor',
+      'Set control owner',
       (rec) => {
         rec.controls = rec.controls.map((c) => (c.id === ctl.id ? { ...c, [field]: value } : c))
       },
       `${ctl.id} → ${value}`,
     )
-  const generate = () => {
-    updateMapa(m.id, 'Generate Kontrol', (rec, data) => {
+  const listed = new Set(m.controls.map((c) => c.id))
+  const fresh = generateControls(m.objects, d.risks, d.controls, d.unitKerja, m.controls).filter((c) => !listed.has(c.id))
+  const pull = () => {
+    updateMapa(m.id, 'Pull new controls', (rec, data) => {
       rec.controls = generateControls(rec.objects, data.risks, data.controls, data.unitKerja, rec.controls)
-    })
-    toast({ tone: 'ok', message: 'Controls generated from the risks of the in-scope objects.' })
+    }, fresh.map((c) => c.id).join(', '))
+    toast({ tone: 'ok', message: `${fresh.length} control${fresh.length === 1 ? '' : 's'} pulled from MD Risiko.` })
   }
   const inScope = m.controls.filter((c) => c.inScope)
   return (
@@ -53,42 +56,85 @@ export function ControlsStep({ m, edit }: { m: Mapa; edit: boolean }) {
             foot: m.controls.length - inScope.length ? `${m.controls.length - inScope.length} out of scope` : undefined,
             tone: 'green',
           },
-          {
-            label: 'With an auditor',
-            value: inScope.filter((c) => c.auditor).length,
-            foot: `of ${inScope.length} in scope`,
-            tone: 'deep',
-          },
           { label: 'In a KKPA', value: inScope.filter((c) => c.kkpa).length, foot: `of ${inScope.length} in scope`, tone: 'amber' },
         ]}
       />
       <Section
         title="Ruang Lingkup Kontrol Audit"
         actions={
-          edit && (
-            <Button variant="secondary" size="sm" icon={<Icon name="refresh" size={16} />} onPress={generate}>
-              Generate Kontrol
-            </Button>
-          )
+          <Gap
+            ids="8MAPA-9"
+            note="Design decision: controls are pulled automatically from MD Risiko when an object enters the scope, in place of the Generate Kontrol button. New MD controls are pulled with Pull new controls."
+          />
         }
       >
         <Callout>
-          Generated from MD Risiko: the controls of the risks mapped to the in-scope objects. Key control and nature are shown from MD Kontrol for information; the BRD MAPA has neither.{' '}
+          Pulled from MD Risiko: the controls of the risks mapped to the in-scope objects. Key control and nature are shown from MD Kontrol for information; the BRD MAPA has neither.{' '}
           <Gap ids="8MAPA-9" />
         </Callout>
+        {fresh.length > 0 && (
+          <Callout tone="info">
+            <span className="flex flex-wrap items-center justify-between gap-3">
+              <span>{fresh.length} kontrol baru di MD Risiko untuk objek dalam lingkup belum ada di MAPA.</span>
+              {edit && (
+                <Button variant="secondary" size="sm" icon={<Icon name="refresh" size={16} />} onPress={pull}>
+                  Pull new controls
+                </Button>
+              )}
+            </span>
+          </Callout>
+        )}
         <DataTable
           label="Kontrol"
           rowKey={(c) => c.id}
           rows={m.controls}
-          empty="No control yet. Generate them from the objects in scope."
+          empty="Belum ada kontrol. Kontrol ditarik otomatis saat objek audit ditambahkan di langkah Objek Audit."
+          searchText={(c) =>
+            `${c.id} ${master(c.id)?.name ?? ''} ${processName(c.bp)} ${c.owner ?? ''} ${c.auditor ?? ''} ${c.programAdj || c.program || ''}`
+          }
+          searchLabel="Search control, process or owner"
+          pageSize={25}
+          noun={['control', 'controls']}
+          selection={
+            edit
+              ? { selected: picked, onChange: setPicked, disabledReason: (c) => (c.inScope ? undefined : 'Already out of scope') }
+              : undefined
+          }
+          bulk={(keys) => (
+            <>
+              <Button size="sm" variant="secondary" onPress={() => setDialog({ out: keys.map(String) })}>
+                Set Out of Scope
+              </Button>
+            </>
+          )}
+          rowActions={
+            edit
+              ? (c) => [
+                  {
+                    id: 'program',
+                    label: 'Adjust program',
+                    disabledReason: c.inScope ? undefined : 'Out of scope',
+                    onAction: () => setDialog({ program: c }),
+                  },
+                  {
+                    id: 'out',
+                    label: 'Set Out of Scope',
+                    danger: true,
+                    disabledReason: !c.inScope ? 'Already out of scope' : c.kkpa ? 'Already in a KKPA' : undefined,
+                    onAction: () => setDialog({ out: [c.id] }),
+                  },
+                ]
+              : undefined
+          }
           columns={[
             {
               id: 'c',
               header: 'Kontrol',
               isRowHeader: true,
+              sortValue: (c) => String(master(c.id)?.name ?? c.id),
               cell: (c) => (
                 <>
-                  <b>{String(master(c.id)?.name ?? c.id)}</b> <MutedText>{c.id} · {processName(c.bp)}</MutedText>
+                  <b>{String(master(c.id)?.name ?? c.id)}</b> <MutedText>{c.id}, {processName(c.bp)}</MutedText>
                   <br />
                   <MutedText>
                     Program: {c.programAdj || c.program || 'none in MD Kontrol'}{c.programAdj ? ' (disesuaikan)' : ''}
@@ -98,14 +144,16 @@ export function ControlsStep({ m, edit }: { m: Mapa; edit: boolean }) {
             },
             {
               id: 'k',
-              header: 'Key · sifat · risiko',
+              header: 'Key, sifat, risiko',
+              sortValue: (c) => `${String(master(c.id)?.key ?? '')} ${String(master(c.id)?.nature ?? '')} ${c.level}`,
               cell: (c) => (
-                <MutedText>{String(master(c.id)?.key ?? '-')} · {String(master(c.id)?.nature ?? '-')} · {c.level}</MutedText>
+                <MutedText>{String(master(c.id)?.key ?? '-')}, {String(master(c.id)?.nature ?? '-')}, {c.level}</MutedText>
               ),
             },
             {
               id: 'o',
               header: 'Pemilik kontrol',
+              sortValue: (c) => c.owner ?? '',
               cell: (c) => (
                 <EditSelect
                   edit={edit && c.inScope}
@@ -117,26 +165,15 @@ export function ControlsStep({ m, edit }: { m: Mapa; edit: boolean }) {
               ),
             },
             {
-              id: 'a',
-              header: 'Auditor',
-              cell: (c) => (
-                <EditSelect
-                  edit={edit && c.inScope && !c.kkpa}
-                  label={`Auditor ${c.id}`}
-                  value={c.auditor}
-                  options={team}
-                  onChange={(v) => assign(c, 'auditor', v)}
-                />
-              ),
-            },
-            {
               id: 'kk',
               header: 'KKPA',
+              sortValue: (c) => (c.kkpa ? (d.kkpa.find((k) => k.id === c.kkpa)?.nomor ?? c.kkpa) : ''),
               cell: (c) => (c.kkpa ? (d.kkpa.find((k) => k.id === c.kkpa)?.nomor ?? c.kkpa) : '-'),
             },
             {
               id: 's',
               header: 'Ruang lingkup',
+              sortValue: (c) => (c.inScope ? 'In Scope' : 'Out of Scope'),
               cell: (c) =>
                 c.inScope ? (
                   <StatusPill label="In Scope" tone="blue" size="sm" />
@@ -146,43 +183,22 @@ export function ControlsStep({ m, edit }: { m: Mapa; edit: boolean }) {
                   </>
                 ),
             },
-            {
-              id: 'x',
-              header: '',
-              align: 'end',
-              cell: (c) =>
-                edit &&
-                c.inScope && (
-                  <>
-                    <Button variant="ghost" size="sm" onPress={() => setDialog({ program: c })}>Program</Button>
-                    <Button variant="ghost" size="sm" onPress={() => setDialog({ out: c })}>Out of scope</Button>
-                  </>
-                ),
-            },
           ]}
         />
       </Section>
       {dialog && 'out' in dialog && (
-        <ReasonDialog
-          title={`Out of scope · ${dialog.out.id}`}
-          label="Alasan out of scope"
-          action="Set out of scope"
-          onClose={() => setDialog(null)}
-          onSave={(reason) =>
-            updateMapa(
-              m.id,
-              'Control out of scope',
-              (rec) => {
-                rec.controls = setControlOutOfScope(rec.controls, dialog.out.id, reason)
-              },
-              `${dialog.out.id}: ${reason}`,
-            )
-          }
+        <OutOfScopeDialog
+          m={m}
+          ids={dialog.out}
+          onClose={(done) => {
+            if (done) setPicked([])
+            setDialog(null)
+          }}
         />
       )}
       {dialog && 'program' in dialog && (
         <ReasonDialog
-          title={`Usulan program audit · ${dialog.program.id}`}
+          title={`Usulan program audit: ${dialog.program.id}`}
           label="Usulan program audit"
           action="Save"
           initial={dialog.program.programAdj ?? dialog.program.program}

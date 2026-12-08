@@ -1,41 +1,114 @@
 import { cx } from '../../lib/cx'
 import { Avatar } from '../ui/Avatar'
+import { RowMenu, type RowAction } from '../ui/DataTable'
+import { Callout } from '../ui/Panels'
+import { StatusPill } from '../ui/StatusPill'
+
+export interface TeamLeadItem {
+  id: string
+  role: string
+  name: string
+  jabatan?: string
+  tag?: string
+}
 
 export interface TeamMember {
   id: string
   name: string
-  jabatan: string
+  jabatan?: string
+  unit?: string
   controls: number
 }
 
-export function TeamCards({ list, empty = 'No audit team member yet.' }: { list: TeamMember[]; empty?: string }) {
-  if (!list.length) return <p className="text-12 leading-[18px] text-gray-700">{empty}</p>
-  const max = Math.max(...list.map((e) => e.controls), 1)
+export function TeamLeads({ list }: { list: TeamLeadItem[] }) {
   return (
-    <ul className="grid grid-cols-[repeat(auto-fill,_minmax(240px,_1fr))] gap-3 m-0 p-0 list-none font-sans">
-      {list.map((e) => (
-        <li key={e.id} className="flex flex-col gap-3 p-4 rounded-xl border border-line">
-          <span className="flex items-center gap-3 min-w-0">
-            <Avatar name={e.name} size="md" />
-            <span className="flex flex-col min-w-0">
-              <b className="text-14 leading-[20px] font-semibold text-ink">{e.name}</b>
-              <span className="text-12 leading-[18px] text-gray-700">{e.jabatan}</span>
+    <ul className="grid grid-cols-[repeat(auto-fill,_minmax(260px,_1fr))] gap-3 m-0 p-0 list-none font-sans">
+      {list.map((p) => (
+        <li key={p.id} className="flex items-center gap-3 min-w-0 py-3 px-4 rounded-xl bg-canvas">
+          <Avatar name={p.name} size="md" />
+          <span className="flex-1 flex flex-col min-w-0">
+            <span className="text-12 leading-[18px] font-medium text-gray-700">{p.role}</span>
+            <span className="flex items-center gap-2 min-w-0">
+              <b className="text-14 leading-[20px] font-semibold text-ink overflow-hidden text-ellipsis whitespace-nowrap">{p.name}</b>
+              {p.tag && <StatusPill label={p.tag} tone="blue" size="sm" />}
             </span>
-          </span>
-          <span className="flex items-center gap-3">
-            <span className="flex-1 h-1.5 rounded-full bg-line overflow-hidden" aria-hidden>
-              <span
-                className={cx('block h-full rounded-full bg-brand-600', !e.controls && 'w-0')}
-                style={{ width: `${(e.controls / max) * 100}%` }}
-              />
-            </span>
-            <span className="text-12 leading-[18px] text-gray-700">
-              {e.controls ? `${e.controls} control${e.controls === 1 ? '' : 's'}` : 'No control yet'}
-            </span>
+            {p.jabatan && <span className="text-12 leading-[18px] text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">{p.jabatan}</span>}
           </span>
         </li>
       ))}
     </ul>
+  )
+}
+
+export function TeamRoster({
+  list,
+  assigned,
+  total,
+  showUnit,
+  empty,
+  actions,
+}: {
+  list: TeamMember[]
+  assigned: number
+  total: number
+  showUnit?: boolean
+  empty: string
+  actions?: (member: TeamMember) => RowAction[]
+}) {
+  const headers = ['Nama', ...(showUnit ? ['Unit kerja'] : []), 'Kontrol ditugaskan', 'Aksi']
+  return (
+    <>
+      <h3 className="mt-2 mx-0 mb-0 font-sans text-14 leading-[20px] font-semibold text-ink">Anggota tim ({list.length})</h3>
+      {list.length ? (
+        <div className="rounded-xl border border-line overflow-hidden">
+          <table className="w-full border-collapse font-sans text-14 leading-[20px]">
+            <thead>
+              <tr className="bg-canvas">
+                {headers.map((h, i) => (
+                  <th
+                    key={i}
+                    scope="col"
+                    className={cx(
+                      'py-2 px-4 text-start text-12 leading-[18px] font-medium text-gray-700 border-b border-line',
+                      i === headers.length - 1 && 'w-16 text-end',
+                      showUnit && i === 1 && 'max-[720px]:hidden',
+                    )}
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((e) => {
+                const rowActions = actions?.(e) ?? []
+                return (
+                  <tr key={e.id} className="border-b border-line last:border-b-0">
+                    <td className="py-3 px-4">
+                      <span className="flex items-center gap-3 min-w-0">
+                        <Avatar name={e.name} size="sm" />
+                        <span className="flex flex-col min-w-0">
+                          <span className="font-medium text-ink">{e.name}</span>
+                          <span className="text-12 leading-[18px] text-gray-700">{e.jabatan || '-'}</span>
+                        </span>
+                      </span>
+                    </td>
+                    {showUnit && <td className="py-3 px-4 text-gray-700 max-[720px]:hidden">{e.unit || '-'}</td>}
+                    <td className="py-3 px-4 text-ink tabular-nums">{e.controls}</td>
+                    <td className="py-3 px-2 text-end">{rowActions.length > 0 && <RowMenu actions={rowActions} />}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <p className="m-0 py-6 px-4 rounded-xl border border-dashed border-line-strong text-center text-14 leading-[20px] text-gray-700">{empty}</p>
+      )}
+      {total - assigned > 0 && list.length > 0 && (
+        <Callout tone="warn">{total - assigned} kontrol belum punya auditor. Tugaskan di bagian Penugasan.</Callout>
+      )}
+    </>
   )
 }
 

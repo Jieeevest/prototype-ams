@@ -223,7 +223,7 @@ export function ListView<T>(props: ListViewProps<T>) {
                         return (
                           <span className="flex flex-wrap gap-1">
                             {values(f, row).map((v) => (
-                              <StatusPill key={String(v)} label={display(f, v)} tone={toneOf(f, v)} size="sm" />
+                              <StatusPill key={String(v)} label={display(f, v)} tone={toneOf(f, v)} size="sm" solid />
                             ))}
                           </span>
                         )
@@ -277,10 +277,9 @@ export function ListView<T>(props: ListViewProps<T>) {
           : 'grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] max-[900px]:grid-cols-[minmax(0,1fr)] gap-3'
       }
     >
-      {list.map((row, i) => (
+      {list.map((row) => (
         <ListCard
           key={rowKey(row)}
-          i={i}
           spec={card(row)}
           row={row}
           F={F}
@@ -416,7 +415,7 @@ export function ListView<T>(props: ListViewProps<T>) {
       )}
 
       {(fac || mine) && (
-        <div className="flex flex-col gap-2 py-3 px-4 bg-white border border-line rounded-2xl shadow-card">
+        <div className="flex flex-col gap-2 py-3 px-4 bg-white border border-line rounded-lg shadow-card">
           <div className="flex flex-wrap items-center gap-2 min-h-8">
             {fac && <span className="text-14 leading-[20px] font-medium text-gray-700">{fac.field.label}</span>}
             {mine && (
@@ -612,7 +611,7 @@ export function ListView<T>(props: ListViewProps<T>) {
         <span aria-live="polite">
           <b className="font-semibold text-ink">{shown.length}</b>
           {shown.length === rows.length ? '' : ` of ${rows.length}`} {noun[shown.length === 1 && shown.length === rows.length ? 0 : 1]}
-          {summary.length ? ` · ${summary.join(' · ')}` : ''}
+          {summary.length ? `, ${summary.join(', ')}` : ''}
         </span>
         <span aria-hidden className="flex max-[900px]:hidden items-center gap-1 text-12">
           <kbd className={KBD}>/</kbd> search

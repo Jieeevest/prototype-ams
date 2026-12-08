@@ -28,7 +28,7 @@ export function monitoringOf(ap: Ap, kesimpulan?: string): Monitoring {
   }
 }
 
-export const monitoringLabel = (m: Monitoring) => (m.kategori === 'Dalam Pemantauan' && m.sub ? `${m.kategori} · ${m.sub}` : m.kategori)
+export const monitoringLabel = (m: Monitoring) => (m.kategori === 'Dalam Pemantauan' && m.sub ? `${m.kategori} (${m.sub})` : m.kategori)
 
 export function NdprDialog({ id, onClose }: { id: string; onClose: () => void }) {
   const ndpr = useData().ndpr.find((n) => n.id === id)

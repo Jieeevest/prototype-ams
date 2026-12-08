@@ -80,8 +80,8 @@ export function waitLabel(d: BaseData, coll: string, rec: WfRecord) {
   const c = collectionOf(d, coll, rec)
   const step = c && currentStep(d, c, rec)
   if (step) return `Waits on ${roleOf(d, step.role).name}`
-  if (rec.status === 'Rejected') return 'Sent back to the maker'
-  if (rec.status === 'New' || rec.status === 'Draft') return 'Draft with the maker'
+  if (rec.status === 'Rejected') return 'Sent back to the Maker'
+  if (rec.status === 'New' || rec.status === 'Draft') return 'Draft with the Maker'
   const last = rec.history?.[0]
   return last ? `${last.action.replace(/ \(.*\)$/, '')} by ${last.user}, ${formatDate(last.at.slice(0, 10))}` : ''
 }
@@ -169,7 +169,7 @@ export function transition(coll: string, id: string, action: WfAction, note: str
         rec.approvers = approvers.picks
         rec.approverReason = approvers.reason
       }
-      pushHistory(d, rec, 'Submit for Approval', approvers?.reason ? `${note}${note ? ' · ' : ''}Change approver: ${approvers.reason}` : note)
+      pushHistory(d, rec, 'Submit for Approval', approvers?.reason ? `${note}${note ? '. ' : ''}Change approver: ${approvers.reason}` : note)
     } else if (action === 'approve') {
       const step = wf.steps[rec.step]
       pushHistory(d, rec, `Approve${step.label ? ` (${step.label})` : ''}`, note)

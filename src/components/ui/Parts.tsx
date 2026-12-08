@@ -92,7 +92,7 @@ function PartRail({ label, parts }: { label: string; parts: Part[] }) {
     <div className="sticky top-[calc(64px_+_1px_+_var(--page-head,_0px))] z-5 transition-[top] duration-200 motion-reduce:duration-0 ease-standard flex flex-col gap-3 py-3 bg-white border-b border-b-line [&:before]:content-[''] [&:before]:absolute [&:before]:left-0 [&:before]:right-0 [&:before]:bottom-full [&:before]:h-2 [&:before]:bg-white">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-16 leading-[24px] font-semibold text-ink">{label}</span>
-        <span className="text-12 leading-[18px] text-gray-700">{tracked ? `${done} of ${parts.length} done` : `${parts.length} parts`}</span>
+        {tracked && <span className="text-12 leading-[18px] text-gray-700">{`${done} of ${parts.length} done`}</span>}
       </div>
       <TabList aria-label={label} className="grid gap-x-3" style={{ gridTemplateColumns: `repeat(${parts.length}, minmax(0, 1fr))` }}>
         {parts.map((part, i) => (

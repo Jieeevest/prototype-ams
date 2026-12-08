@@ -69,7 +69,7 @@ function catalogRows(d: Data) {
   add('EWP', 'MAPA', 'mapa', isFinal, '/icofr/mapa/', (r) => r.name ?? '')
   add('EWP', 'Surat Penugasan', 'letters', (r) => !!r.sentAt, '/icofr/letters/', (r) => String(r.perihal ?? ''))
   add('EWP', 'KKPA', 'kkpa', isFinal, '/icofr/kkpa/', (r) => r.name ?? '')
-  add('EWP', 'KKE ToD / ToE', 'kke', isFinal, '/icofr/kke/', (r) => `${r.kind} · ${ctlName(String(r.ctl))}`)
+  add('EWP', 'KKE ToD / ToE', 'kke', isFinal, '/icofr/kke/', (r) => `${r.kind}: ${ctlName(String(r.ctl))}`)
   add('EWP', 'Matriks Defisiensi', 'kkpt', isFinal, '/icofr/kkpt/', (r) => r.name ?? '')
   add('EWP', 'KKPE', 'kkpe', isFinal, '/icofr/kkpe/', (r) => r.name ?? r.id)
   add(
@@ -78,7 +78,7 @@ function catalogRows(d: Data) {
     'lha',
     (r) => r.tahap === 'Final' && isFinal(r),
     '/icofr/lha/',
-    (r) => `${r.tipe === 'DCP' ? 'LHA DCP' : `LHA ${String(r.tipe)}`}${r.dio ? ` · ${String(r.dio)}` : ''}`,
+    (r) => `${r.tipe === 'DCP' ? 'LHA DCP' : `LHA ${String(r.tipe)}`}${r.dio ? `, ${String(r.dio)}` : ''}`,
   )
   add('EWP', 'Berita Acara Exit Meeting', 'exitMeetings', isFinal, '/icofr/exit-meeting/', (r) => `Exit Meeting ${String(r.nomor ?? '')}`)
   add('RPM', 'Action Plan', 'ap', isFinal, '/icofr/rpm/ap/', (r) => r.name ?? '')
@@ -113,7 +113,7 @@ function traceChain(d: Data, kkpt: Kkpt): ChainStep[] {
     {
       stage: 'KKE',
       code: kke?.id,
-      label: kke && `${kke.kind} · ${kke.hasil}`,
+      label: kke && `${kke.kind}: ${kke.hasil}`,
       href: kke && `/icofr/kke/${kke.id}`,
       status: kke?.status,
     },
@@ -166,7 +166,7 @@ const QUERIES: PresetQuery[] = [
     title: 'Hasil pengujian KKE',
     sql: "SELECT kind || ' ' || hasil, COUNT(*) FROM ewp.kke GROUP BY 1",
     head: 'Jenis dan hasil',
-    run: (d) => countBy(d.kke, (r) => `${r.kind} · ${r.hasil}`),
+    run: (d) => countBy(d.kke, (r) => `${r.kind}: ${r.hasil}`),
   },
   {
     id: 'q3',
@@ -247,8 +247,8 @@ function activityLog(d: Data) {
       at: login.at,
       user: user ? user.name : login.user,
       role: user ? user.role : '',
-      what: `Login · ${login.result}`,
-      obj: `${login.deviceType} · ${login.ip}`,
+      what: `Login ${login.result}`,
+      obj: `${login.deviceType}, ${login.ip}`,
       kind: 'Login',
     })
   }
@@ -365,7 +365,7 @@ export function AuditTrail() {
                   status: isShared ? ['indikasi', 'hasil'] : ['hasil'],
                   facts: [
                     ['Perangkat', e.deviceType],
-                    ['IP · Lokasi', `${e.ip} · ${e.loc}`],
+                    ['IP dan Lokasi', `${e.ip}, ${e.loc}`],
                     ['Waktu', formatDate(e.at)],
                   ],
                   people: [nm.user(e.user)],
@@ -417,7 +417,7 @@ export function Dashboards() {
       <div className="flex flex-col gap-4 min-w-0">
         {!canManage && (
           <Callout>
-            Hanya Admin dan ASQ yang bisa mengubah daftar ini. Ganti peran ke Admin BRISMA untuk mencoba.
+            Hanya Admin dan ASQ yang bisa mengubah daftar ini.
           </Callout>
         )}
         <Section title="Dashboards">

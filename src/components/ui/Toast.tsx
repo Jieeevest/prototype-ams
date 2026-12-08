@@ -48,7 +48,7 @@ export function Toasts() {
           >
             <span
               className={cx(
-                'shrink-0 w-7 h-7 rounded-lg grid place-items-center [animation:ams-pop-in_.5s_var(--ease-emph)_.12s_both] motion-reduce:[animation:none]',
+                'shrink-0 w-7 h-7 rounded-lg grid place-items-center',
                 ICON_BG[tone],
               )}
             >
@@ -82,8 +82,8 @@ export function Toasts() {
                 className={cx(
                   'absolute start-0 bottom-0 w-full h-[3px] [transform-origin:0] [animation:ams-shrink-x_4200ms_linear_both] [animation-play-state:var(--pilar-toast-play,running)] motion-reduce:[animation:none] motion-reduce:opacity-0',
                   tone === 'err'
-                    ? '[background-image:linear-gradient(90deg,#f0a39c,var(--color-red-700))]'
-                    : '[background-image:linear-gradient(90deg,var(--color-sky-300),var(--color-brand-500))]',
+                    ? 'bg-red-700'
+                    : 'bg-brand-500',
                 )}
               />
             )}

@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { Button as AriaButton, Link as AriaLink, type ButtonProps as AriaButtonProps, type PressEvent } from 'react-aria-components'
+import type { ReactNode } from 'react'
+import { Button as AriaButton, Link as AriaLink, type ButtonProps as AriaButtonProps } from 'react-aria-components'
 import { cx } from '../../lib/cx'
 import { Spinner } from './Spinner'
 
@@ -60,13 +60,6 @@ export function buttonClass(
   )
 }
 
-interface Ripple {
-  id: number
-  x: number
-  y: number
-  d: number
-}
-
 export interface ButtonProps extends Omit<AriaButtonProps, 'children' | 'className'> {
   variant?: ButtonVariant
   size?: ButtonSize
@@ -75,23 +68,10 @@ export interface ButtonProps extends Omit<AriaButtonProps, 'children' | 'classNa
   className?: string
 }
 
-export function Button({ variant = 'primary', size = 'md', icon, children, className, onPressStart, ...rest }: ButtonProps) {
-  const [ripples, setRipples] = useState<Ripple[]>([])
-
-  function handlePressStart(e: PressEvent) {
-    onPressStart?.(e)
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const rect = (e.target as HTMLElement).getBoundingClientRect()
-    const d = Math.max(rect.width, rect.height) * 2
-    const id = Date.now() + Math.random()
-    setRipples((r) => [...r, { id, x: e.x - d / 2, y: e.y - d / 2, d }])
-    window.setTimeout(() => setRipples((r) => r.filter((x) => x.id !== id)), 600)
-  }
-
+export function Button({ variant = 'primary', size = 'md', icon, children, className, ...rest }: ButtonProps) {
   return (
     <AriaButton
       {...rest}
-      onPressStart={handlePressStart}
       className={({ isHovered, isPressed, isFocusVisible, isDisabled, isPending }) =>
         buttonClass(variant, size, { isHovered, isPressed, isFocusVisible, isDisabled: isDisabled || isPending }, className)
       }
@@ -100,17 +80,6 @@ export function Button({ variant = 'primary', size = 'md', icon, children, class
         <>
           {isPending ? <Spinner size={16} tone={variant === 'primary' ? 'onBrand' : 'brand'} /> : icon}
           {children}
-          {ripples.map((r) => (
-            <span
-              key={r.id}
-              aria-hidden
-              className={cx(
-                'absolute -z-1 rounded-full pointer-events-none [animation:ams-ripple_.6s_var(--ease-standard)_forwards]',
-                variant === 'primary' ? 'bg-white' : 'bg-current',
-              )}
-              style={{ left: r.x, top: r.y, width: r.d, height: r.d }}
-            />
-          ))}
         </>
       )}
     </AriaButton>

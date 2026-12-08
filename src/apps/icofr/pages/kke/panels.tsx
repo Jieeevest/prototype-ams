@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { Button as AriaButton, Disclosure, DisclosurePanel } from 'react-aria-components'
+import { Button as AriaButton, Disclosure, DisclosurePanel, type Key } from 'react-aria-components'
 import type { Kke, KkePopulasiRow, KkeSample } from '../../data/types'
 import { fail, pickColumn, SubHeading } from '../../fieldwork'
 import { KesiapanBadge } from '../../KesiapanBadge'
@@ -27,6 +27,7 @@ import { currentRole, currentUser } from '../../../../lib/store'
 import { pushHistory, uploadError } from '../../../../lib/workflow'
 import { ALLOCATION_TYPES, NODIN_TYPES, FINAL_STATUS, FOLLOW_UP_STATUS, HOMOGENEITY_ITEMS, IPE_TYPES, MONTHS_SHORT, POPULATION_SOURCES, REMEDIATION_CONCLUSIONS, REMEDIATION_STATUS, REVIEW_SECTIONS, REVIEW_STATUS, SAMPLE_TABLE, SAMPLING_TECHNIQUES, TESTER_STATUS, YES_NO, attributesOf, coverageWarnings, defaultPopulationSize, followUpLabel, frequencyRow, generatePopulation, hasException, hasRiskLevel, isAtaRole, isAutomated, isReviewerRole, locationResults, needsValidation, periodOf, pickSamples, prorate, riskLevelOf, rollUp, samplePlan, sampleStats, sampleTotals, testerOptions, typeChecklists, updateKke } from './calc'
 import type { Attribute, Ctl, KkeCtx, SampleTableRow } from './calc'
+import { downloadPopulationTemplate, parsePopulationFile, populationFileError, type ParsedPopulation } from './population'
 
 export function PopulationKpis({ ctx }: { ctx: KkeCtx }) {
   const { d: t, e: n, c: r } = ctx
@@ -53,7 +54,7 @@ export function PopulationKpis({ ctx }: { ctx: KkeCtx }) {
         {
           label: 'Sampel diambil',
           value: `${a.diambil} / ${i.rencana}`,
-          foot: `Interim ${s.diambil} · Year-End ${c.diambil}${d ? ` · kurang ${d}` : ''}`,
+          foot: `Interim ${s.diambil}, Year-End ${c.diambil}${d ? `, kurang ${d}` : ''}`,
           tone: d ? 'amber' : 'green',
         },
         {
@@ -351,7 +352,7 @@ export function SampleCountPanel({ ctx }: { ctx: KkeCtx }) {
         <Callout tone="warn">{a.question}{' '}<Gap ids="M4-17" note="Semesteran: BRI to decide the sample." /></Callout>
       )}
       {l.map((e) => <Callout key={e} tone="warn">{e}</Callout>)}
-      <Collapsible title="Tabel penentuan jumlah sampel" hint={`SOP Modul 4 · ${SAMPLE_TABLE.length} frekuensi`}>
+      <Collapsible title="Tabel penentuan jumlah sampel" hint={`SOP Modul 4, ${SAMPLE_TABLE.length} frekuensi`}>
         <DataTable
           label="Tabel penentuan jumlah sampel SOP Modul 4"
           rowKey={(e) => e.sop}
@@ -382,6 +383,8 @@ export function SampleCountPanel({ ctx }: { ctx: KkeCtx }) {
 export function UploadedPopulation({ ctx, blocked }: { ctx: KkeCtx; blocked?: string }) {
   const { e: n, c: r, edit } = ctx
   const [a, o] = useState<'up' | 'sel' | null>(null)
+  const [pick, setPick] = useState<Key[]>([])
+  const [dlg, setDlg] = useState<{ sel?: string[]; rm?: string[] } | null>(null)
   const s = n.populasiRows ?? []
   const c = new Set((n.samples ?? []).map((e) => e.ref))
   const l = n.kind
@@ -391,9 +394,30 @@ export function UploadedPopulation({ ctx, blocked }: { ctx: KkeCtx; blocked?: st
       rowKey={(e) => e.ref}
       rows={s}
       empty={`No population uploaded yet. Use Upload Sampel ${l}.`}
+      searchText={(e) => `${e.ref} ${e.tanggal} ${e.uraian}`}
+      searchLabel="Search reference, date or description"
+      pageSize={100}
+      noun={['row', 'rows']}
+      selection={edit
+        ? { selected: pick, onChange: setPick, disabledReason: (e) => c.has(e.ref) ? 'Already a sample' : undefined }
+        : undefined}
+      bulk={(keys) => (
+        <>
+          <Button size="sm" variant="secondary" onPress={() => setDlg({ sel: keys.map(String) })}>Set as sample</Button>
+          <Button size="sm" variant="danger" icon={<Icon name="trash" size={16} />} onPress={() => setDlg({ rm: keys.map(String) })}>
+            Remove rows
+          </Button>
+        </>
+      )}
+      rowActions={edit
+        ? (e) => [
+          { id: 'sel', label: 'Set as sample', disabledReason: c.has(e.ref) ? 'Already a sample' : undefined, onAction: () => setDlg({ sel: [e.ref] }) },
+          { id: 'rm', label: 'Remove row', danger: true, disabledReason: c.has(e.ref) ? 'Already a sample' : undefined, onAction: () => setDlg({ rm: [e.ref] }) },
+        ]
+        : undefined}
       columns={[
-        { id: 'ref', header: 'Data Sampel', nowrap: true, isRowHeader: true, cell: (e) => e.ref },
-        { id: 'tgl', header: 'Tanggal', nowrap: true, cell: (e) => e.tanggal },
+        { id: 'ref', header: 'Data Sampel', nowrap: true, isRowHeader: true, sortValue: (e) => e.ref, cell: (e) => e.ref },
+        { id: 'tgl', header: 'Tanggal', nowrap: true, sortValue: (e) => e.tanggal, cell: (e) => e.tanggal },
         { id: 'ur', header: 'Uraian', cell: (e) => e.uraian },
         ...(l === 'ToE'
           ? [
@@ -439,59 +463,197 @@ export function UploadedPopulation({ ctx, blocked }: { ctx: KkeCtx; blocked?: st
       <PopulationTimeline ctx={ctx} />
       {s.length > 0
         ? (
-          <Collapsible title="Daftar populasi" hint={`${s.length} baris · ${s.filter((e) => c.has(e.ref)).length} terpilih`}>
+          <Collapsible title="Daftar populasi" hint={`${s.length} baris, ${s.filter((e) => c.has(e.ref)).length} terpilih`}>
             {u}
           </Collapsible>
         )
         : u}
       {a === 'up' && <UploadPopulationDialog e={n} c={r} onClose={() => o(null)} />}
       {a === 'sel' && <SelectSampleDialog ctx={ctx} onClose={() => o(null)} />}
+      {dlg?.sel && (
+        <SelectSampleDialog
+          ctx={ctx}
+          initial={dlg.sel}
+          onClose={() => {
+            setDlg(null)
+            setPick([])
+          }}
+        />
+      )}
+      {dlg?.rm && (
+        <RemovePopulationRowsDialog
+          e={n}
+          ids={dlg.rm}
+          onClose={(done) => {
+            setDlg(null)
+            if (done) setPick([])
+          }}
+        />
+      )}
     </>
+  )
+}
+
+function RemovePopulationRowsDialog({ e, ids, onClose }: { e: Kke; ids: string[]; onClose: (done?: boolean) => void }) {
+  const sampled = new Set((e.samples ?? []).map((x) => x.ref))
+  const rows = (e.populasiRows ?? []).filter((x) => ids.includes(x.ref) && !sampled.has(x.ref))
+  const skipped = ids.filter((x) => sampled.has(x))
+  const remove = () => {
+    const gone = new Set(rows.map((x) => x.ref))
+    updateKke(e.id, (kke, data) => {
+      kke.populasiRows = (kke.populasiRows ?? []).filter((x) => !gone.has(x.ref))
+      kke.populasi = kke.populasiRows.length
+      pushHistory(data, kke, `Hapus baris populasi ${kke.kind}`, `${gone.size} baris: ${[...gone].slice(0, 10).join(', ')}${gone.size > 10 ? ', ...' : ''}`)
+    })
+    toast({ tone: 'ok', message: `${rows.length} row${rows.length === 1 ? '' : 's'} removed from the population.` })
+    onClose(true)
+  }
+  return (
+    <Dialog
+      isOpen
+      wide
+      onOpenChange={(open) => !open && onClose()}
+      title="Remove rows"
+      footer={(close) => (
+        <>
+          <Button variant="secondary" onPress={close}>Cancel</Button>
+          <Button variant="danger" isDisabled={!rows.length} onPress={remove}>
+            Remove {rows.length} row{rows.length === 1 ? '' : 's'}
+          </Button>
+        </>
+      )}
+    >
+      {skipped.length > 0 && (
+        <Callout tone="warn">Skipped, already selected as sample: {skipped.join(', ')}. Remove the sample first.</Callout>
+      )}
+      <DataTable
+        label="Baris yang dihapus"
+        rowKey={(x) => x.ref}
+        rows={rows}
+        pageSize={10}
+        noun={['row', 'rows']}
+        columns={[
+          { id: 'ref', header: 'Data Sampel', nowrap: true, isRowHeader: true, cell: (x) => x.ref },
+          { id: 'tgl', header: 'Tanggal', nowrap: true, cell: (x) => x.tanggal },
+          { id: 'ur', header: 'Uraian', cell: (x) => x.uraian },
+        ]}
+      />
+    </Dialog>
   )
 }
 
 export function UploadPopulationDialog({ e, c, onClose }: { e: Kke; c: Ctl; onClose: () => void }) {
   const [r, i] = useState(`Populasi_${e.ctl}_2027.xlsx`)
   const [a, o] = useState(String(defaultPopulationSize(e, c)))
+  const [parsed, setParsed] = useState<ParsedPopulation | null>(null)
+  const [reading, setReading] = useState(false)
+  const picked = (e.samples ?? []).length
+  const pick = async (files: File[]) => {
+    const file = files[0]
+    setParsed(null)
+    if (!file) return
+    i(file.name)
+    if (file.name.toLowerCase().endsWith('.pdf')) return
+    const bad = populationFileError(file)
+    if (bad) return setParsed({ rows: [], errors: [bad] })
+    setReading(true)
+    try {
+      setParsed(await parsePopulationFile(file))
+    } catch {
+      setParsed({ rows: [], errors: ['The file could not be read. Check that it is a valid .xlsx or .csv.'] })
+    } finally {
+      setReading(false)
+    }
+  }
   const s = (close: () => void) => {
-    const i = uploadError(r, 1)
-    if (i) return fail(i)
-    const o = generatePopulation(c, +a || 1)
+    if (reading) return
+    if (parsed?.errors.length) return fail('Fix the errors in the file first, then choose it again.')
+    const real = !!parsed
+    if (!real) {
+      const err = uploadError(r, 1)
+      if (err) return fail(err)
+    }
+    const rows = parsed?.rows ?? generatePopulation(c, +a || 1)
     updateKke(e.id, (e, t) => {
-      e.populasiRows = o
-      e.populasi = o.length
+      e.populasiRows = rows
+      e.populasi = rows.length
+      if (picked) e.samples = []
       e.docs = [...(e.docs ?? []).filter((e) => e !== r), r]
-      pushHistory(t, e, `Upload Sampel ${e.kind}`, `${r}: ${o.length} baris populasi`)
+      pushHistory(t, e, `Upload Sampel ${e.kind}`, `${r}: ${rows.length} baris populasi${picked ? `, ${picked} sampel terpilih dihapus` : ''}`)
     })
     toast({
       tone: 'ok',
       title: 'Population uploaded',
-      message: `${o.length} rows from ${r} (simulated file, illustrative rows).`,
+      message: real ? `${rows.length} rows read from ${r}.` : `${rows.length} rows from ${r} (simulated file, illustrative rows).`,
     })
     close()
   }
   return (
     <Dialog
       isOpen
+      wide={!!parsed?.rows.length}
       onOpenChange={(e) => !e && onClose()}
       title={`Upload Sampel ${e.kind}`}
       footer={(e) => (
-        <><Button variant="secondary" onPress={e}>Cancel</Button><Button onPress={() => s(e)}>Upload</Button></>
+        <>
+          <Button variant="secondary" onPress={e}>Cancel</Button>
+          <Button isDisabled={reading || !!parsed?.errors.length} onPress={() => s(e)}>
+            {picked ? 'Replace population' : 'Upload'}
+          </Button>
+        </>
       )}
     >
-      <FileField label="File populasi" accept={['.xlsx', '.csv', '.pdf']} onChange={(e) => e[0] && i(e[0])} />
-      <TextField label="Nama file" size="md" value={r} onChange={i} />
-      <TextField label="Jumlah baris populasi (simulasi, maks. 60)" type="number" size="md" value={a} onChange={o} />
+      <FileField label="File populasi" accept={['.xlsx', '.csv', '.pdf']} onFiles={pick} />
+      <span className="flex flex-wrap items-center gap-2 text-12 leading-[18px] text-gray-700">
+        Columns: Data Sampel, Tanggal, Uraian, Nilai (optional). First sheet only.
+        <Button size="sm" variant="ghost" icon={<Icon name="download" size={16} />} onPress={() => downloadPopulationTemplate(e.ctl)}>
+          Download template
+        </Button>
+      </span>
+      {reading && <Callout>Reading {r}…</Callout>}
+      {parsed?.errors.length ? (
+        <Callout tone="error">
+          {parsed.errors.slice(0, 5).map((x) => <div key={x}>{x}</div>)}
+          {parsed.errors.length > 5 && <div>And {parsed.errors.length - 5} more.</div>}
+        </Callout>
+      ) : null}
+      {parsed && !parsed.errors.length && (
+        <>
+          <Callout tone="ok">{parsed.rows.length} rows read from {r}. First 5:</Callout>
+          <DataTable
+            label="Preview"
+            rowKey={(x) => x.ref}
+            rows={parsed.rows.slice(0, 5)}
+            columns={[
+              { id: 'ref', header: 'Data Sampel', nowrap: true, isRowHeader: true, cell: (x) => x.ref },
+              { id: 'tgl', header: 'Tanggal', nowrap: true, cell: (x) => formatDate(x.tanggal) },
+              { id: 'ur', header: 'Uraian', cell: (x) => x.uraian },
+              { id: 'nil', header: 'Nilai', align: 'end', cell: (x) => (x.nilai == null ? '-' : x.nilai.toLocaleString('id-ID')) },
+            ]}
+          />
+        </>
+      )}
+      {!parsed && !reading && (
+        <>
+          <TextField label="Nama file" size="md" value={r} onChange={i} />
+          <TextField label="Jumlah baris populasi (simulasi, maks. 60)" type="number" size="md" value={a} onChange={o} />
+        </>
+      )}
+      {picked > 0 && (
+        <Callout tone="warn">
+          {picked} selected sample{picked === 1 ? '' : 's'} will be cleared. Select them again from the new population.
+        </Callout>
+      )}
     </Dialog>
   )
 }
 
-export function SelectSampleDialog({ ctx, onClose }: { ctx: KkeCtx; onClose: () => void }) {
+export function SelectSampleDialog({ ctx, onClose, initial }: { ctx: KkeCtx; onClose: () => void; initial?: string[] }) {
   const { d: n, e: r, c: i } = ctx
   const a = r.populasiRows ?? []
   const o = new Set((r.samples ?? []).map((e) => e.ref))
   const s = a.filter((e) => !o.has(e.ref))
-  const [c, l] = useState<string[]>([])
+  const [c, l] = useState<string[]>(() => (initial ?? []).filter((x) => s.some((y) => y.ref === x)))
   const u = (r.lokasi ?? []).map((e) => e.divisi).filter((e, t, n) => n.indexOf(e) === t)
   const [d, f] = useState(u[0] ?? '')
   const p = r.rem ? 2 : Math.max(1, r.skenario?.length ?? 0)
@@ -580,10 +742,14 @@ export function SampleTable({ ctx, scope, lokasi, apps }: { ctx: KkeCtx; scope: 
   const setApp = (ref: string, app: string) => updateKke(i.id, (kke) => {
     kke.samples = (kke.samples ?? []).map((x) => x.ref === ref && x.scope === scope ? { ...x, app } : x)
   })
-  const remove = (ref: string) => updateKke(i.id, (kke, data) => {
-    kke.samples = (kke.samples ?? []).filter((x) => x.ref !== ref || x.scope !== scope)
-    pushHistory(data, kke, 'Hapus sampel', ref)
-  })
+  const [pick, setPick] = useState<Key[]>([])
+  const remove = (refs: string[]) => {
+    updateKke(i.id, (kke, data) => {
+      kke.samples = (kke.samples ?? []).filter((x) => !refs.includes(x.ref) || x.scope !== scope)
+      pushHistory(data, kke, 'Hapus sampel', refs.join(', '))
+    })
+    setPick([])
+  }
   const markCell = (sample: KkeSample, attr: string) => {
     const mark = sample.marks[attr] ?? ''
     const view = mark
@@ -610,15 +776,32 @@ export function SampleTable({ ctx, scope, lokasi, apps }: { ctx: KkeCtx; scope: 
         rowKey={(e) => `${e.scope}|${e.ref}`}
         rows={c}
         empty="No sample yet. Use Select Data Sampel."
+        searchText={(e) => `${e.ref} ${e.tanggal ?? ''} ${e.uraian ?? ''}`}
+        searchLabel="Search sample"
+        pageSize={25}
+        noun={['sample', 'samples']}
+        selection={edit ? { selected: pick, onChange: setPick } : undefined}
+        bulk={(keys) => (
+          <Button
+            size="sm"
+            variant="danger"
+            icon={<Icon name="trash" size={16} />}
+            onPress={() => remove(keys.map((k) => String(k).split('|').slice(1).join('|')))}
+          >
+            Remove samples
+          </Button>
+        )}
+        rowActions={edit ? (e) => [{ id: 'rm', label: 'Remove sample', danger: true, onAction: () => remove([e.ref]) }] : undefined}
         columns={[
           {
             id: 'ref',
             header: 'Data Sampel',
             nowrap: true,
             isRowHeader: true,
+            sortValue: (e) => e.ref,
             cell: (e) => <span title={e.uraian}>{e.ref}</span>,
           },
-          { id: 'tgl', header: 'Tanggal', nowrap: true, cell: (e) => e.tanggal ?? '-' },
+          { id: 'tgl', header: 'Tanggal', nowrap: true, sortValue: (e) => e.tanggal ?? '', cell: (e) => e.tanggal ?? '-' },
           {
             id: 'app',
             header: 'Aplikasi',
@@ -640,23 +823,6 @@ export function SampleTable({ ctx, scope, lokasi, apps }: { ctx: KkeCtx; scope: 
               ? <StatusPill label="Ya" tone="red" size="sm" />
               : Object.keys(e.marks).length ? 'Tidak' : '-',
           },
-          ...(edit
-            ? [
-              {
-                id: 'rm',
-                header: '',
-                cell: (e: KkeSample) => (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    aria-label={`Hapus ${e.ref}`}
-                    icon={<Icon name="trash" size={16} />}
-                    onPress={() => remove(e.ref)}
-                  />
-                ),
-              },
-            ]
-            : []),
         ]}
       />
     </>
@@ -747,7 +913,7 @@ export function AllocationPanel({ ctx, apps }: { ctx: KkeCtx; apps: string[] }) 
             ? [
               {
                 id: 'rm',
-                header: '',
+                header: 'Aksi',
                 cell: (e: Allocation) => (
                   <Button
                     size="sm"
@@ -806,7 +972,7 @@ export function LiniPanel({ ctx, mapaId }: { ctx: KkeCtx; mapaId: string }) {
           { label: 'CSA Lini 1', value: a(l?.csa, l?.csaHasil) },
           { label: 'Test of One Lini 2', value: a(l?.too, l?.tooHasil) },
           { label: 'TOD Lini 2', value: a(l?.tod, l?.todHasil) },
-          { label: 'Gap / remediasi', value: l && l.gap !== 'Tidak ada' ? `${l.gap} · ${l.remediasi || '-'}` : 'Tidak ada gap' },
+          { label: 'Gap / remediasi', value: l && l.gap !== 'Tidak ada' ? `${l.gap}, ${l.remediasi || '-'}` : 'Tidak ada gap' },
           { label: 'Tanggal efektif', value: l?.tanggalEfektif ? formatDate(l.tanggalEfektif) : '-' },
           { label: 'Kesiapan uji', value: <KesiapanBadge info={info} ctl={n.ctl} /> },
           ...(n.kind === 'ToD'
@@ -1027,7 +1193,7 @@ export function FollowUpPanel({ ctx, apps }: { ctx: KkeCtx; apps: string[] }) {
   if (r.hasil !== 'Tidak Efektif') return null
   const s = i.level === 'ITGC' || i.scope === 'ITGC'
   const c = i.scope === 'ITAC' || s
-  const l = n.controls.filter((e) => e.id !== i.id).map((e): [string, string] => [e.id, `${e.id} · ${e.name}`])
+  const l = n.controls.filter((e) => e.id !== i.id).map((e): [string, string] => [e.id, `${e.id}: ${e.name}`])
   const u = n.controls.filter((e) => e.id !== i.id && /Otomatis|ITDM/.test(String(e.nature ?? '')))
   const d = a.v('socAda') === 'Ya'
   const f = [
@@ -1060,7 +1226,7 @@ export function FollowUpPanel({ ctx, apps }: { ctx: KkeCtx; apps: string[] }) {
         <PickOrList
           edit={edit}
           label="Dampak ITGC: kontrol ITAC/ITDM yang bergantung"
-          items={u.map((e) => ({ id: e.id, label: `${e.id} · ${e.name}` }))}
+          items={u.map((e) => ({ id: e.id, label: `${e.id}: ${e.name}` }))}
           value={r.itgcDampak ?? []}
           onChange={(e) => updateKke(r.id, (t) => void (t.itgcDampak = e))}
         />
@@ -1215,7 +1381,7 @@ export function RemediationPanel({ ctx }: { ctx: KkeCtx }) {
         fields={[
           {
             label: 'Temuan yang diremediasi',
-            value: a ? <DocLink href={`/icofr/kkpt/${a.id}`}>{`${a.nomor} · ${a.name}`}</DocLink> : i.kkpt ?? '-',
+            value: a ? <DocLink href={`/icofr/kkpt/${a.id}`}>{`${a.nomor}: ${a.name}`}</DocLink> : i.kkpt ?? '-',
           },
           { label: 'Status remediasi (manajemen)', value: a?.remediasi ?? '-' },
           { label: 'Observasi yang disepakati', full: true, value: i.observasi || '-' },
@@ -1289,7 +1455,7 @@ export function PreparationPanel({ ctx }: { ctx: KkeCtx }) {
           {
             label: 'Reviu desain pengujian oleh KTA',
             value: i
-              ? <Meta icon="check" tone="ok">Disetujui {i.by} · {i.at}</Meta>
+              ? <Meta icon="check" tone="ok">Disetujui {i.by}, {i.at}</Meta>
               : (
                 <span className="flex flex-wrap items-end gap-3">
                   <StatusPill label="Belum direviu" tone="grey" size="sm" />
@@ -1300,7 +1466,7 @@ export function PreparationPanel({ ctx }: { ctx: KkeCtx }) {
           ...NODIN_TYPES.map((e) => ({
             label: e,
             value: a(e)
-              ? <Meta icon="file">{a(e)!.nomor} · {a(e)!.at}</Meta>
+              ? <Meta icon="file">{a(e)!.nomor} ({a(e)!.at})</Meta>
               : (
                 <Button size="sm" variant="secondary" icon={<Icon name="send" size={16} />} onPress={() => s(e)}>
                   Generate {e.replace('Nota Dinas ', '')}
@@ -1387,7 +1553,7 @@ export function ReviewPanel({ ctx }: { ctx: KkeCtx }) {
           { id: 'id', header: 'No', nowrap: true, cell: (e) => e.id },
           { id: 'seg', header: 'Bagian', cell: (e) => e.seg },
           { id: 'txt', header: 'Catatan', isRowHeader: true, cell: (e) => e.text },
-          { id: 'by', header: 'Reviewer', cell: (e) => `${e.by} · ${e.at}` },
+          { id: 'by', header: 'Reviewer', cell: (e) => `${e.by}, ${e.at}` },
           {
             id: 'st',
             header: 'Status tindak lanjut',

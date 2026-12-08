@@ -326,7 +326,6 @@ export function AuList() {
   const [open, setOpen] = useState<null | 'upload' | 'new' | { au: Au; to: string }>(null)
   return (
     <ListPage
-      kicker="1 · Planning"
       title="Audit Universe"
       sub="The ICoFR audit population per type, built from the business cycles in Master Data."
       actions={
@@ -371,7 +370,7 @@ export function AuList() {
               [
                 'Kontrol',
                 <>
-                  {s.ctls} <span style={{ fontWeight: 400 }}>· {s.key} key</span>
+                  {s.ctls} <span style={{ fontWeight: 400 }}>({s.key} key)</span>
                 </>,
               ],
             ],
@@ -456,7 +455,7 @@ function RemoveCyclesDialog({ au, onClose }: { au: Au; onClose: () => void }) {
           </Button>
           <Button
             variant="danger"
-            isDisabled={!why.trim()}
+            isDisabled={!why.trim() || !picked.length}
             onPress={() => {
               store.update((x) => {
                 const rec = x.au.find((a) => a.id === au.id)
@@ -467,7 +466,7 @@ function RemoveCyclesDialog({ au, onClose }: { au: Au; onClose: () => void }) {
               close()
             }}
           >
-            Remove
+            Remove {picked.length || ''} business cycle{picked.length === 1 ? '' : 's'}
           </Button>
         </>
       )}
@@ -559,7 +558,7 @@ export function AuDetail() {
   ) : (
     <InfoStack>
       <InfoTiles>
-        <InfoTile icon="file" label="Nomor Audit Universe" value={<DocNo value={au.nomor} />} sub={<StatusPill label={au.status} size="sm" />} />
+        <InfoTile icon="file" label="Nomor Audit Universe" value={<DocNo value={au.nomor} />} sub={<StatusPill label={au.status} size="sm" solid />} />
         <InfoTile icon="nv-universe" label="Tipe Audit Universe" value={au.type || '-'} sub="Audit population per type" />
         <InfoTile
           icon="check"
@@ -571,7 +570,7 @@ export function AuDetail() {
           icon="shield"
           label="Scope"
           value={`${au.cycles.length} business cycles`}
-          sub={`${scs.length} sub-cycles · ${bps.length} business processes`}
+          sub={`${scs.length} sub-cycles, ${bps.length} business processes`}
         />
       </InfoTiles>
       {au.inactiveReason ? (
@@ -607,7 +606,7 @@ export function AuDetail() {
               .map((b) => ({ id: b.id, name: b.name, owner: b.bpo || s.owner || '-', apps: b.apps.map((a) => n.asset(a)) })),
           })),
       }))}
-      empty={<Callout>Belum ada Business Cycle. Gunakan Add Business Cycle.</Callout>}
+      empty={<Callout>Belum ada Business Cycle.</Callout>}
       actions={
         edit && (
           <>
@@ -669,7 +668,7 @@ export function AuDetail() {
 
   return (
     <DetailPage
-      kicker={`Audit Universe · ${au.nomor}`}
+      kicker={au.nomor}
       title={au.name}
       statuses={[au.status, active]}
       meta={<MutedText>{au.nomor}</MutedText>}

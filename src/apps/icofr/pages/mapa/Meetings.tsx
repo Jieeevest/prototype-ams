@@ -145,7 +145,7 @@ export function MapaMeetings({ m }: { m: Mapa }) {
   }
   const qrMeeting = qr && meetingOf(m, qr)
   return (
-    <Section title={`Briefing and entrance meeting · ${m.nomor}`}>
+    <Section title={`Briefing and entrance meeting (${m.nomor})`}>
       <div className="grid grid-cols-[repeat(auto-fit,_minmax(300px,_1fr))] gap-4 font-sans">
         {card('briefing')}
         {card('entrance', milestoneStart(m, 'Entrance Meeting'))}
@@ -189,13 +189,13 @@ function MeetingDetails({ meeting }: { meeting: Meeting }) {
       {meeting.beritaAcara && (
         <blockquote className="flex flex-col gap-0.5 m-0 py-2 px-3 bg-canvas rounded-lg text-14 leading-[20px] text-ink">
           <span className="text-12 leading-[18px] text-gray-700">
-            Berita Acara{meeting.ataPjBa ? ` · ATA PJ ${n.user(meeting.ataPjBa)}` : ''}
+            Berita Acara{meeting.ataPjBa ? ` (ATA PJ ${n.user(meeting.ataPjBa)})` : ''}
           </span>
           {meeting.beritaAcara}
           {meeting.alasan && (
             <span className="text-12 leading-[18px] text-gray-700">
               Alasan Persetujuan: {meeting.alasan}
-              {meeting.sumberDok ? ` · ${meeting.sumberDok}` : ''}
+              {meeting.sumberDok ? ` (${meeting.sumberDok})` : ''}
             </span>
           )}
         </blockquote>
@@ -214,7 +214,7 @@ function MeetingDetails({ meeting }: { meeting: Meeting }) {
       )}
       {meeting.tanggapan && (
         <span className="text-12 leading-[18px] text-gray-700">
-          Tanggapan: {Object.entries(meeting.tanggapan).map(([bc, reply]) => `${n.bc(bc)} ${reply}`).join(' · ')}
+          Tanggapan: {Object.entries(meeting.tanggapan).map(([bc, reply]) => `${n.bc(bc)} ${reply}`).join('; ')}
         </span>
       )}
     </>
@@ -275,7 +275,7 @@ function MeetingForm({ m, kind, onDone }: { m: Mapa; kind: MeetingKind; onDone: 
   }
   return (
     <div className="flex flex-col gap-3 pt-2 border-t border-t-line">
-      <FormSection title="Jadwal & penanggung jawab" description="Tanggal pelaksanaan dan petugas yang mencatat.">
+      <FormSection title="Jadwal & penanggung jawab">
         <FormGrid>
           <FormField label="Tanggal" required>
             <TextField
@@ -298,7 +298,7 @@ function MeetingForm({ m, kind, onDone }: { m: Mapa; kind: MeetingKind; onDone: 
         </FormGrid>
       </FormSection>
       {kind !== 'briefing' && (
-        <FormSection title="Kehadiran" description="Peserta mencatat kehadiran lewat QR meeting.">
+        <FormSection title="Kehadiran">
           <div className="flex flex-col gap-3">
             <div className="flex items-center justify-between gap-3">
               <span className="text-14 leading-[20px] text-ink">{(form.attendees ?? []).length} checked in</span>

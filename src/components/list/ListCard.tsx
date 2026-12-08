@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Button as AriaButton, Link } from 'react-aria-components'
 import { cx } from '../../lib/cx'
 import { formatStamp } from '../../lib/format'
@@ -27,7 +27,6 @@ const ROW_LAYOUT =
   'grid grid-cols-[minmax(0,2.2fr)_minmax(0,2fr)_minmax(120px,.9fr)_auto] max-[900px]:grid-cols-[minmax(0,1fr)_auto] [grid-template-areas:"h_f_m_x"_"t_f_m_x"_"s_f_m_x"] max-[900px]:[grid-template-areas:"h_x"_"t_x"_"s_x"_"f_f"_"m_m"] items-center gap-x-6 gap-y-0.5 py-2.5 pr-4 pl-5 rounded-xl transform-none'
 
 export function ListCard<T>({
-  i,
   spec,
   row,
   F,
@@ -38,7 +37,6 @@ export function ListCard<T>({
   terms,
   onFilter,
 }: {
-  i: number
   spec: CardSpec
   row: T
   F: Fields<T>
@@ -67,10 +65,9 @@ export function ListCard<T>({
 
   return (
     <article
-      style={{ '--i': Math.min(i, 14) } as CSSProperties}
       className={cx(
-        'relative min-w-0 bg-white border shadow-card hover:shadow-pop transition-[border-color,box-shadow,transform] duration-200 ease-standard [animation-name:ams-rise-in-sm] [animation-duration:.32s] [animation-delay:calc(var(--i,0)*18ms)] [animation-fill-mode:both]',
-        rows ? ROW_LAYOUT : 'flex flex-col gap-2 pt-3 px-4 pb-1 rounded-2xl transform-none hover:[transform:translateY(-2px)]',
+        'relative min-w-0 bg-white border shadow-card transition-[border-color] duration-200 ease-standard',
+        rows ? ROW_LAYOUT : 'flex flex-col gap-2 pt-3 px-4 pb-1 rounded-lg',
         isMine ? 'border-brand-300' : 'border-line hover:border-brand-300 focus-within:border-brand-300',
         TONE_VARS[tone],
       )}
@@ -106,7 +103,7 @@ export function ListCard<T>({
                     )
                   }
                 >
-                  <StatusPill label={s.label} tone={s.tone} size="sm" />
+                  <StatusPill label={s.label} tone={s.tone} size="sm" solid />
                 </AriaButton>
               ))}
             </span>
@@ -129,7 +126,7 @@ export function ListCard<T>({
             href={href}
             className={({ isFocusVisible }) =>
               cx(
-                "text-inherit no-underline outline-none after:content-[''] after:absolute after:inset-0 after:z-1 after:rounded-2xl",
+                "text-inherit no-underline outline-none after:content-[''] after:absolute after:inset-0 after:z-1 after:rounded-lg",
                 isFocusVisible && 'after:shadow-[inset_0_0_0_2px_var(--color-brand-600)]',
               )
             }

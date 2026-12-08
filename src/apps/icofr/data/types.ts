@@ -705,6 +705,7 @@ export interface KkePopulasiRow {
   ref: string
   tanggal: string
   uraian: string
+  nilai?: number
 }
 
 export interface KkeSample {

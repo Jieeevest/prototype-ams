@@ -27,7 +27,7 @@ function rpmWaiting(d: Data): WaitingItem[] {
       ...d.ndpr
         .filter((n) => n.status === 'Approved' && n.dio && n.replied !== 'Ya')
         .map((n) =>
-          item(`ndpr:${n.id}`, 'NDPR', n.id, `${n.id} · ${n.triwulan ?? ''}`, 'Catat balasan auditee (NDTPR)', '/icofr/rpm/monitoring'),
+          item(`ndpr:${n.id}`, 'NDPR', n.id, `${n.id} (${n.triwulan ?? ''})`, 'Catat balasan auditee (NDTPR)', '/icofr/rpm/monitoring'),
         ),
       ...d.ndpr
       .filter(
@@ -53,7 +53,7 @@ export function Notifications() {
   const waiting: WaitingItem[] = [
     ...waitingOn(d).map(({ c, rec, step }) => {
       const last = rec.history?.[0]
-      const kind = rec.kind ? `${rec.kind}${rec.ctl ? ` · ${rec.ctl} ${controlName(rec.ctl)}` : ''}` : ''
+      const kind = rec.kind ? `${rec.kind}${rec.ctl ? `, ${rec.ctl} ${controlName(rec.ctl)}` : ''}` : ''
       return {
         id: `${c.coll}:${rec.id}`,
         docType: c.label,

@@ -148,7 +148,7 @@ export function ScopingDetail() {
               </>
             ),
           },
-          { label: 'Status', value: <StatusPill label={rec.status} /> },
+          { label: 'Status', value: <StatusPill label={rec.status} solid /> },
           {
             label: 'Tahun buku',
             value: <EditText edit={edit} label="Tahun buku" value={dr.get('tahun')} onChange={(v) => dr.set('tahun', v)} />,
@@ -251,7 +251,7 @@ export function ScopingDetail() {
     ) : (
       <InfoPopover
         label={`${list.length} ${column.toLowerCase()} di ${section}: lihat rincian`}
-        title={`${section} · ${column}`}
+        title={`${section}: ${column}`}
         placement="bottom end"
         trigger={tone ? <StatusPill label={String(list.length)} tone={tone} size="sm" /> : <span className="font-semibold text-brand-700 tabular-nums">{list.length}</span>}
       >
@@ -261,7 +261,7 @@ export function ScopingDetail() {
               <b className="text-14 leading-[20px] font-semibold">{o.id}</b>
               <span className="text-ink">{o.hasil || o.kriteria}</span>
               <span className="text-gray-700">
-                {o.berulang === 'Ya' ? 'Berulang dari tahun lalu · ' : ''}
+                {o.berulang === 'Ya' ? 'Berulang dari tahun lalu. ' : ''}
                 {o.tanggapan ? `Tanggapan Lini 2: ${o.akomodasi || 'belum dinilai'}` : 'Belum ditanggapi Lini 2'}
               </span>
             </li>
@@ -381,19 +381,19 @@ export function ScopingDetail() {
   )
   return (
     <DetailPage
-      kicker={`Evaluasi Ruang Lingkup ICoFR · ${rec.nomor}`}
+      kicker={rec.nomor}
       title={rec.name}
       statuses={[rec.status]}
       meta={
         <MutedText>
-          Tahun buku {rec.tahun} · {rec.obs.length} observasi
+          Tahun buku {rec.tahun}, {rec.obs.length} observasi
         </MutedText>
       }
       actions={edit && <SaveDraftButton dirty={dr.dirty} onSave={save} />}
     >
       <SteppedPage
         label="Scoping evaluation steps"
-        lock={editLock(d, 'scoping', edit, rec, 'The evaluation')}
+        lock={editLock(d, 'scoping', edit, rec, 'Evaluasi')}
         approval={<WorkflowPanel coll="scoping" rec={rec} title="Nota Dinas Hasil Evaluasi" checks={() => checksOf(rec)} />}
         steps={[
           {
@@ -439,7 +439,7 @@ export function ScopingDetail() {
                         ))}
                       </div>
                     ) : (
-                      <Callout>No observation in this section yet.{edit ? ' Use Add Observation.' : ''}</Callout>
+                      <Callout>No observation in this section yet.</Callout>
                     )}
                   </Section>
                 </>
@@ -539,7 +539,7 @@ function AddObservationDialog({ rec, section, onClose }: { rec: Scoping; section
       wide
       isDismissable={!form.kriteria && !form.hasil}
       onOpenChange={(open) => !open && onClose()}
-      title={`Add Observation · ${label}`}
+      title={`Add Observation (${label})`}
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>
@@ -616,7 +616,7 @@ function AnswerDialog({ rec, o, onClose }: { rec: Scoping; o: ScopingOb; onClose
     <Dialog
       isOpen
       onOpenChange={(open) => !open && onClose()}
-      title={`Catat tanggapan dari Lini 2 · ${o.id}`}
+      title={`Catat tanggapan dari Lini 2 (${o.id})`}
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>
@@ -746,7 +746,6 @@ export function ScopingList() {
   const answered = (rec: Scoping) => rec.obs.filter((o) => o.tanggapan).length
   return (
     <ListPage
-      kicker="1 · Planning"
       title="Scoping Evaluation (Evaluasi Ruang Lingkup ICoFR)"
       sub="SKAI's periodic review of the Lini 2 scoping worksheet (materiality, significant accounts, entities, processes and applications). It comes after the Audit Universe and is the basis of the PAT scope."
       actions={

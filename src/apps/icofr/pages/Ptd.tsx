@@ -101,37 +101,37 @@ const KOTAK_QUESTIONS: Array<{ k: Box; q: string; ref: string; rule: string }> =
     k: 'k1',
     q: 'Apakah defisiensi berhubungan langsung dengan pencapaian satu atau lebih asersi atas laporan keuangan?',
     ref: '',
-    rule: 'Ya: Kotak 2 · Tidak: Kotak 4',
+    rule: 'Ya: Kotak 2; Tidak: Kotak 4',
   },
   {
     k: 'k2',
     q: 'Apakah terdapat kemungkinan (likelihood) dari salah saji dihasilkan dari defisiensi (atau kombinasi defisiensi)?',
     ref: 'AS2201.64-65',
-    rule: 'Ya: Kotak 3 · Tidak: Kotak 4',
+    rule: 'Ya: Kotak 3; Tidak: Kotak 4',
   },
   {
     k: 'k3',
     q: 'Apakah terdapat kemungkinan magnitude dari potensi salah saji (dengan mempertimbangkan faktor-faktor material bagi laporan keuangan)?',
     ref: 'AS2201.66-67',
-    rule: 'Ya: Kotak 5 · Tidak: Kotak 4',
+    rule: 'Ya: Kotak 5; Tidak: Kotak 4',
   },
   {
     k: 'k5',
     q: 'Apakah terdapat pengendalian yang dapat beroperasi secara efektif pada tingkat ketepatan yang cukup untuk mencegah atau mendeteksi salah saji material laporan keuangan?',
     ref: 'AS2201.68',
-    rule: 'Ya: Kotak 4 · Tidak: kesimpulan MW',
+    rule: 'Ya: Kotak 4; Tidak: kesimpulan MW',
   },
   {
     k: 'k4',
     q: 'Apakah defisiensi (atau kombinasi defisiensi) cukup penting untuk mendapat perhatian dari yang bertanggung jawab atas pengawasan laporan keuangan perusahaan?',
     ref: 'AS2201.A11',
-    rule: 'Ya: Kotak 6 · Tidak: kesimpulan CD, Kotak 7 aktif',
+    rule: 'Ya: Kotak 6; Tidak: kesimpulan CD, Kotak 7 aktif',
   },
   {
     k: 'k6',
     q: 'Akankah individu yang berpengetahuan luas, kompeten dan objektif (seperti prudent official) menyimpulkan defisiensi (atau kombinasi defisiensi) sebagai material weakness?',
     ref: 'AS2201.18 & 70',
-    rule: 'Ya: kesimpulan MW · Tidak: kesimpulan SD, Kotak 7 aktif',
+    rule: 'Ya: kesimpulan MW; Tidak: kesimpulan SD, Kotak 7 aktif',
   },
   {
     k: 'k7',
@@ -360,7 +360,7 @@ export function KotakForm({
             off={!o}
             active={verdict.next === t.k}
             title={`[Kotak ${BOX_NO[t.k]}] ${t.q}`}
-            meta={`${t.ref || 'Tanpa rujukan AS'} · ${t.rule}`}
+            meta={`${t.ref || 'Tanpa rujukan AS'}. ${t.rule}`}
             rows={c}
           />
         )
@@ -402,6 +402,7 @@ export function PtdDetail() {
   const i = useDraft(r)
   const [a, o] = useState<string | null>(null)
   const [s, c] = useState<PtdDialog | null>(null)
+  const [fsliIds, setFsliIds] = useState<string[]>([])
   if (!r) return <NotFound what="PTD" back="/icofr/ptd" />
   const nm = names(t)
   const u = canSubmit(t, 'ptd', r)
@@ -452,7 +453,7 @@ export function PtdDetail() {
   const A = () => {
     const e = generateChecks(k(p.filter((e) => !e.kkptdRemoved)), outstandingKkpts(t, r.mapa).map((e) => e.id))
     if (e.errors.length)
-      return toast({ tone: 'err', title: 'Cannot generate KKPTD FSLI', message: e.errors.join(' · ') })
+      return toast({ tone: 'err', title: 'Cannot generate KKPTD FSLI', message: e.errors.join('; ') })
     const n = b.filter((e) => e.eligible && !h.some((t) => t.key === e.key))
     store.update((e) => {
       const t = e.ptd.find((e) => e.id === r.id)
@@ -507,7 +508,7 @@ export function PtdDetail() {
               />
             ),
           },
-          { label: 'Status', value: <StatusPill label={r.status} /> },
+          { label: 'Status', value: <StatusPill label={r.status} solid /> },
           { label: 'Nama MAPA', full: true, value: f?.name ?? '-' },
           { label: 'Ketua Tim Audit', full: true, value: ktaNames(t, f) },
           { label: 'Manajer Audit', full: true, value: f ? nm.user(f.ma) : '-' },
@@ -689,7 +690,7 @@ export function PtdDetail() {
           { id: 'amt', header: 'Eksposur', align: 'end', cell: (e) => rupiah(e.amount) },
           {
             id: 'rm',
-            header: '',
+            header: 'Aksi',
             cell: (e) => u && (
               <Button
                 size="sm"
@@ -739,7 +740,7 @@ export function PtdDetail() {
         return {
           key: e.id,
           icon: 'scale',
-          id: `KKPTD - ${e.id} · ${i}`,
+          id: `KKPTD - ${e.id} (${i})`,
           title: e.judul,
           href: `/icofr/kkpe/${e.id}`,
           tone: n.level === 'MW' || n.level === 'SD' ? 'bad' : undefined,
@@ -755,6 +756,21 @@ export function PtdDetail() {
       rowKey={(e) => e.key}
       rows={x}
       empty="No KKPTD Level FSLI yet. Use Generate KKPTD FSLI once every KKPE is Approved."
+      rowActions={
+        u
+          ? (e) => [
+              {
+                id: 'rm',
+                label: 'Remove KKPTD Level FSLI',
+                danger: true,
+                onAction: () => {
+                  setFsliIds([e.key])
+                  c('rmFsli')
+                },
+              },
+            ]
+          : undefined
+      }
       columns={[
         {
           id: 'no',
@@ -831,8 +847,8 @@ export function PtdDetail() {
   )
   return (
     <DetailPage
-      kicker={`PTD · ${r.nomor}`}
-      title={`${r.nomor} · ${f?.name ?? ''}`}
+      kicker={r.nomor}
+      title={`${r.nomor}: ${f?.name ?? ''}`}
       statuses={[r.status]}
       actions={u && <SaveDraftButton dirty={i.dirty} onSave={D} />}
     >
@@ -916,15 +932,6 @@ export function PtdDetail() {
                     <>
                       <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onPress={A}>
                         Generate KKPTD FSLI
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        icon={<Icon name="trash" size={16} />}
-                        isDisabled={!x.length}
-                        onPress={() => c('rmFsli')}
-                      >
-                        Remove KKPTD Level FSLI
                       </Button>
                     </>
                   )}
@@ -1011,7 +1018,7 @@ export function PtdDetail() {
       {s === 'gen' && <GenerateKkpeDialog d={t} p={r} onClose={() => c(null)} onDone={(e) => navigate(`/icofr/kkpe/${e}`)} />}
       {s === 'rm' && <RemoveKkpeDialog p={r} kkpes={p} tdOf={v} onClose={() => c(null)} />}
       {s === 'rmTd' && <RemoveKkptdDialog p={r} kkpes={y} proceedOf={g} onClose={() => c(null)} />}
-      {s === 'rmFsli' && <RemoveFsliDialog d={t} p={r} formed={x} onClose={() => c(null)} />}
+      {s === 'rmFsli' && <RemoveFsliDialog d={t} p={r} formed={x.filter((f) => fsliIds.includes(f.key))} onClose={() => c(null)} />}
       {s === 'lini2' && <Lini2Dialog d={t} p={r} onClose={() => c(null)} />}
       {s === 'koord' && <CoordinationDialog p={r} onClose={() => c(null)} />}
     </DetailPage>
@@ -1293,10 +1300,10 @@ function RemoveKkptdDialog({
 }
 
 function RemoveFsliDialog({ d, p, formed, onClose }: { d: Data; p: Ptd; formed: Formed[]; onClose: () => void }) {
-  const [picked, setPicked] = useState<string[]>([])
   const [reason, setReason] = useState('')
+  const picked = formed.map((f) => f.key)
   const remove = (close: () => void) => {
-    if (!picked.length || !reason.trim()) return fail('Pick a KKPTD FSLI and fill in Justifikasi Penghapusan.')
+    if (!picked.length || !reason.trim()) return fail('Justifikasi Penghapusan is required.')
     store.update((e) => {
       const ptd = e.ptd.find((x) => x.id === p.id)
       if (!ptd) return
@@ -1318,18 +1325,17 @@ function RemoveFsliDialog({ d, p, formed, onClose }: { d: Data; p: Ptd; formed: 
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>Cancel</Button>
-          <Button variant="danger" onPress={() => remove(close)}>Remove</Button>
+          <Button variant="danger" isDisabled={!picked.length} onPress={() => remove(close)}>Remove</Button>
         </>
       )}
     >
       <DataTable
-        label="Pilih KKPTD FSLI"
+        label="KKPTD FSLI yang dihapus"
         rowKey={(f) => f.key}
         rows={formed}
         columns={[
-          pickColumn<Formed>((f) => f.key, picked, setPicked),
           { id: 'no', header: 'KKPTD - FSLI ID', nowrap: true, isRowHeader: true, cell: (f) => f.no },
-          { id: 'fsli', header: 'Akun FSLI', cell: (f) => `${fsliName(d, f.g.fsli)} · ${f.g.dir}` },
+          { id: 'fsli', header: 'Akun FSLI', cell: (f) => `${fsliName(d, f.g.fsli)} (${f.g.dir})` },
         ]}
       />
       <TextField label="Justifikasi Penghapusan" isRequired rows={3} value={reason} onChange={setReason} />
@@ -1350,7 +1356,7 @@ function CoordinationDialog({ p, onClose }: { p: Ptd; onClose: () => void }) {
       const ptd = e.ptd.find((x) => x.id === p.id)
       if (!ptd) return
       ptd.koordinasi = [...ptd.koordinasi ?? [], { tanggal, lini1: lini1.trim(), lini2: lini2.trim(), lini3: lini3.trim(), kesepakatan, catatan: catatan.trim() }]
-      pushHistory(e, ptd, 'Koordinasi DoD', `${tanggal} · ${kesepakatan}`)
+      pushHistory(e, ptd, 'Koordinasi DoD', `${tanggal}, ${kesepakatan}`)
     })
     close()
   }
@@ -1406,7 +1412,7 @@ function Lini2Dialog({ d, p, onClose }: { d: Data; p: Ptd; onClose: () => void }
         label="Akun FSLI"
         isRequired
         size="md"
-        items={d.fsli.map((f) => ({ id: f.id, label: `${f.id} · ${f.name}` }))}
+        items={d.fsli.map((f) => ({ id: f.id, label: `${f.id}: ${f.name}` }))}
         value={fsli || null}
         onChange={(v) => setFsli(String(v ?? ''))}
       />
@@ -1465,7 +1471,7 @@ function CreatePtdButton() {
             label="MAPA"
             isRequired
             size="md"
-            items={mapas.map((m) => ({ id: m.id, label: `${m.nomor} · ${m.name} · ${m.status}` }))}
+            items={mapas.map((m) => ({ id: m.id, label: `${m.nomor}: ${m.name} (${m.status})` }))}
             value={mapa || null}
             onChange={(v) => setMapa(v == null ? '' : String(v))}
             description={mapas.length ? 'BRD 07 req 2: MAPA with status Closed.' : 'No MAPA is Closed yet.'}

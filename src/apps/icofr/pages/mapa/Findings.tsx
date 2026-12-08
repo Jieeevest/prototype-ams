@@ -1,9 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-aria-components'
-import { useNavigate } from 'react-router'
-import { ProposalNote } from '../../../../components/review/Annotations'
 import { Button } from '../../../../components/ui/Button'
-import { Checkbox } from '../../../../components/ui/Checkbox'
 import { DataTable } from '../../../../components/ui/DataTable'
 import { MutedText } from '../../../../components/ui/Detail'
 import { FormGrid, FormSection } from '../../../../components/ui/FormSection'
@@ -17,7 +14,7 @@ import { formatDate } from '../../../../lib/format'
 import { currentRole } from '../../../../lib/store'
 import { pushHistory } from '../../../../lib/workflow'
 import { useData } from '../../data'
-import type { Kkpt, Mapa, MapaMasukan } from '../../data/types'
+import type { Mapa, MapaMasukan } from '../../data/types'
 import { controlLineage } from '../../lookups'
 import { DONE_REMEDIATION } from '../../workflow'
 import { ChoiceSelect, StepDialog, nextId, reject, updateMapa } from './common'
@@ -160,7 +157,7 @@ export function MapaInputsSection({ m }: { m: Mapa }) {
         empty="No additional input yet."
         columns={[
           { id: 'id', header: 'Nomor', nowrap: true, isRowHeader: true, cell: (e) => e.id },
-          { id: 'tipe', header: 'Tipe', cell: (e) => `${e.tipe}${e.sub ? ` · ${e.sub}` : ''}` },
+          { id: 'tipe', header: 'Tipe', cell: (e) => `${e.tipe}${e.sub ? ` (${e.sub})` : ''}` },
           { id: 'ctl', header: 'Kontrol', nowrap: true, cell: (e) => e.ctl || '-' },
           { id: 'usul', header: 'Usulan', cell: (e) => e.usulan },
           {
@@ -192,7 +189,7 @@ export function MapaInputsSection({ m }: { m: Mapa }) {
           },
           {
             id: 'act',
-            header: '',
+            header: 'Aksi',
             cell: (e) =>
               ['KTA', 'ATA'].includes(role) && !e.respon ? (
                 <Button size="sm" variant="secondary" onPress={() => setDialog({ k: 'resp', id: e.id })}>
@@ -207,8 +204,7 @@ export function MapaInputsSection({ m }: { m: Mapa }) {
         ]}
       />
       <MutedText>
-        Lini 2 responds outside the system and the ATA records each answer with its source document; the confirmed ones feed the next
-        RCL update and the unconfirmed ones the next PAT.
+        The confirmed ones feed the next RCL update and the unconfirmed ones the next PAT.
       </MutedText>
       {dialog?.k === 'add' && <AddInputDialog m={m} onClose={() => setDialog(undefined)} />}
       {dialog?.k === 'resp' && <InputResponseDialog m={m} id={dialog.id} onClose={() => setDialog(undefined)} />}
@@ -288,13 +284,13 @@ function FindingsList({ items, filter }: { items: FindingRow[]; filter: ReactNod
                     </span>
                     <b className="text-14 leading-[20px] font-medium text-ink">{e.name}</b>
                     <span className="m-0 text-12 leading-[18px] text-gray-700">
-                      {e.sc} · {e.bp}
+                      {e.sc}, {e.bp}
                     </span>
                   </span>
                   <span className="flex max-[720px]:hidden flex-col min-w-0">
                     <span className="text-14 leading-[20px] text-ink">{e.auditee}</span>
                     <span className="m-0 text-12 leading-[18px] text-gray-700">
-                      {e.risiko} · {e.tipe} · {e.kkpa}
+                      {e.risiko}, {e.tipe}, {e.kkpa}
                     </span>
                   </span>
                   <span className="inline-flex text-gray-400 [transform:rotate(-90deg)]">
@@ -306,75 +302,24 @@ function FindingsList({ items, filter }: { items: FindingRow[]; filter: ReactNod
           </ul>
         </>
       ) : (
-        <p className="m-0 text-14 leading-[20px] text-gray-700">No audit finding on this MAPA yet.</p>
+        <p className="m-0 text-14 leading-[20px] text-gray-700">No outstanding finding from earlier audits on this scope.</p>
       )}
     </Section>
   )
 }
 
-interface ReportItem {
-  key: string
-  label: string
-  icon: string
-  nomor?: string
-  status?: string
-  stage?: string
-}
-
-function ReportCards({ items, onOpen }: { items: ReportItem[]; onOpen: (key: string) => void }) {
-  return (
-    <Section title="Laporan MAPA">
-      <ul className="grid grid-cols-[repeat(4,_minmax(0,_1fr))] min-[560.01px]:max-[1100px]:grid-cols-[repeat(2,_minmax(0,_1fr))] max-[560px]:grid-cols-[1fr] gap-3 m-0 p-0 list-none font-sans">
-        {items.map((e) => (
-          <li
-            key={e.key}
-            className={cx(
-              'flex flex-col items-start gap-1 min-w-0 p-4 rounded-xl border border-line',
-              !e.status ? 'border-dashed bg-transparent' : 'bg-white',
-            )}
-          >
-            <span
-              className={cx(
-                'grid place-items-center w-8 h-8 mb-2 rounded-lg',
-                e.status ? 'bg-brand-100 text-brand-600' : 'bg-canvas text-gray-500',
-              )}
-            >
-              <Icon name={e.icon} size={18} />
-            </span>
-            <b className="text-14 leading-[20px] font-medium text-ink">{e.label}</b>
-            <span className="font-sans text-12 leading-[18px] text-gray-700">{e.nomor ?? 'Not made yet'}</span>
-            <span className="flex items-center gap-2 min-h-6">
-              {e.status && <StatusPill label={e.status} size="sm" />}
-              {e.stage && <span className="m-0 text-12 leading-[18px] text-gray-700">{e.stage}</span>}
-            </span>
-            <span className="mt-auto pt-3">
-              <Button size="sm" variant="secondary" onPress={() => onOpen(e.key)}>
-                {e.status ? 'Open' : 'Generate'}
-              </Button>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <ProposalNote>
-        Reports are made in the LHA module, as the BRD describes; Generate leads there. The Generate buttons come from the UI Simulasi.
-      </ProposalNote>
-    </Section>
-  )
-}
-
-export function MapaFindingsSection({ m, kkpts = [] }: { m: Mapa; kkpts?: Kkpt[] }) {
+export function MapaFindingsSection({ m }: { m: Mapa }) {
   const d = useData()
-  const navigate = useNavigate()
-  const [showAll, setShowAll] = useState(false)
-  const open = kkpts.filter((t) => t.remediasi !== DONE_REMEDIATION && t.status !== 'Closed')
-  const shown = showAll ? kkpts : open
-  const lhas = d.lha.filter((l) => l.mapa === m.id)
-  const openReport = (type: string) => {
-    const found = lhas.find((l) => type === 'Rating' || l.tipe === type)
-    if (found) return navigate(`/icofr/lha/${found.id}`)
-    navigate(`/icofr/lha?mapa=${m.id}&tipe=${type === 'Rating' ? 'Year-End' : type}`)
-  }
-  const rows: FindingRow[] = shown.map((t) => {
+  const scope = new Set(m.scope)
+  const earlier = new Set(d.mapa.filter((x) => x.id !== m.id && x.start < m.start).map((x) => x.id))
+  const outstanding = d.kkpt.filter(
+    (t) =>
+      earlier.has(t.mapa) &&
+      t.remediasi !== DONE_REMEDIATION &&
+      t.status !== 'Closed' &&
+      scope.has(controlLineage(d, t.ctl).sc?.id ?? ''),
+  )
+  const rows: FindingRow[] = outstanding.map((t) => {
     const lineage = controlLineage(d, t.ctl)
     const kkpa = d.kkpa.find((k) => k.id === t.kkpa)
     return {
@@ -391,29 +336,10 @@ export function MapaFindingsSection({ m, kkpts = [] }: { m: Mapa; kkpts?: Kkpt[]
       berulang: t.berulang === 'Ya',
     }
   })
-  const report = (type: string, label: string, icon: string): ReportItem => {
-    const lha = lhas.find((l) => l.tipe === type)
-    return { key: type, label, icon, nomor: lha?.nomor, status: lha?.status, stage: lha?.tahap }
-  }
   return (
-    <>
-      <FindingsList
-        items={rows}
-        filter={
-          <Checkbox isSelected={showAll} onChange={setShowAll}>
-            Show all findings ({kkpts.length}), not only those Belum Memadai ({open.length})
-          </Checkbox>
-        }
-      />
-      <ReportCards
-        items={[
-          report('Interim', 'LHA Non-DCP Interim', 'clock'),
-          report('Year-End', 'LHA Non-DCP Year End', 'calendar'),
-          report('DCP', 'LHA DCP', 'shield'),
-          { key: 'Rating', label: 'Laporan Rating Audit', icon: 'nv-gauge' },
-        ]}
-        onOpen={openReport}
-      />
-    </>
+    <FindingsList
+      items={rows}
+      filter={<MutedText>Findings from earlier audits on this scope whose remediation is not complete (Belum Memadai), as input for planning.</MutedText>}
+    />
   )
 }

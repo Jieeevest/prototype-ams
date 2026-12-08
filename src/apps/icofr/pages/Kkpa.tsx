@@ -1,9 +1,9 @@
 import { Fragment, useId, useState } from 'react'
-import { Link } from 'react-aria-components'
+import { Link, type Key } from 'react-aria-components'
 import { Navigate, useParams } from 'react-router'
 import { store, useData, type Data } from '../data'
 import type { Kkpa, Kke } from '../data/types'
-import { fail, lockNote, pickColumn } from '../fieldwork'
+import { fail, lockNote } from '../fieldwork'
 import { activeOnly, controlOf, isEffective, isTester, kkesOf, mapaControlOf, workingPaperOf } from '../kke'
 import { isBlocked, kesiapan, liniDisagreement, toeBlockReason } from '../kesiapan'
 import { ControlKesiapan } from '../KesiapanBadge'
@@ -33,6 +33,8 @@ import { saveDraft, useDraft } from '../../../lib/draft'
 import { formatDate, nowStamp } from '../../../lib/format'
 import { collection, currentRole, currentUser } from '../../../lib/store'
 import { canSubmit, pushHistory, transition, type WfRecord } from '../../../lib/workflow'
+import { statusLabel } from '../../../lib/tones'
+import { seleksiOf } from '../seleksi'
 
 type KkpaRecord = Kkpa & WfRecord
 
@@ -46,7 +48,7 @@ interface EvidenceRow {
 function EvidenceList({ title, rows }: { title: string; rows: EvidenceRow[] }) {
   if (!rows.length) return null
   return (
-    <section className="flex flex-col gap-1 p-4 bg-white border border-line rounded-2xl font-sans">
+    <section className="flex flex-col gap-1 p-4 bg-white border border-line rounded-lg font-sans">
       <h2 className="m-0 pt-1 px-3 pb-2 text-14 leading-[24px] font-semibold text-ink">{title}</h2>
       {rows.map((row, i) => {
         const content = (
@@ -278,7 +280,7 @@ function ClockPanel({ d, k }: { d: Data; k: Kkpa }) {
   return (
     <section
       aria-label="Waktu Pengerjaan"
-      className="flex flex-col mb-4 p-1 rounded-2xl border border-line bg-white font-sans"
+      className="flex flex-col mb-4 p-1 rounded-lg border border-line bg-white font-sans"
     >
       <header
         className="flex flex-wrap items-center gap-2 min-h-13 px-4 rounded-xl border border-line bg-white shadow-card text-gray-700 cursor-pointer"
@@ -432,7 +434,7 @@ function ActivityMap({ clock, events }: { clock: Clock; events: ClockEvent[] }) 
     <div className="grid grid-cols-[minmax(0,_1fr)_minmax(200px,_260px)] max-[760px]:grid-cols-[1fr] gap-2">
       <div className="flex flex-col gap-2 min-w-0 p-3 rounded-xl border border-line overflow-x-auto">
         <span className="inline-flex items-center gap-1.5 text-12 leading-[18px] text-gray-700">
-          Aktivitas · {events.length} perubahan dalam {activeDays} hari
+          Aktivitas: {events.length} perubahan dalam {activeDays} hari
         </span>
         <div
           className="grid justify-start gap-[3px] text-10 leading-[12px] text-gray-700"
@@ -473,7 +475,7 @@ function ActivityMap({ clock, events }: { clock: Clock; events: ClockEvent[] }) 
           <span className="flex flex-col min-w-0">
             <b className="m-0 text-14 leading-[20px] font-semibold text-ink tabular-nums">{latest.user}</b>
             <span className="inline-flex items-center gap-1.5 text-12 leading-[18px] text-gray-700">
-              {latest.action} · {latest.rec}
+              {latest.action}, {latest.rec}
             </span>
             <span className="inline-flex items-center gap-1.5 text-12 leading-[18px] text-gray-700">
               {`${formatDate(dayKey(latest.t))}, ${new Date(latest.t).toTimeString().slice(0, 5)}`}
@@ -648,7 +650,7 @@ function ProgressSummary({ total, rows }: { total: number; rows: ProgressRow[] }
   )
 }
 
-type KkpaDialog = 'submit' | 'rm'
+type KkpaDialog = 'submit' | { rm: string[] }
 
 export function KkpaDetail() {
   const { id } = useParams()
@@ -656,6 +658,7 @@ export function KkpaDetail() {
   const k = collection<KkpaRecord>(d, 'kkpa').find((x) => x.id === id)
   const dr = useDraft(k)
   const [dialog, setDialog] = useState<KkpaDialog | null>(null)
+  const [picked, setPicked] = useState<Key[]>([])
   if (!k) return <NotFound what="KKPA" back="/icofr/kkpa" />
   const n = names(d)
   const role = currentRole(d)
@@ -706,7 +709,7 @@ export function KkpaDetail() {
       <FieldGrid
         fields={[
           { label: 'Nomor MAPA', value: mapa ? <DocLink href={`/icofr/mapa/${mapa.id}`}>{mapa.nomor}</DocLink> : k.mapa },
-          { label: 'Status KKPA', value: <StatusPill label={k.status} /> },
+          { label: 'Status KKPA', value: <StatusPill label={k.status} solid /> },
           { label: 'Nomor KKPA', value: k.nomor },
           { label: 'Nama KTA', value: ktaNames(d, mapa ?? k) },
           { label: 'Manajer Audit', value: manager },
@@ -767,18 +770,43 @@ export function KkpaDetail() {
   const finished = papers.filter((wp) => nextStepOf(d, k, wp).done).length
   const kkpts = d.kkpt.filter((t) => t.kkpa === k.id)
   const untested = papers.filter((wp) => !(dcp ? wp.toe : wp.tod) || (dcp ? wp.toe : wp.tod)?.status !== 'Approved')
+  const activeCtl = new Set(activeOnly(kkesOf(d, k.id)).map((e) => e.ctl))
   const paperTable = (
     <DataTable
       label="Working papers"
       rowKey={(wp) => wp.ctl}
       rows={papers}
       empty="No control in this KKPA yet."
+      searchText={(wp) => `${wp.no} ${wp.ctl} ${controlOf(d, wp.ctl)?.name ?? ''}`}
+      searchLabel="Search code or control name"
+      pageSize={25}
+      noun={['control', 'controls']}
+      selection={tester ? { selected: picked, onChange: setPicked } : undefined}
+      bulk={(keys) => (
+        <Button size="sm" variant="danger" icon={<Icon name="trash" size={16} />} onPress={() => setDialog({ rm: keys.map(String) })}>
+          Remove Control
+        </Button>
+      )}
+      rowActions={
+        tester
+          ? (wp) => [
+              {
+                id: 'rm',
+                label: 'Remove Control',
+                danger: true,
+                disabledReason: activeCtl.has(wp.ctl) ? 'Active KKE: cancel it first' : undefined,
+                onAction: () => setDialog({ rm: [wp.ctl] }),
+              },
+            ]
+          : undefined
+      }
       columns={[
-        { id: 'no', header: 'Working paper', nowrap: true, cell: (wp) => <span className="tabular-nums">{wp.no}</span> },
+        { id: 'no', header: 'Working paper', nowrap: true, sortValue: (wp) => wp.no, cell: (wp) => <span className="tabular-nums">{wp.no}</span> },
         {
           id: 'ctl',
           header: 'Kontrol',
           isRowHeader: true,
+          sortValue: (wp) => wp.ctl,
           cell: (wp) => (
             <span className="flex flex-col gap-0.5 min-w-0">
               <span className="flex items-center gap-2">
@@ -813,20 +841,20 @@ export function KkpaDetail() {
     icon: 'link',
     href: `/icofr/kke/${e.id}`,
     title: doc,
-    sub: `${e.id} · ${e.ctl}`,
+    sub: `${e.id}, ${e.ctl}`,
   })))
   const linked: EvidenceRow[] = [
     ...(mapa ? [{ icon: 'file', href: `/icofr/mapa/${mapa.id}`, title: mapa.nomor, sub: mapa.name }] : []),
     ...(d.meetings ?? []).filter((m) => m.mapa === k.mapa).map((m) => ({
       icon: 'users',
       href: `/icofr/meeting/${m.id}`,
-      title: `${m.id} · ${formatDate(m.tanggal)}`,
+      title: `${m.id} (${formatDate(m.tanggal)})`,
       sub: m.judul,
     })),
     ...kkpts.map((t) => ({
       icon: 'search',
       href: `/icofr/kkpt/${t.id}`,
-      title: `${t.nomor} · ${t.kategori}`,
+      title: `${t.nomor} (${t.kategori})`,
       sub: t.name,
     })),
     ...d.kkpe.filter((p) => (p.kkpts ?? []).some((tid) => d.kkpt.find((t) => t.id === tid)?.kkpa === k.id)).map((p) => ({
@@ -838,18 +866,18 @@ export function KkpaDetail() {
   ]
   const aside = (
     <>
-      <EvidenceList title={`Evidence · ${evidence.length} file${evidence.length === 1 ? '' : 's'}`} rows={evidence} />
+      <EvidenceList title={`Evidence (${evidence.length} file${evidence.length === 1 ? '' : 's'})`} rows={evidence} />
       <EvidenceList title="Linked records" rows={linked} />
     </>
   )
   const checklist = checklistRows(d, k)
   return (
     <DetailPage
-      kicker={`KKPA · ${k.nomor}`}
+      kicker={k.nomor}
       title={k.name}
       statuses={[k.status]}
       meta={<MutedText>
-        {stepDef ? `${stepDef.label ?? 'Approval'} · ` : ''}{k.tipePengujian} · {k.periode} · {papers.length} working papers · {finished} selesai{submitted ? ` · Submitted ${formatDate(submitted.at)}` : ''}
+        {stepDef ? `${stepDef.label ?? 'Approval'}, ` : ''}{k.tipePengujian}, {k.periode}, {papers.length} working papers, {finished} selesai{submitted ? `, Submitted ${formatDate(submitted.at)}` : ''}
       </MutedText>}
       actions={<>
         {edit && (
@@ -875,19 +903,7 @@ export function KkpaDetail() {
             content: (
               <>
                 <Section title="Kertas Kerja Pelaksanaan Audit Information">{review}{infoFields}</Section>
-                <Section
-                  title="Ruang lingkup"
-                  actions={tester && (
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      icon={<Icon name="trash" size={16} />}
-                      onPress={() => k.controls.length ? setDialog('rm') : fail('No control in this KKPA yet.')}
-                    >
-                      Remove Control
-                    </Button>
-                  )}
-                >
+                <Section title="Ruang lingkup">
                   <p className="m-0 text-14 leading-[20px] text-gray-700">
                     {k.controls.length} kontrol In Scope dari MAPA, {keyCount} key control. Setiap kontrol punya satu working paper.
                   </p>
@@ -909,6 +925,12 @@ export function KkpaDetail() {
                     ? 'KKPA DCP: setiap working paper hanya berisi pengujian ToE (disclosure control).'
                     : 'Satu working paper per kontrol. ToD dikerjakan setelah kontrol siap uji; ToE terbuka otomatis setelah ToD disetujui dan efektif.'}
                 </p>
+                {!papers.length && !dcp && seleksiOf(d, k.mapa)?.status !== 'Approved' && (
+                  <Callout tone="warn">
+                    Working papers muncul setelah seleksi kontrol Lini 3 {seleksiOf(d, k.mapa)?.nomor ?? ''} disetujui. Status seleksi saat ini:{' '}
+                    <b>{statusLabel(seleksiOf(d, k.mapa)?.status ?? 'Belum dibuat')}</b>. <DocLink href="/icofr/kesiapan">Buka Kesiapan Uji</DocLink>
+                  </Callout>
+                )}
                 {!k.ktaReview && <Callout tone="warn">Working papers can be worked on once the KTA finishes the opening review.</Callout>}
                 {paperTable}
               </Section>
@@ -936,7 +958,7 @@ export function KkpaDetail() {
                     rows={kkpts.map((t): LinkRow => ({
                       key: t.id,
                       icon: 'nv-finding',
-                      id: `${t.nomor} · ${t.ctl}`,
+                      id: `${t.nomor} (${t.ctl})`,
                       title: t.name,
                       href: `/icofr/kkpt/${t.id}`,
                       side: <StatusPill label={t.status} size="sm" />,
@@ -944,7 +966,7 @@ export function KkpaDetail() {
                   />
                 </Section>
                 {untested.length > 0 && (
-                  <Section title={`Belum selesai diuji · ${untested.length}`}>
+                  <Section title={`Belum selesai diuji (${untested.length})`}>
                     <p className="m-0 text-14 leading-[20px] text-ink">{untested.map((wp) => wp.ctl).join(', ')}</p>
                     <Callout tone="warn">
                       SR 500 butir 10: kontrol yang belum diuji Lini 3 sampai akhir periode pelaporan dinyatakan Tidak Efektif dan dihitung tingkat defisiensinya di PTD.
@@ -976,7 +998,16 @@ export function KkpaDetail() {
         ]}
       />
       {dialog === 'submit' && <SubmitDialog k={k} rows={checklist} onClose={() => setDialog(null)} />}
-      {dialog === 'rm' && <RemoveControlDialog k={k} onClose={() => setDialog(null)} />}
+      {typeof dialog === 'object' && dialog && (
+        <RemoveControlDialog
+          k={k}
+          ids={dialog.rm}
+          onClose={(done) => {
+            if (done) setPicked([])
+            setDialog(null)
+          }}
+        />
+      )}
     </DetailPage>
   )
 }
@@ -1043,7 +1074,7 @@ function SubmitDialog({ k, rows, onClose }: { k: Kkpa; rows: ChecklistRow[]; onC
     const result = transition('kkpa', k.id, 'submit', note.trim())
     toast({
       tone: 'ok',
-      title: `Submitted · ${k.nomor}`,
+      title: `Submitted: ${k.nomor}`,
       message: `Status: ${result.status}.${result.next ? ` Next: ${result.next}.` : ''}`,
     })
     onClose()
@@ -1071,15 +1102,13 @@ function SubmitDialog({ k, rows, onClose }: { k: Kkpa; rows: ChecklistRow[]; onC
   )
 }
 
-function RemoveControlDialog({ k, onClose }: { k: Kkpa; onClose: () => void }) {
+function RemoveControlDialog({ k, ids, onClose }: { k: Kkpa; ids: string[]; onClose: (done?: boolean) => void }) {
   const d = useData()
-  const [picked, setPicked] = useState<string[]>([])
   const [reason, setReason] = useState('')
-  const remove = (close: () => void) => {
-    if (!picked.length) return fail('Pick at least one control.')
+  const active = new Set(activeOnly(kkesOf(d, k.id)).filter((e) => ids.includes(e.ctl)).map((e) => e.ctl))
+  const picked = ids.filter((c) => !active.has(c))
+  const remove = () => {
     if (!reason.trim()) return fail('Justifikasi is required.')
-    const active = activeOnly(kkesOf(d, k.id)).filter((e) => picked.includes(e.ctl))
-    if (active.length) return fail(`Cannot remove: active KKE remain (${active.map((e) => e.id).join(', ')}). Cancel them first.`)
     store.update((data) => {
       const rec = data.kkpa.find((x) => x.id === k.id)!
       rec.controls = rec.controls.filter((c) => !picked.includes(c))
@@ -1087,7 +1116,7 @@ function RemoveControlDialog({ k, onClose }: { k: Kkpa; onClose: () => void }) {
       pushHistory(data, rec, `Remove Control ${picked.join(', ')}`, reason.trim())
     })
     toast({ tone: 'ok', message: `Removed ${picked.join(', ')}.` })
-    close()
+    onClose(true)
   }
   return (
     <Dialog
@@ -1098,18 +1127,26 @@ function RemoveControlDialog({ k, onClose }: { k: Kkpa; onClose: () => void }) {
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>Cancel</Button>
-          <Button variant="danger" onPress={() => remove(close)}>Remove</Button>
+          <Button variant="danger" isDisabled={!picked.length} onPress={remove}>
+            Remove {picked.length} control{picked.length === 1 ? '' : 's'}
+          </Button>
         </>
       )}
     >
+      {active.size > 0 && (
+        <Callout tone="warn">
+          Skipped, active KKE remain: {[...active].join(', ')}. Cancel the KKE first.
+        </Callout>
+      )}
       <DataTable
-        label="Pilih kontrol"
-        rowKey={(r) => r.c}
-        rows={k.controls.map((c) => ({ c }))}
+        label="Kontrol yang dihapus"
+        rowKey={(c) => c}
+        rows={picked}
+        pageSize={10}
+        noun={['control', 'controls']}
         columns={[
-          pickColumn<{ c: string }>((r) => r.c, picked, setPicked),
-          { id: 'no', header: 'Nama Kontrol', nowrap: true, isRowHeader: true, cell: (r) => r.c },
-          { id: 'desc', header: 'Deskripsi Kontrol', cell: (r) => controlOf(d, r.c)?.name ?? r.c },
+          { id: 'no', header: 'Kode', nowrap: true, isRowHeader: true, cell: (c) => c },
+          { id: 'desc', header: 'Deskripsi Kontrol', cell: (c) => controlOf(d, c)?.name ?? c },
         ]}
       />
       <TextField label="Justifikasi" isRequired rows={3} value={reason} onChange={setReason} />

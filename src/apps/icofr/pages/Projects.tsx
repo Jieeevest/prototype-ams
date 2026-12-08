@@ -56,14 +56,14 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
     <article
       aria-label={project.name}
       className={cx(
-        'relative flex flex-col bg-white rounded-2xl border font-sans text-ink transition-[border-color,box-shadow] duration-200 shadow-card hover:shadow-pop has-[a:focus-visible]:shadow-focus',
+        'relative flex flex-col bg-white rounded-lg border font-sans text-ink transition-[border-color] duration-150 has-[a:focus-visible]:shadow-focus',
         'border-line hover:border-gray-400',
       )}
     >
       <div className="flex flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-3">
           <span className="min-w-0 text-12 leading-[18px] font-medium tracking-[.04em] uppercase text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">
-            {project.kind} · {source}
+            {project.kind}, {source}
           </span>
           <span className="flex items-center gap-1.5 shrink-0">
             {active && <Tag label="Aktif" tone="blue" size="sm" />}
@@ -73,12 +73,12 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
         <div className="flex flex-col gap-0.5 min-w-0">
           <Link
             href={mapa ? `/icofr/mapa/${mapa.id}` : project.pat ? `/icofr/pat/${project.pat}` : '/icofr/projects'}
-            className="text-18 leading-[26px] font-semibold text-ink no-underline outline-none after:content-[''] after:absolute after:inset-0 after:z-1 after:rounded-2xl"
+            className="text-18 leading-[26px] font-semibold text-ink no-underline outline-none after:content-[''] after:absolute after:inset-0 after:z-1 after:rounded-lg"
           >
             {project.name}
           </Link>
           <span className="text-12 leading-[18px] text-gray-700 overflow-hidden text-ellipsis whitespace-nowrap">
-            {project.dasar ? `${project.dasar.nomor} · ${project.dasar.pemohon}` : (mapa?.nomor ?? project.nomor)}
+            {project.dasar ? `${project.dasar.nomor} (${project.dasar.pemohon})` : (mapa?.nomor ?? project.nomor)}
           </span>
         </div>
         <div className="flex flex-col gap-1.5">
@@ -109,7 +109,7 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
           <dd className="m-0">
             {mapa ? (
               <>
-                {formatDate(mapa.start)} – {formatDate(mapa.end)} <span className="text-gray-700 tabular-nums">· {closed ? 'selesai' : `${pct}% waktu berjalan`}</span>
+                {formatDate(mapa.start)} – {formatDate(mapa.end)} <span className="text-gray-700 tabular-nums">({closed ? 'selesai' : `${pct}% waktu berjalan`})</span>
               </>
             ) : (
               '-'
@@ -182,7 +182,7 @@ export function Projects() {
   const dirty = (Object.keys(defaults) as Array<keyof typeof defaults>).some((k) => f[k] !== defaults[k])
   return (
     <ListPage
-      title="EWP · Projects"
+      title="EWP Projects"
       sub="Satu project, satu MAPA. Project dibuat dari PAT atau sebagai penugasan Non-PAT."
       actions={
         <Button icon={<Icon name="plus" size={20} />} onPress={start}>
@@ -191,7 +191,7 @@ export function Projects() {
       }
     >
       <div className="flex flex-col gap-6">
-        <div role="search" aria-label="Filter projects" className="flex flex-col gap-3 p-4 rounded-2xl border border-line bg-white font-sans">
+        <div role="search" aria-label="Filter projects" className="flex flex-col gap-3 p-4 rounded-lg border border-line bg-white font-sans">
           <div className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3 items-end">
             <Select
               label="Tahun Project"
@@ -241,7 +241,7 @@ export function Projects() {
             ))}
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-3 py-12 rounded-2xl border border-dashed border-line-strong text-center font-sans">
+          <div className="flex flex-col items-center gap-3 py-12 rounded-lg border border-dashed border-line-strong text-center font-sans">
             <span className="text-14 leading-[20px] text-ink">No project matches these filters.</span>
             <Button size="sm" variant="secondary" onPress={() => setF(defaults)}>
               Reset filters
