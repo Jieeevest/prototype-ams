@@ -8,6 +8,7 @@ export interface StoreConfig {
   seed: BaseData
   config: string[]
   defaultRole: string
+  migrate?: (data: BaseData) => void
 }
 
 export interface Store<T extends BaseData = BaseData> {
@@ -29,11 +30,12 @@ function configured() {
 }
 
 function merge(saved: Record<string, unknown>): BaseData {
-  const { seed, config } = configured()
+  const { seed, config, migrate } = configured()
   const source = seed as unknown as Record<string, unknown>
   const out: Record<string, unknown> = { ...saved }
   for (const key of config) out[key] = clone(source[key])
   for (const key of Object.keys(source)) if (!(key in out)) out[key] = clone(source[key])
+  migrate?.(out as unknown as BaseData)
   return out as unknown as BaseData
 }
 

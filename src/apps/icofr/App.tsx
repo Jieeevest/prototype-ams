@@ -18,6 +18,7 @@ import { AuDetail, AuList } from './pages/AuditUniverse'
 import { Dashboard } from './pages/Dashboard'
 import { Inbox } from './pages/Inbox'
 import { KkeDetail } from './pages/Kke'
+import { SampleDetail } from './pages/kke/SampleDetail'
 import { KkpaDetail, KkpaList } from './pages/Kkpa'
 import { KkpeDetail } from './pages/Kkpe'
 import { KkptDetail, KkptList } from './pages/Kkpt'
@@ -94,6 +95,7 @@ export function App() {
           <Route path="kkpa" element={<KkpaList />} />
           <Route path="kkpa/:id" element={<KkpaDetail />} />
           <Route path="kke/:id" element={<KkeDetail />} />
+          <Route path="kke/:id/sampel/:scope/:ref" element={<SampleDetail />} />
           <Route path="kkpt" element={<KkptList />} />
           <Route path="kkpt/:id" element={<KkptDetail />} />
           <Route path="ptd" element={<PtdList />} />

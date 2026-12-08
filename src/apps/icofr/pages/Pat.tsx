@@ -54,7 +54,6 @@ import { ManningDialog, ManningOverview, manningCurrent } from './pat/manning'
 import {
   NOTE,
   PAT_TYPES,
-  duplicatesInOtherPats,
   mapaCovered,
   projectsOf,
   removalsOf,
@@ -67,24 +66,23 @@ const NO_MANNING = 'After the manning analysis'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 const UPLOADED_PAT = {
-  name: 'PAT ICoFR Tahun 2028',
+  name: 'PAT ICoFR Tahun 2029',
   tipe: 'ICoFR',
-  periode: '2028',
+  periode: '2029',
   metode: 'Onsite dan offsite',
-  latar: 'Audit intern atas efektivitas pengendalian internal pelaporan keuangan tahun buku 2028.',
+  latar: 'Audit intern atas efektivitas pengendalian internal pelaporan keuangan tahun buku 2029.',
   sumber: 'Template PAT terunggah.',
   stakeholders: 'Direksi, Komite Audit, Lini 2 ICoFR',
   weights: { eff: 60, risk: 40 },
   scope: ['KR-01', 'KR-02', 'KA-01'],
 }
 
-function addPat(d: Data, fields: Pick<Pat, 'name' | 'tipe' | 'periode'> & Partial<Pat>, action: string, note = '') {
-  const no = String(d.pat.length + 1).padStart(2, '0')
-  const id = `PAT-${fields.periode}-${no}`
+function addPat(fields: Pick<Pat, 'name' | 'tipe' | 'periode'> & Partial<Pat>, action: string, note = '') {
+  const id = `PAT-${fields.periode}-01`
   store.update((x) => {
     const rec: Pat = {
       id,
-      nomor: `PAT/${fields.periode}/ICOFR/0${no}`,
+      nomor: `PAT/${fields.periode}/ICOFR/001`,
       latar: '',
       sumber: '',
       stakeholders: '',
@@ -118,7 +116,8 @@ function CreatePatDialog({ onClose }: { onClose: () => void }) {
   const navigate = useNavigate()
   const d = useData()
   const [name, setName] = useState('')
-  const [periode, setPeriode] = useState('2027')
+  const [periode, setPeriode] = useState(() => String(Math.max(...d.pat.map((p) => +p.periode)) + 1))
+  const existing = d.pat.find((p) => p.periode === periode.trim())
   const [tipe, setTipe] = useState('ICoFR')
   return (
     <Dialog
@@ -132,9 +131,9 @@ function CreatePatDialog({ onClose }: { onClose: () => void }) {
             Cancel
           </Button>
           <Button
-            isDisabled={!name.trim() || !periode.trim()}
+            isDisabled={!name.trim() || !periode.trim() || !!existing}
             onPress={() => {
-              const id = addPat(d, { name: name.trim(), tipe: tipe || 'ICoFR', periode: periode.trim() }, 'Create')
+              const id = addPat({ name: name.trim(), tipe: tipe || 'ICoFR', periode: periode.trim() }, 'Create')
               close()
               navigate(`/icofr/pat/${id}`)
             }}
@@ -146,7 +145,14 @@ function CreatePatDialog({ onClose }: { onClose: () => void }) {
     >
       <TextField label="Nama PAT" isRequired size="md" value={name} onChange={setName} />
       <div className="grid grid-cols-[1fr_1fr] gap-3">
-        <TextField label="Periode" isRequired size="md" value={periode} onChange={setPeriode} />
+        <TextField
+          label="Periode"
+          isRequired
+          size="md"
+          value={periode}
+          onChange={setPeriode}
+          errorMessage={existing ? `PAT periode ${existing.periode} sudah ada: ${existing.nomor}.` : undefined}
+        />
         <Select
           label="Tipe PAT"
           size="md"
@@ -167,7 +173,9 @@ function PatUploadDialog({ onClose }: { onClose: () => void }) {
       kind="pat"
       onClose={onClose}
       onUpload={() => {
-        const id = addPat(d, { ...UPLOADED_PAT, scope: [...UPLOADED_PAT.scope] }, 'Upload New PAT', 'PAT_ICoFR_2028.xlsx')
+        const existing = d.pat.find((p) => p.periode === UPLOADED_PAT.periode)
+        if (existing) return toast({ tone: 'err', message: `PAT periode ${existing.periode} sudah ada: ${existing.nomor}.` })
+        const id = addPat({ ...UPLOADED_PAT, scope: [...UPLOADED_PAT.scope] }, 'Upload New PAT', 'PAT_ICoFR_2029.xlsx')
         toast({ tone: 'ok', title: 'Upload saved', message: 'A new PAT was created with status New.' })
         navigate(`/icofr/pat/${id}`)
       }}
@@ -303,9 +311,6 @@ function submitChecks(d: Data, pat: Pat): SubmitCheck {
   const auCycles = d.au.filter((a) => a.status === 'Approved' && a.active === 'Aktif')
   const notInAu = pat.scope.filter((id) => !auCycles.some((a) => a.cycles.includes(d.subCycles.find((s) => s.id === id)?.bc ?? '')))
   if (notInAu.length) warnings.push(`Not in an Approved, active Audit Universe: ${notInAu.join(', ')}. Check the AU against Master Data.`)
-  const duplicates = duplicatesInOtherPats(d, pat, pat.scope)
-  if (duplicates.length)
-    warnings.push(`Also planned in another PAT of this period: ${duplicates.map(([sc, nomor]) => `${sc} (${nomor})`).join(', ')}.`)
   const scoping = (d.scoping ?? []).find((s) => s.id === pat.scoping)
   if (!scoping) warnings.push('No scoping evaluation is referenced.')
   else if (pat.periode && scopingStale(pat.periode, scoping.tahun))

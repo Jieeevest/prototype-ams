@@ -24,7 +24,7 @@ import { WorkflowPanel } from '../../../components/workflow/WorkflowPanel'
 import { saveDraft, useDraft } from '../../../lib/draft'
 import { collection } from '../../../lib/store'
 import { canSubmit, missingFields, type WfRecord } from '../../../lib/workflow'
-import { ASSERTION_LABELS, HOMOGENEITY_ITEMS, KEY_OPTIONS, NATURE_LABELS, TYPE_LABELS, applyDraft, attributesOf, coverageWarnings, frequencyLabel, gateChecks, isAutomated, locationOptions, needsValidation, nodinBlock, periodResult, reuseTodSamples, samplePlan, sampleStats, sampleTotals, sopLabel, testerOptions } from './kke/calc'
+import { ASSERTION_LABELS, HOMOGENEITY_ITEMS, KEY_OPTIONS, NATURE_LABELS, TYPE_LABELS, applyDraft, attributesOf, coverageWarnings, frequencyLabel, gateChecks, isAutomated, locationOptions, needsValidation, nodinBlock, periodResult, reuseTodSamples, samplePlan, samplesMissingEvidence, sampleStats, sampleTotals, sopLabel, testerOptions } from './kke/calc'
 import type { Ctl, KkeCtx, SelectOptions } from './kke/calc'
 import { AddAttributeDialog, CancelDialog, CreateKkptDialog, RegisterLocationDialog } from './kke/dialogs'
 import { AllocationPanel, Collapsible, DcpPanel, DesignChecks, FollowUpPanel, LiniPanel, LocationResults, PopulationKpis, PopulationPanel, PreparationPanel, RcmComparison, RemediationPanel, ReviewPanel, SampleCountPanel, SampleTable, ScenarioPanel, TestOfOnePanel, UploadedPopulation } from './kke/panels'
@@ -202,6 +202,8 @@ export function KkeDetail() {
     const s = missingFields(r, o)
     if (m && r.keyControl !== 'Tidak' && !r.rem && r.hasil === 'Belum Diuji')
       s.push('Pengujian ToD (poin penilaian dan sampel)')
+    const ev = samplesMissingEvidence(r, m ? ['tod'] : ['int', 'ye']).length
+    if (ev) s.push(`Alasan dan bukti atribut Tidak sesuai (${ev} sampel)`)
     const c = attributesOf(r, f).map((e) => e.id)
     const l = sampleTotals(r, f)
     const u = r.samples?.length ? sampleStats(r.samples, c, 'ye').diuji : +(r.ye?.sampel ?? 0)
@@ -398,6 +400,8 @@ export function KkeDetail() {
     const sampleMiss = r.rem
       ? missingFields(r, [['rem.status', 'Status remediasi'], ['rem.bukti', 'Bukti remediasi'], ['rem.kesimpulan', 'Kesimpulan pengujian remediasi']])
       : (r.samples ?? []).some((x) => x.scope === 'tod') ? [] : ['Data sampel ToD']
+    const todEvidence = samplesMissingEvidence(r, ['tod']).length
+    if (todEvidence) sampleMiss.push(`Alasan dan bukti atribut Tidak sesuai di ${todEvidence} sampel`)
     const conclMiss = [
       r.hasil === 'Belum Diuji' && !m && 'Kesimpulan ToD (dari poin penilaian dan sampel)',
       !!liniDisagreement(t, mapaId, r.ctl, r.hasil) && !String(r.notulen ?? '').trim() && 'Notulen kesepakatan dengan Lini 2 (langkah Persiapan)',
@@ -755,7 +759,11 @@ export function KkeDetail() {
       n.diambil < e.rencana && `Sampel diambil ${n.diambil} dari ${e.rencana}`,
       !(r.lokasi ?? []).length && 'Lokasi pengambilan sampel',
     ].filter(Boolean) as string[]
-    const testMiss = n.sampel < e.rencana ? [`Sampel diuji ${n.sampel} dari ${e.rencana}`] : []
+    const toeEvidence = samplesMissingEvidence(r, ['int', 'ye']).length
+    const testMiss = [
+      ...(n.sampel < e.rencana ? [`Sampel diuji ${n.sampel} dari ${e.rencana}`] : []),
+      ...(toeEvidence ? [`Alasan dan bukti atribut Tidak sesuai di ${toeEvidence} sampel`] : []),
+    ]
     const oe = (r.lokasi ?? []).map((e) => e.divisi).filter((e, t, n) => n.indexOf(e) === t)
     const se = (e: string) => (r.samples ?? []).some((t) => t.scope === e && !oe.includes(t.lokasi ?? ''))
     const ue = (e: 'int' | 'ye') => {

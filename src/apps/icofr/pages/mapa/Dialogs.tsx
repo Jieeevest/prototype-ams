@@ -1114,7 +1114,7 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
       </StepDialog>
     )
   }
-  const taken = new Set(pat ? d.mapa.filter((x) => x.pat === m.pat).flatMap((x) => x.scope) : m.scope)
+  const taken = new Set([...m.scope, ...siblings.flatMap((x) => x.scope)])
   const subCycles = (pat ? pat.scope : auSubCycleIds(d)).filter((id) => !taken.has(id)).map((id) => md.sc(id)).filter((s) => !!s)
   return (
     <StepDialog

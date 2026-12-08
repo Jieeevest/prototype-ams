@@ -44704,7 +44704,8 @@
    ],
    "projects": [
     "PRJ-2027-INT",
-    "PRJ-2027-YE"
+    "PRJ-2027-YE",
+    "PRJ-2027-DCP"
    ],
    "scoping": "ERL-2026-001",
    "jamPerFte": 1680,
@@ -44765,52 +44766,6 @@
     },
     {
      "at": "2026-11-10 09:00",
-     "role": "TLASQ",
-     "user": "Dimas Prasetyo",
-     "action": "Submit for Approval",
-     "note": ""
-    }
-   ]
-  },
-  {
-   "id": "PAT-2027-02",
-   "nomor": "PAT/2027/ICOFR/002",
-   "name": "PAT ICoFR DCP Tahun 2027",
-   "tipe": "ICoFR",
-   "periode": "2027",
-   "latar": "Pengujian Disclosure Control and Procedure atas laporan keuangan kuartalan dan tahunan.",
-   "sumber": "Audit Universe ICoFR DCP 2027.",
-   "stakeholders": "Komite Audit, Divisi Akuntansi Keuangan",
-   "metode": "Offsite",
-   "ma": "U03",
-   "kta": "U02",
-   "start": "2027-03-01",
-   "end": "2027-12-17",
-   "weights": {
-    "eff": 50,
-    "risk": 50
-   },
-   "scope": [
-    "KA-01"
-   ],
-   "projects": [
-    "PRJ-2027-DCP"
-   ],
-   "manning": null,
-   "scoping": "ERL-2026-001",
-   "jamPerFte": 1680,
-   "status": "Validated by ASQ",
-   "step": 1,
-   "history": [
-    {
-     "at": "2026-11-29 10:30",
-     "role": "KDASQ",
-     "user": "Ratna Wulandari",
-     "action": "Approve (Validasi Kepala Divisi ASQ)",
-     "note": ""
-    },
-    {
-     "at": "2026-11-28 15:00",
      "role": "TLASQ",
      "user": "Dimas Prasetyo",
      "action": "Submit for Approval",
@@ -45059,7 +45014,7 @@
   {
    "id": "PRJ-2027-DCP",
    "nomor": "PRJ/2027/ICOFR/DCP",
-   "pat": "PAT-2027-02",
+   "pat": "PAT-2027-01",
    "kind": "DCP",
    "tahun": "2027",
    "name": "ICoFR DCP 2027"
@@ -48371,7 +48326,7 @@
   {
    "id": "MAPA-2027-003",
    "nomor": "MAPA/2027/ICOFR/003",
-   "pat": "PAT-2027-02",
+   "pat": "PAT-2027-01",
    "name": "ICoFR DCP 2027",
    "kind": "MAPA Awal",
    "version": 1,

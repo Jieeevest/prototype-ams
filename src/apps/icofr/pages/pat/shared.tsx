@@ -33,19 +33,8 @@ export const scopingStale = (periode: string, tahun: string | number) => +period
 
 export const mapaCovered = (d: Data, pat: Pat) => new Set(projectsOf(d, pat).flatMap((m) => m.scope))
 
-export const mapaOfOtherPats = (d: Data, pat: Pat, kind: string) => {
-  const out = new Map<string, string>()
-  const ofKind = new Set(d.projects.filter((p) => p.kind === kind).map((p) => p.id))
-  for (const m of d.mapa) if (m.pat !== pat.id && ofKind.has(m.project)) for (const sc of m.scope) out.set(sc, m.nomor)
-  return out
-}
-
 export const isItgcProcess = (d: Data, bpId: string) => {
   const sc = d.subCycles.find((s) => s.id === d.businessProcesses.find((b) => b.id === bpId)?.sc)
   return !!sc && d.au.some((a) => a.type.endsWith(' - ITGC') && a.cycles.includes(sc.bc))
 }
 
-export const duplicatesInOtherPats = (d: Data, pat: Pat, scope: string[]) => {
-  const others = d.pat.filter((p) => p.id !== pat.id && p.periode === pat.periode)
-  return scope.flatMap((sc) => others.filter((p) => p.scope.includes(sc)).map((p) => [sc, p.nomor] as [string, string]))
-}

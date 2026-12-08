@@ -3,9 +3,9 @@ import { Button as AriaButton, Label, Radio, RadioGroup } from 'react-aria-compo
 import { Button } from '../../../../components/ui/Button'
 import { DataTable, NameCode, PickTable } from '../../../../components/ui/DataTable'
 import { DateField, type DateRangeValue } from '../../../../components/ui/DateRangeField'
-import { MutedText } from '../../../../components/ui/Detail'
 import { Dialog } from '../../../../components/ui/Dialog'
 import { FormField, FormGrid, LockedValue } from '../../../../components/ui/FormSection'
+import { FieldGrid } from '../../../../components/ui/FieldGrid'
 import { FileField } from '../../../../components/ui/FileField'
 import { Icon } from '../../../../components/ui/Icon'
 import { Callout } from '../../../../components/ui/Panels'
@@ -30,10 +30,7 @@ import { PeoplePicker } from '../mapa/common'
 import {
   REMOVAL_KIND,
   SUBCYCLE_COLUMNS,
-  auSubCycleIds,
-  duplicatesInOtherPats,
   isItgcProcess,
-  mapaOfOtherPats,
   scopingStale,
   subCyclesOf,
   userOptions,
@@ -54,7 +51,6 @@ export function ScopeDialog({ pat, create, onClose }: { pat: Pat; create: boolea
   const pickable = d.subCycles.filter((s) => seen.has(s.bc) && !pat.scope.includes(s.id))
   const inScope = new Set(pat.scope.map((id) => d.subCycles.find((s) => s.id === id)?.bc))
   const cycles = create ? options : options.filter(([c]) => inScope.has(c)).map(([c]): [string, string] => [c, n.bc(c)])
-  const duplicates = duplicatesInOtherPats(d, pat, picked).map(([sc, nomor]) => `${sc} (${nomor})`)
   return (
     <Dialog
       isOpen
@@ -104,11 +100,6 @@ export function ScopeDialog({ pat, create, onClose }: { pat: Pat; create: boolea
         onChange={setPicked}
         empty="Tidak ada sub-cycle yang dapat dipilih."
       />
-      {duplicates.length > 0 && (
-        <Callout tone="warn">
-          Sudah direncanakan di PAT lain pada periode yang sama: {duplicates.join(', ')}. Pastikan tidak terjadi duplikasi.
-        </Callout>
-      )}
       {!create && <FileField label="Upload File Pendukung Justifikasi" />}
     </Dialog>
   )
@@ -281,9 +272,9 @@ const THIS_YEAR = Number(PROTOTYPE_DATE.slice(0, 4))
 
 const patOpen = (pat: Pat) => !(pat.status === 'New' || pat.status === 'Rejected' || (pat.status === 'In Review' && pat.step === 0))
 
-type StepId = 'source' | 'project' | 'team' | 'scope'
+type StepId = 'source' | 'project' | 'team' | 'summary'
 
-const STEP_LABEL: Record<StepId, string> = { source: 'Source', project: 'Project', team: 'Team', scope: 'Scope' }
+const STEP_LABEL: Record<StepId, string> = { source: 'Source', project: 'Project', team: 'Team', summary: 'Summary' }
 
 const KIND_TEXT: Record<string, string> = {
   Interim: 'ToD and ToE during the fiscal year.',
@@ -351,7 +342,6 @@ function formFor(pat: Pat | undefined, taken: Set<string>) {
     ktas: pat?.kta ? [pat.kta] : ([] as string[]),
     inisiator: '',
     team: [] as string[],
-    picked: pat?.scope ?? ([] as string[]),
   }
 }
 
@@ -377,15 +367,13 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
     setPatId(id)
     setF(formFor(next, kindsOf(next)))
   }
-  const steps: StepId[] = [...(chooseSource ? (['source'] as StepId[]) : []), 'project', 'team', 'scope']
+  const steps: StepId[] = [...(chooseSource ? (['source'] as StepId[]) : []), 'project', 'team', 'summary']
   const [at, setAt] = useState(0)
   const step = steps[at]
   const kind = f.kind
   const tahun = f.tahun
   const erl = pat ? '' : f.erl || defaultScoping(d, tahun)
-  const elsewhere = pat ? mapaOfOtherPats(d, pat, kind) : new Map<string, string>()
   const interimOf = pat && d.projects.find((p) => p.pat === pat.id && p.kind === 'Interim')
-  const free = subCyclesOf(d, pat ? pat.scope : auSubCycleIds(d))
   const past = !!f.period.start && f.period.start < PROTOTYPE_DATE
   const reversed = !!f.period.start && !!f.period.end && f.period.end < f.period.start
   const missingOf = (s: StepId): string[] =>
@@ -402,20 +390,11 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
           ].filter((x): x is string => !!x)
         : s === 'team'
           ? [!f.ma && 'MA', !f.ktas.length && 'KTA', f.ktas.length > 1 && !f.inisiator && 'KTA Inisiator'].filter((x): x is string => !!x)
-          : !f.picked.length ? ['sub-cycle'] : []
+          : []
   const missing = missingOf(step)
   const ready = steps.every((s) => !missingOf(s).length)
   const create = (close: () => void) => {
-    const { dasar, latar, tujuan, sumber, period, ma, ktas, team, picked } = f
-    const clash = picked.filter((s) => elsewhere.has(s))
-    if (clash.length) {
-      toast({
-        tone: 'err',
-        title: `Sub-cycle already in another ${kind} project`,
-        message: clash.map((s) => `${s} is in ${elsewhere.get(s)}`).join('; '),
-      })
-      return
-    }
+    const { dasar, latar, tujuan, sumber, period, ma, ktas, team } = f
     const inisiator = ktas.length === 1 ? ktas[0] : f.inisiator
     let nomor = ''
     let carried: ReturnType<typeof carryFromInterim> | undefined
@@ -472,8 +451,8 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
         tujuan,
         sumber,
         tipePengujian: kind === 'DCP' ? 'DCP' : 'Non-DCP',
-        scope: picked,
-        bps: x.businessProcesses.filter((b) => picked.includes(b.sc)).map((b) => b.id),
+        scope: [],
+        bps: [],
         controls: [],
         milestones: (x.milestoneNames ?? []).map((name) => ({ name, start: '', end: '' })),
         budget: { rencana: [], realisasi: [] },
@@ -489,6 +468,8 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
       const interim = project.dari ? x.projects.find((p) => p.id === project.dari) : undefined
       const interimMapa = interim ? mapaOfProject(x, interim.id) : undefined
       if (kind === 'Year-End' && interimMapa) {
+        mapa.scope = [...interimMapa.scope]
+        mapa.bps = [...interimMapa.bps]
         carried = carryFromInterim(x, interimMapa, mapa)
         pushHistory(x, mapa, 'Dibawa dari Interim', `${carried.controls} kontrol, ${carried.lini} data Lini 1 & 2, ${carried.findings} temuan terbuka dari ${interimMapa.nomor}`)
       }
@@ -523,11 +504,11 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
                   isDisabled={full(p)}
                   title={
                     <span className="flex items-center justify-between gap-2">
-                      {p.nomor}
+                      PAT {p.periode}
                       <StatusPill label={p.status} size="sm" />
                     </span>
                   }
-                  text={`Periode ${p.periode}, ${p.scope.length} sub-cycle`}
+                  text={`${p.nomor}, ${p.scope.length} sub-cycle`}
                 >
                   <span className="flex flex-wrap gap-1.5 pt-1">
                     {PROJECT_KINDS.map((k) => (
@@ -634,41 +615,49 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
       </FormField>
     </>
   )
-  const scopeStep = (
+  const summaryStep = (
     <>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3 p-3 rounded-xl bg-gray-50 border border-line text-12 leading-[18px]">
-        {(
-          [
-            ['Project', `${kind} ${tahun}${pat ? '' : ' (Non-PAT)'}`],
-            ['Periode', f.period.start ? `${formatDate(f.period.start)} – ${formatDate(f.period.end)}` : '-'],
-            ['MA', f.ma ? n.user(f.ma) : '-'],
-            ['KTA', f.ktas.map((u) => n.user(u)).join(', ') || '-'],
-          ] as Array<[string, string]>
-        ).map(([k, v]) => (
-          <span key={k} className="flex flex-col min-w-0">
-            <span className="text-gray-700">{k}</span>
-            <b className="font-semibold text-ink overflow-hidden text-ellipsis">{v}</b>
-          </span>
-        ))}
-      </div>
-      <PickTable
-        label="Sub-Cycle"
-        rows={free}
-        picked={f.picked}
-        onChange={set('picked')}
-        empty={pat ? 'PAT ini belum punya ruang lingkup sub-cycle.' : 'Belum ada Audit Universe yang Approved.'}
-        columns={[
-          { id: 'bc', header: 'Business Cycle', cell: (s) => n.bc(s.bc) },
-          { id: 'sc', header: 'Sub-Cycle', cell: (s) => <NameCode name={s.name} code={s.id} /> },
-          ...(pat ? [{ id: 'other', header: `Project ${kind} PAT lain`, cell: (s: (typeof free)[number]) => elsewhere.get(s.id) ?? '-' }] : []),
-        ]}
-      />
+      <Part title="Source">
+        <FieldGrid
+          fields={[
+            { label: 'Sumber', value: pat ? pat.nomor : `Non-PAT (${NON_PAT_KIND})` },
+            { label: 'Tahun', value: tahun },
+            ...(pat
+              ? []
+              : [
+                  { label: 'ERL', value: d.scoping.find((s) => s.id === erl)?.nomor ?? '-' },
+                  { label: 'Dasar penugasan', value: `${f.dasar.nomor}, ${formatDate(f.dasar.tanggal)}` },
+                  { label: 'Pemohon', value: f.dasar.pemohon },
+                  { label: 'Alasan penugasan', full: true, value: f.dasar.alasan },
+                ]),
+          ]}
+        />
+      </Part>
+      <Part title="Project">
+        <FieldGrid
+          fields={[
+            { label: 'Jenis', value: kind },
+            { label: 'Periode', value: f.period.start ? `${formatDate(f.period.start)} – ${formatDate(f.period.end)}` : '-' },
+            { label: 'Latar belakang', full: true, value: f.latar || '-' },
+            { label: 'Tujuan', value: f.tujuan || '-' },
+            { label: 'Sumber informasi', value: f.sumber || '-' },
+          ]}
+        />
+      </Part>
+      <Part title="Team">
+        <FieldGrid
+          fields={[
+            { label: 'MA', value: f.ma ? n.user(f.ma) : '-' },
+            { label: 'KTA', value: f.ktas.map((u) => `${n.user(u)}${f.ktas.length > 1 && u === f.inisiator ? ' (Inisiator)' : ''}`).join(', ') || '-' },
+            { label: 'ATA', full: true, value: f.team.map((u) => n.user(u)).join(', ') || '-' },
+          ]}
+        />
+      </Part>
       {kind === 'Year-End' && interimOf && (
         <Callout tone="info">
           Kontrol MAPA Interim, data Lini 1 & 2 dan temuan Matriks Defisiensi yang belum diremediasi dibawa ke MAPA Year-End ini. Klasifikasi Baru atau Berubah menjadi Tidak Berubah; KTA memverifikasi ulang datanya.
         </Callout>
       )}
-      {pat && <MutedText>Default: the whole PAT scope; the split per cycle happens in KKPA. A sub-cycle already in another {kind} project of another PAT is refused.</MutedText>}
     </>
   )
   return (
@@ -694,7 +683,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
               Cancel
             </Button>
           )}
-          {step === 'scope' ? (
+          {step === 'summary' ? (
             <Button isDisabled={!ready} onPress={() => create(close)}>
               Create project
             </Button>
@@ -747,7 +736,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
           )
         })}
       </ol>
-      {step === 'source' ? sourceStep : step === 'project' ? projectStep : step === 'team' ? teamStep : scopeStep}
+      {step === 'source' ? sourceStep : step === 'project' ? projectStep : step === 'team' ? teamStep : summaryStep}
     </Dialog>
   )
 }

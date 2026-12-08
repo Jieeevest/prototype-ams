@@ -25,7 +25,7 @@ import { cx } from '../../../../lib/cx'
 import { formatDate, nowStamp } from '../../../../lib/format'
 import { currentRole, currentUser } from '../../../../lib/store'
 import { pushHistory, uploadError } from '../../../../lib/workflow'
-import { ALLOCATION_TYPES, NODIN_TYPES, FINAL_STATUS, FOLLOW_UP_STATUS, HOMOGENEITY_ITEMS, IPE_TYPES, MONTHS_SHORT, POPULATION_SOURCES, REMEDIATION_CONCLUSIONS, REMEDIATION_STATUS, REVIEW_SECTIONS, REVIEW_STATUS, SAMPLE_TABLE, SAMPLING_TECHNIQUES, TESTER_STATUS, YES_NO, attributesOf, coverageWarnings, defaultPopulationSize, followUpLabel, frequencyRow, generatePopulation, hasException, hasRiskLevel, isAtaRole, isAutomated, isReviewerRole, locationResults, needsValidation, periodOf, pickSamples, prorate, riskLevelOf, rollUp, samplePlan, sampleStats, sampleTotals, testerOptions, typeChecklists, updateKke } from './calc'
+import { ALLOCATION_TYPES, NODIN_TYPES, FINAL_STATUS, FOLLOW_UP_STATUS, HOMOGENEITY_ITEMS, IPE_TYPES, MONTHS_SHORT, POPULATION_SOURCES, REMEDIATION_CONCLUSIONS, REMEDIATION_STATUS, REVIEW_SECTIONS, REVIEW_STATUS, SAMPLE_TABLE, SAMPLING_TECHNIQUES, TESTER_STATUS, YES_NO, attributesOf, coverageWarnings, defaultPopulationSize, evidenceMissing, followUpLabel, frequencyRow, generatePopulation, hasException, hasRiskLevel, isAtaRole, isAutomated, isReviewerRole, locationResults, needsValidation, periodOf, pickSamples, prorate, riskLevelOf, rollUp, sampleHref, samplePlan, sampleStats, sampleTotals, testerOptions, typeChecklists, updateKke } from './calc'
 import type { Attribute, Ctl, KkeCtx, SampleTableRow } from './calc'
 import { downloadPopulationTemplate, parsePopulationFile, populationFileError, type ParsedPopulation } from './population'
 
@@ -752,18 +752,32 @@ export function SampleTable({ ctx, scope, lokasi, apps }: { ctx: KkeCtx; scope: 
   }
   const markCell = (sample: KkeSample, attr: string) => {
     const mark = sample.marks[attr] ?? ''
+    const ev = sample.bukti?.[attr]
     const view = mark
       ? <StatusPill label={mark === 'Ya' ? 'Sesuai' : 'Tidak sesuai'} tone={mark === 'Ya' ? 'green' : 'red'} size="sm" />
       : '-'
     return (
-      <EditSelect
-        edit={edit}
-        label={`${attr} ${sample.ref}`}
-        value={mark}
-        options={[['Ya', 'Sesuai'], ['Tidak', 'Tidak sesuai']]}
-        onChange={(next) => setMark(sample.ref, attr, next)}
-        view={view}
-      />
+      <span className="inline-flex items-center gap-1">
+        <EditSelect
+          edit={edit}
+          label={`${attr} ${sample.ref}`}
+          value={mark}
+          options={[['Ya', 'Sesuai'], ['Tidak', 'Tidak sesuai']]}
+          onChange={(next) => setMark(sample.ref, attr, next)}
+          view={view}
+        />
+        {evidenceMissing(sample, attr) ? (
+          <span title="Alasan atau bukti belum lengkap" className="inline-flex text-amber-600">
+            <Icon name="alert" size={14} />
+          </span>
+        ) : (
+          (ev?.alasan || ev?.docs?.length) && (
+            <span title={`${ev?.docs?.length ?? 0} bukti`} className="inline-flex text-gray-600">
+              <Icon name="file" size={14} />
+            </span>
+          )
+        )}
+      </span>
     )
   }
   return (
@@ -799,7 +813,11 @@ export function SampleTable({ ctx, scope, lokasi, apps }: { ctx: KkeCtx; scope: 
             nowrap: true,
             isRowHeader: true,
             sortValue: (e) => e.ref,
-            cell: (e) => <span title={e.uraian}>{e.ref}</span>,
+            cell: (e) => (
+              <span title={e.uraian}>
+                <DocLink href={sampleHref(i, e)}>{e.ref}</DocLink>
+              </span>
+            ),
           },
           { id: 'tgl', header: 'Tanggal', nowrap: true, sortValue: (e) => e.tanggal ?? '', cell: (e) => e.tanggal ?? '-' },
           {

@@ -716,6 +716,12 @@ export interface KkeSample {
   lokasi: string
   marks: Record<string, string>
   app?: string
+  bukti?: Record<string, SampleEvidence>
+}
+
+export interface SampleEvidence {
+  alasan?: string
+  docs?: Array<{ name: string; sizeMb: number; by: string; at: string }>
 }
 
 export interface Kke {

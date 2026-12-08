@@ -449,6 +449,14 @@ export const attributeIds = (kke: Kke, ctl?: Ctl) => attributesOf(kke, ctl).map(
 
 export const samplesOf = (kke: Kke, scope: string) => (kke.samples ?? []).filter((s) => s.scope === scope)
 
+export const evidenceMissing = (sample: KkeSample, attr: string) =>
+  sample.marks[attr] === 'Tidak' && (!sample.bukti?.[attr]?.alasan?.trim() || !sample.bukti?.[attr]?.docs?.length)
+
+export const samplesMissingEvidence = (kke: Kke, scopes: string[]) =>
+  (kke.samples ?? []).filter((s) => scopes.includes(s.scope) && Object.keys(s.marks).some((attr) => evidenceMissing(s, attr)))
+
+export const sampleHref = (kke: Kke, sample: KkeSample) => `/icofr/kke/${kke.id}/sampel/${sample.scope}/${encodeURIComponent(sample.ref)}`
+
 export function riskLevelOf(ctl: Ctl | undefined, kke: Kke) {
   const level = String(ctl?.riskRating ?? ctl?.risikoKontrol ?? kke.risikoKontrol ?? '')
   return RISK_LEVELS.includes(level) ? level : 'Rendah'
