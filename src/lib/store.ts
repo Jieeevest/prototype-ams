@@ -41,9 +41,14 @@ function merge(saved: Record<string, unknown>): BaseData {
 
 function load(): BaseData {
   const { key, seed } = configured()
+  stamp = 0
   try {
     const raw = localStorage.getItem(key)
-    if (raw) return merge(JSON.parse(raw))
+    if (raw) {
+      const saved = merge(JSON.parse(raw))
+      stamp = Number(localStorage.getItem(stampOf(key))) || 0
+      return saved
+    }
   } catch {
     // Unreadable storage falls back to the sample data.
   }
@@ -55,10 +60,23 @@ const read = () => (state ??= load())
 const API = '/api/store/'
 const stampOf = (key: string) => `${key}:at`
 let pushTimer: ReturnType<typeof setTimeout> | undefined
+// Kept in memory so a failed localStorage write cannot freeze it: a frozen stamp let stale copies overwrite the server.
+let stamp = 0
+
+function dropOldVersions(key: string) {
+  // Old store versions are never read again, and left behind they fill the localStorage quota.
+  const family = key.replace(/\d+$/, '')
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(family) && k !== key && k !== stampOf(key)) localStorage.removeItem(k)
+  } catch {
+    // Storage blocked: nothing to clean.
+  }
+}
 
 function save(next: BaseData, at: number) {
   const { key } = configured()
   state = next
+  stamp = at
   try {
     localStorage.setItem(key, JSON.stringify(next))
     localStorage.setItem(stampOf(key), String(at))
@@ -72,12 +90,12 @@ function push() {
   const { key } = configured()
   clearTimeout(pushTimer)
   pushTimer = setTimeout(() => {
-    const at = Number(localStorage.getItem(stampOf(key))) || Date.now()
-    localStorage.setItem(stampOf(key), String(at))
+    const value = { ...read(), session: undefined }
+    stamp ||= Date.now()
     fetch(API + key, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ at, value: { ...read(), session: undefined } }),
+      body: JSON.stringify({ at: stamp, value }),
     }).catch(() => undefined)
   }, 400)
 }
@@ -96,9 +114,8 @@ async function hydrate(key: string) {
   }
   if (!res.ok) return
   const remote = (await res.json()) as { at: number; value: Record<string, unknown> }
-  const at = Number(localStorage.getItem(stampOf(key))) || 0
-  if (at > remote.at) return push()
-  if (at === remote.at) return
+  read()
+  if (stamp > remote.at) return push()
   save({ ...merge(remote.value), session: read().session }, remote.at)
 }
 
@@ -112,6 +129,7 @@ const subscribe = (l: () => void) => {
 export function configureStore(config: StoreConfig) {
   settings = config
   state = undefined
+  dropOldVersions(config.key)
   window.addEventListener('storage', (e) => {
     if (e.key !== config.key) return
     state = load()

@@ -242,7 +242,7 @@ export function Projects() {
           </div>
         )}
       </div>
-      {creating && <CreateProjectDialog chooseSource onClose={() => setCreating(false)} />}
+      {creating && <CreateProjectDialog chooseSource onClose={() => setCreating(false)} onDone={(tahun) => setF({ ...defaults, year: tahun })} />}
     </ListPage>
   )
 }

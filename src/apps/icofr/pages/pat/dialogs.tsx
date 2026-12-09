@@ -426,7 +426,17 @@ function formFor(pat: Pat | undefined, taken: Set<string>) {
 
 type ProjectForm = ReturnType<typeof formFor>
 
-export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { pat?: Pat; chooseSource?: boolean; onClose: () => void }) {
+export function CreateProjectDialog({
+  pat: fixedPat,
+  chooseSource,
+  onClose,
+  onDone,
+}: {
+  pat?: Pat
+  chooseSource?: boolean
+  onClose: () => void
+  onDone?: (tahun: string) => void
+}) {
   const d = useData()
   const n = names(d)
   const pats = d.pat.filter(patOpen).sort((a, b) => b.periode.localeCompare(a.periode))
@@ -567,6 +577,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
       tone: 'ok',
       message: `Project ${kind} created with MAPA ${nomor}.${carried ? ` Carried from Interim: ${carried.controls} controls, ${carried.lini} Lini 1 & 2 records, ${carried.findings} open findings.` : ''}`,
     })
+    onDone?.(tahun)
     close()
   }
   const sourceStep = (
