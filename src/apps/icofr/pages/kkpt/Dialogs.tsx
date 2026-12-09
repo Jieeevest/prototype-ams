@@ -401,8 +401,8 @@ export function KkptDocument({ kkpt }: { kkpt: Kkpt }) {
       'e',
       'Informasi Umum',
       [
-        `Sub-Cycle: ${lineage.sc?.name ?? '-'}`,
-        `Business Process: ${lineage.bp?.name ?? '-'}`,
+        `Proses: ${lineage.sc?.name ?? '-'}`,
+        `Sub-proses: ${lineage.bp?.name ?? '-'}`,
         `Kontrol: ${kkpt.ctl}`,
         `Nama Auditor: ${kkpa ? nm.user(kkpa.ata) : '-'}${mapa ? `, Ketua Tim Audit ${ktaNames(d, mapa)}` : ''}`,
         `Nama Klien: ${client}`,

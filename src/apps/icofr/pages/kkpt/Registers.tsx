@@ -212,7 +212,7 @@ function CreateTemaDialog({ onClose }: { onClose: () => void }) {
       )}
     >
       <Select
-        label="Segmen (Business Cycle)"
+        label="Segmen"
         size="md"
         items={d.businessCycles.map((c) => ({ id: c.id, label: `${c.id}: ${c.name}` }))}
         value={cycle || null}

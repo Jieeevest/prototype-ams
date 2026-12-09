@@ -16,9 +16,11 @@ import { formatDate, nowStamp, rupiah } from '../../../../lib/format'
 import { currentRole, currentUser, roleOf } from '../../../../lib/store'
 import { UPLOAD_RULES, missingFields, pushHistory, transition, uploadError } from '../../../../lib/workflow'
 import { store, useData, type Data } from '../../data'
-import type { Control, Mapa, MapaControl, Removal, User } from '../../data/types'
+import type { Control, JenisPengendalian, LingkupMapa, Mapa, MapaControl, Removal, User } from '../../data/types'
 import { kesiapan } from '../../kesiapan'
-import { controlLineage, ktaNames, ktasOf, names } from '../../lookups'
+import { ITGC_SEGMEN, controlLineage, ktaNames, ktasOf, names } from '../../lookups'
+import { currentRcm, diffRcm, proposeRcm, recordsOf, stageRcm } from '../../rcm'
+import { RcmCurrent, RcmDiffCounts, RcmDiffTable } from './Rcm'
 import { projectOfMapa } from '../../project'
 import { auSubCycleIds } from '../pat/shared'
 import { AREA_OPTIONS, ChoiceChecks, ChoiceSelect, ListSearch, StepDialog, Tracked, masterOf, matches, nextId, pullControls, reject, sampleSize, startAddendum, updateMapa, type Choice, type MapaDialogReq } from './common'
@@ -29,9 +31,15 @@ type StepProps = DialogProps & { onBack: () => void }
 type ScopeKind = 'SC' | 'BP'
 type ScopeRow = { id: string; name: string; desc?: string }
 
+const JENIS_OPTIONS: Choice[] = [
+  ['PLC', 'PLC: kontrol manual dan ITDM'],
+  ['ITAC', 'ITAC: kontrol otomatis aplikasi'],
+  ['ITGC', 'ITGC: pengendalian umum TI'],
+]
+
 const SCOPE_KINDS: Array<[ScopeKind, string]> = [
-  ['SC', 'Sub-Cycle'],
-  ['BP', 'Business Process'],
+  ['SC', 'Jenis Pengendalian dan Segmen'],
+  ['BP', 'Sub-proses dari proses yang sudah ada'],
 ]
 
 const ADDENDUM_ITEMS = ['Jadwal', 'Anggaran', 'Jumlah Auditor', 'Ruang Lingkup', 'Lainnya']
@@ -470,7 +478,7 @@ function AddAppDialog({ m, onClose, onBack }: StepProps) {
       onClose={onClose}
       onBack={onBack}
       action="Add"
-      description="Tambahkan aplikasi ke kontrol In Scope pada satu Business Process. Perubahan ini membuka addendum bila MAPA sudah Approved."
+      description="Tambahkan aplikasi ke kontrol In Scope pada satu Sub-proses. Perubahan ini membuka addendum bila MAPA sudah Approved."
       onAction={() => {
         if (!picked.length) return reject('Pick the applications.')
         let opened: number | undefined
@@ -491,9 +499,9 @@ function AddAppDialog({ m, onClose, onBack }: StepProps) {
         toast({ tone: 'ok', message: appsAddedLabel(picked.length, 'added', opened) })
       }}
     >
-      <Group title="Business Process">
+      <Group title="Sub-proses">
         <ChoiceSelect
-          label="Business Process"
+          label="Sub-proses"
           isRequired
           value={bpId}
           onChange={(v) => {
@@ -510,7 +518,7 @@ function AddAppDialog({ m, onClose, onBack }: StepProps) {
         idOf={(a) => a}
         value={picked}
         onChange={setPicked}
-        empty="Every candidate application is already in scope for this business process."
+        empty="Every candidate application is already in scope for this sub-proses."
         columns={[
           { id: 'name', header: 'Aplikasi', cell: (a) => md.app(a) },
           {
@@ -535,7 +543,7 @@ function AddAppDialog({ m, onClose, onBack }: StepProps) {
         </Summary>
       )}
       <Callout>
-        ITAC controls take the IT assets mapped to them or to the business process; ITGC controls take the applications chosen for the ITAC controls of this PAT.
+        ITAC controls take the IT assets mapped to them or to the sub-proses; ITGC controls take the applications chosen for the ITAC controls of this PAT.
       </Callout>
     </StepDialog>
   )
@@ -558,7 +566,7 @@ function RemoveAppDialog({ m, onClose, onBack }: StepProps) {
       onBack={onBack}
       action="Remove"
       tone="danger"
-      description="Hapus aplikasi dari kontrol In Scope pada satu Business Process. Ditolak bila masih ada ToD/ToE aktif."
+      description="Hapus aplikasi dari kontrol In Scope pada satu Sub-proses. Ditolak bila masih ada ToD/ToE aktif."
       onAction={() => {
         if (!picked.length || !reason.trim()) return reject('Pick the applications and fill in Justifikasi.')
         const blocked = rows.filter(
@@ -583,7 +591,7 @@ function RemoveAppDialog({ m, onClose, onBack }: StepProps) {
     >
       <Group title="Aplikasi yang dihapus">
         <ChoiceSelect
-          label="Business Process"
+          label="Sub-proses"
           isRequired
           value={bpId}
           onChange={(v) => {
@@ -598,7 +606,7 @@ function RemoveAppDialog({ m, onClose, onBack }: StepProps) {
           idOf={(a) => a}
           value={picked}
           onChange={setPicked}
-          empty="No application in scope for this business process."
+          empty="No application in scope for this sub-proses."
           columns={[{ id: 'name', header: 'Aplikasi', cell: (a) => md.app(a) }]}
         />
       </Group>
@@ -788,7 +796,7 @@ function AdditionalControlDialog({ m, onClose }: DialogProps) {
   const create = () => {
     const missing = (
       [
-        ['bp', 'Business Process'],
+        ['bp', 'Sub-proses'],
         ['risk', 'Risiko'],
         ['name', 'Judul Kontrol'],
         ['owner', 'Control Owner'],
@@ -866,19 +874,19 @@ function AdditionalControlDialog({ m, onClose }: DialogProps) {
       <Group title="Lokasi kontrol">
         <FormGrid>
         <ChoiceSelect
-          label="Business Cycle"
+          label="Segmen"
           value={f('bc')}
           onChange={(v) => setForm((s) => ({ ...s, bc: v, sc: '', bp: '', risk: '' }))}
           options={cycleOptions}
         />
         <ChoiceSelect
-          label="Sub-Cycle"
+          label="Proses"
           value={f('sc')}
           onChange={(v) => setForm((s) => ({ ...s, sc: v, bp: '', risk: '' }))}
           options={subCycleOptions}
         />
         <ChoiceSelect
-          label="Business Process"
+          label="Sub-proses"
           isRequired
           value={f('bp')}
           onChange={(v) => setForm((s) => ({ ...s, bp: v, risk: '' }))}
@@ -1023,22 +1031,35 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
   const [kind, setKind] = useState<string>('SC')
   const [stepNo, setStepNo] = useState(1)
   const [picked, setPicked] = useState<string[]>([])
+  const [jenis, setJenis] = useState<JenisPengendalian>('PLC')
+  const [segs, setSegs] = useState<string[]>([])
+  const [rcmMode, setRcmMode] = useState<Record<string, string>>({})
+  const [rcmFile, setRcmFile] = useState<Record<string, string>>({})
   const pat = d.pat.find((p) => p.id === m.pat)
   const projectKind = projectOfMapa(d, m.id)?.kind
   const siblings = d.mapa.filter(
     (x) => !!pat && x.id !== m.id && projectOfMapa(d, x.id)?.kind === projectKind && d.pat.find((p) => p.id === x.pat)?.periode === pat.periode,
   )
-  const add = (scIds: string[], bpIds: string[]) => {
+  const add = (scIds: string[], bpIds: string[], lingkup: LingkupMapa[] = []) => {
     if (!picked.length) return reject('Pick the objects to add.')
     const shared = [...scIds, ...bpIds].filter((id) => siblings.some((x) => x.scope.includes(id) || x.bps.includes(id)))
     let opened: number | undefined
     let pulled = 0
     updateMapa(m.id, (rec, data) => {
       opened = startAddendum(data, rec, `Add Scope Audit: ${picked.join(', ')}`)
-      rec.scope = [...rec.scope, ...scIds]
-      rec.bps = [...rec.bps, ...bpIds]
+      rec.scope = [...new Set([...rec.scope, ...scIds])]
+      rec.bps = [...new Set([...rec.bps, ...bpIds])]
+      const current = rec.lingkup ?? []
+      rec.lingkup = [...current, ...lingkup.filter((l) => !current.some((x) => x.jenis === l.jenis && x.segmen === l.segmen))]
       pulled = pullControls(data, rec, bpIds).length
       pushHistory(data, rec, 'Add Scope Audit', `${picked.join(', ')}${pulled ? `; ${pulled} kontrol ditarik dari Master Data` : ''}`)
+      for (const seg of lingkup.map((l) => l.segmen)) {
+        const file = rcmMode[seg] === 'upload' ? rcmFile[seg] : ''
+        if (!file) continue
+        const v = proposeRcm(data, seg, file, currentUser(data).name, rec.id)
+        stageRcm(data, v)
+        pushHistory(data, rec, 'Upload ulang RCM', `${n.bc(seg)} v${v.versi} (${file})`)
+      }
     })
     if (shared.length)
       toast({
@@ -1078,7 +1099,7 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
     const open = candidates.filter((b) => !locked.includes(b))
     return (
       <StepDialog
-        title="Add Scope Audit: Business Process"
+        title="Add Scope Audit: Sub-proses"
         wide
         onClose={onClose}
         onBack={() => setStepNo(1)}
@@ -1088,66 +1109,172 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
         {open.length ? (
           <>
             <p className="m-0 text-12 leading-[18px] text-gray-700">
-              Business Processes of the Sub-Cycles already in the MAPA scope.
+              Sub-proses dari proses yang sudah ada di ruang lingkup MAPA.
             </p>
             <GroupedPickList
               list={open}
               keyOf={(b) => b.sc}
-              titleOf={(sc) => `Sub-Cycle ${md.sc(sc)?.name ?? sc}`}
-              label="Business Process"
+              titleOf={(sc) => `Proses ${md.sc(sc)?.name ?? sc}`}
+              label="Sub-proses"
               idOf={(b) => b.id}
               value={picked}
               onChange={setPicked}
               columns={[
-                { id: 'name', header: 'Nama BizPro', cell: (b) => bold(b.name) },
-                { id: 'desc', header: 'Deskripsi BizPro', cell: (b) => b.desc || '-' },
+                { id: 'name', header: 'Nama Sub-proses', cell: (b) => bold(b.name) },
+                { id: 'desc', header: 'Deskripsi', cell: (b) => b.desc || '-' },
               ]}
             />
           </>
         ) : (
-          <p className="m-0">Every Business Process of the in-scope Sub-Cycles is already included.</p>
+          <p className="m-0">Semua sub-proses dari proses dalam ruang lingkup sudah masuk.</p>
         )}
         {locked.length > 0 && (
-          <Callout>Locked while a removal of their sub-cycle is In Review: {locked.map((b) => b.name).join(', ')}.</Callout>
+          <Callout>Locked while a removal of their proses is In Review: {locked.map((b) => b.name).join(', ')}.</Callout>
         )}
-        {picked.length > 0 && <Summary>{plural(picked.length, 'Business Process', 'Business Process')} akan ditambahkan ke ruang lingkup</Summary>}
+        {picked.length > 0 && <Summary>{plural(picked.length, 'sub-proses', 'sub-proses')} akan ditambahkan ke ruang lingkup</Summary>}
       </StepDialog>
     )
   }
-  const taken = new Set([...m.scope, ...siblings.flatMap((x) => x.scope)])
-  const subCycles = (pat ? pat.scope : auSubCycleIds(d)).filter((id) => !taken.has(id)).map((id) => md.sc(id)).filter((s) => !!s)
-  return (
-    <StepDialog
-      title="Add Scope Audit: Sub-Cycle"
-      wide
-      onClose={onClose}
-      onBack={() => setStepNo(1)}
-      action="Add"
-      onAction={() => add(picked, d.businessProcesses.filter((b) => picked.includes(b.sc)).map((b) => b.id))}
-    >
-      {subCycles.length ? (
-        <>
-          <p className="m-0 text-12 leading-[18px] text-gray-700">
-            Sub-Cycles of the PAT scope not yet in another MAPA, limited to the Master Data mapping.
-          </p>
-          <GroupedPickList
-            list={subCycles}
-            keyOf={(s) => s.bc}
-            titleOf={(bc) => `Business Cycle ${n.bc(bc)}`}
-            label="Sub-Cycle"
-            idOf={(s) => s.id}
-            value={picked}
-            onChange={setPicked}
+  const has = (x: Mapa, j: JenisPengendalian, seg: string) => !x.lingkup || x.lingkup.some((l) => l.jenis === j && l.segmen === seg)
+  const taken = (sc: string, seg: string) =>
+    (m.scope.includes(sc) && has(m, jenis, seg)) || siblings.some((x) => x.scope.includes(sc) && has(x, jenis, seg))
+  const fitsJenis = (seg: string) => (jenis === 'ITGC' ? seg === ITGC_SEGMEN : seg !== ITGC_SEGMEN)
+  const candidates = (pat ? pat.scope : auSubCycleIds(d))
+    .map((id) => md.sc(id))
+    .filter((sc) => !!sc && fitsJenis(sc.bc) && !taken(sc.id, sc.bc))
+    .map((sc) => sc!)
+  const segments = d.businessCycles.filter((b) => candidates.some((sc) => sc.bc === b.id))
+  const proses = candidates.filter((sc) => segs.includes(sc.bc))
+  const bpsOf = (scIds: string[]) =>
+    d.businessProcesses.filter((b) => scIds.includes(b.sc) && (!m.scope.includes(b.sc) || m.bps.includes(b.id))).map((b) => b.id)
+  if (stepNo === 2)
+    return (
+      <StepDialog
+        title="Add Scope Audit: Jenis Pengendalian dan Segmen"
+        wide
+        onClose={onClose}
+        onBack={() => setStepNo(1)}
+        action="Next"
+        onAction={() => {
+          if (!segs.length) return reject('Pick at least one segmen.')
+          setPicked(candidates.filter((sc) => segs.includes(sc.bc)).map((sc) => sc.id))
+          setStepNo(3)
+          setRcmMode(Object.fromEntries(segs.map((seg) => [seg, rcmMode[seg] ?? 'pakai'])))
+          return false
+        }}
+      >
+        <Group title="Jenis Pengendalian">
+          <ChoiceSelect
+            label="Jenis Pengendalian"
+            value={jenis}
+            onChange={(v) => {
+              setJenis(v as JenisPengendalian)
+              setSegs([])
+            }}
+            options={JENIS_OPTIONS}
+          />
+        </Group>
+        <Group title="Segmen">
+          <PickList
+            label="Segmen"
+            rows={segments}
+            idOf={(b) => b.id}
+            value={segs}
+            onChange={setSegs}
+            empty={`Tidak ada segmen ${jenis} yang tersisa di ruang lingkup PAT.`}
             columns={[
-              { id: 'name', header: 'Nama Sub-Cycle', cell: (s) => bold(s.name) },
-              { id: 'desc', header: 'Deskripsi Sub-Cycle', cell: (s) => s.desc ?? '-' },
+              { id: 'name', header: 'Segmen', cell: (b) => bold(b.name) },
+              { id: 'rcm', header: 'RCM', cell: (b) => (b.rcmNomor ? `${b.rcmNomor}, ${formatDate(b.rcmTanggal ?? '')}` : '-') },
+              { id: 'proses', header: 'Proses tersedia', cell: (b) => candidates.filter((sc) => sc.bc === b.id).length },
             ]}
           />
-        </>
-      ) : (
-        <p className="m-0">No PAT sub-cycle left.</p>
+        </Group>
+      </StepDialog>
+    )
+  if (stepNo === 3)
+    return (
+      <StepDialog
+        title="Add Scope Audit: Sumber RCM"
+        wide
+        onClose={onClose}
+        onBack={() => setStepNo(2)}
+        action="Next"
+        onAction={() => {
+          const missing = segs.filter((seg) => rcmMode[seg] === 'upload' && !rcmFile[seg])
+          if (missing.length) return reject(`Pilih file RCM untuk ${missing.map(n.bc).join(', ')}.`)
+          setStepNo(4)
+          return false
+        }}
+      >
+        {segs.map((seg) => {
+          const cur = currentRcm(d, seg)
+          const file = rcmMode[seg] === 'upload' ? rcmFile[seg] : ''
+          const proposal = file ? proposeRcm(d, seg, file, currentUser(d).name, m.id) : undefined
+          const diff = proposal && diffRcm(recordsOf(d, seg), proposal.records ?? recordsOf(d, seg))
+          return (
+            <Group key={seg} title={`Segmen ${n.bc(seg)}`} description={<RcmCurrent d={d} seg={seg} />}>
+              <ChoiceSelect
+                label={`Sumber RCM ${n.bc(seg)}`}
+                value={rcmMode[seg] ?? 'pakai'}
+                onChange={(v) => setRcmMode((x) => ({ ...x, [seg]: v }))}
+                options={[
+                  ['pakai', cur ? `Pakai RCM yang ada (v${cur.versi})` : 'Pakai data Master Data'],
+                  ['upload', 'Upload ulang RCM'],
+                ]}
+              />
+              {rcmMode[seg] === 'upload' && (
+                <UploadField label="File BPM dan RCM" value={rcmFile[seg] ?? ''} onChange={(name) => setRcmFile((x) => ({ ...x, [seg]: name }))} />
+              )}
+              {diff && proposal && (
+                <>
+                  <span className="flex flex-wrap items-center gap-2 font-sans text-14 leading-[20px]">
+                    Usulan v{proposal.versi} dibanding RCM berlaku: <RcmDiffCounts changes={diff.changes} />
+                  </span>
+                  <RcmDiffTable {...diff} />
+                </>
+              )}
+            </Group>
+          )
+        })}
+        {segs.some((seg) => rcmMode[seg] === 'upload') && (
+          <Callout>RCM baru masuk Master Data setelah MAPA Approved. Sampai saat itu kontrol ditarik dari RCM yang berlaku.</Callout>
+        )}
+      </StepDialog>
+    )
+  return (
+    <StepDialog
+      title={`Add Scope Audit: Proses ${jenis}`}
+      wide
+      onClose={onClose}
+      onBack={() => setStepNo(3)}
+      action="Add"
+      onAction={() =>
+        add(
+          picked.filter((id) => !m.scope.includes(id)),
+          bpsOf(picked),
+          [...new Set(proses.filter((sc) => picked.includes(sc.id)).map((sc) => sc.bc))].map((segmen) => ({ jenis, segmen })),
+        )
+      }
+    >
+      <GroupedPickList
+        list={proses}
+        keyOf={(sc) => sc.bc}
+        titleOf={(bc) => `Segmen ${n.bc(bc)}`}
+        label="Proses"
+        idOf={(sc) => sc.id}
+        value={picked}
+        onChange={setPicked}
+        columns={[
+          { id: 'name', header: 'Nama Proses', cell: (sc) => bold(sc.name) },
+          { id: 'desc', header: 'Deskripsi', cell: (sc) => sc.desc ?? '-' },
+          { id: 'in', header: 'Status', cell: (sc) => (m.scope.includes(sc.id) ? 'Sudah di ruang lingkup jenis lain' : 'Baru') },
+        ]}
+      />
+      {picked.length > 0 && (
+        <Summary>
+          {plural(picked.length, 'proses', 'proses')} {jenis} akan ditambahkan; kontrol {jenis} ditarik dari RCM segmennya
+        </Summary>
       )}
-      {picked.length > 0 && <Summary>{plural(picked.length, 'Sub-Cycle', 'Sub-Cycle')} akan ditambahkan beserta Business Process-nya</Summary>}
     </StepDialog>
   )
 }
@@ -1225,12 +1352,12 @@ function ScopeRemoveDialog({ m, onClose }: DialogProps) {
   }
   const isBp = kind === 'BP'
   const columns: Array<TableColumn<ScopeRow>> = [
-    { id: 'name', header: isBp ? 'Nama BizPro' : 'Nama Sub-Cycle', cell: (r) => bold(r.name) },
-    { id: 'desc', header: isBp ? 'Deskripsi BizPro' : 'Deskripsi Sub-Cycle', cell: (r) => r.desc || '-' },
+    { id: 'name', header: isBp ? 'Nama Sub-proses' : 'Nama Proses', cell: (r) => bold(r.name) },
+    { id: 'desc', header: isBp ? 'Deskripsi Sub-proses' : 'Deskripsi Proses', cell: (r) => r.desc || '-' },
   ]
   return (
     <StepDialog
-      title={`Remove Scope Audit: ${isBp ? 'Business Process' : 'Sub-Cycle'}`}
+      title={`Remove Scope Audit: ${isBp ? 'Sub-proses' : 'Proses'}`}
       wide
       onClose={onClose}
       onBack={() => setStepNo(1)}
@@ -1242,8 +1369,8 @@ function ScopeRemoveDialog({ m, onClose }: DialogProps) {
         <GroupedPickList<ScopeRow & { sc: string }>
           list={m.bps.map((id) => md.bp(id)).filter((b) => !!b)}
           keyOf={(b) => b.sc}
-          titleOf={(sc) => `Sub-Cycle ${md.sc(sc)?.name ?? sc}`}
-          label="Business Process"
+          titleOf={(sc) => `Proses ${md.sc(sc)?.name ?? sc}`}
+          label="Sub-proses"
           idOf={(b) => `BP:${b.id}`}
           value={picked}
           onChange={setPicked}
@@ -1251,7 +1378,7 @@ function ScopeRemoveDialog({ m, onClose }: DialogProps) {
         />
       ) : (
         <PickList<ScopeRow>
-          label="Sub-Cycle"
+          label="Proses"
           rows={m.scope.map((id) => md.sc(id)).filter((s) => !!s)}
           idOf={(s) => `SC:${s.id}`}
           value={picked}
@@ -1350,7 +1477,7 @@ function ControlAddDialog({ m, onClose }: DialogProps) {
         <GroupedPickList
           list={rows}
           keyOf={(c) => c.bp}
-          titleOf={(bp) => `Business Process ${md.bp(bp)?.name ?? bp}`}
+          titleOf={(bp) => `Sub-proses ${md.bp(bp)?.name ?? bp}`}
           label="Kontrol"
           idOf={(c) => c.id}
           searchOf={(c) => [c.id, c.name]}
@@ -1362,7 +1489,7 @@ function ControlAddDialog({ m, onClose }: DialogProps) {
           ]}
         />
       ) : (
-        <p className="m-0">Every Master Data control of the in-scope business processes is already In Scope.</p>
+        <p className="m-0">Every Master Data control of the in-scope sub-proses is already In Scope.</p>
       )}
       {picked.length > 0 && <Summary>{plural(picked.length, 'kontrol', 'kontrol')} akan ditambahkan sebagai In Scope</Summary>}
     </StepDialog>
@@ -1464,7 +1591,7 @@ function ControlRemoveDialog({ m, onClose, ids }: DialogProps & { ids?: string[]
       <GroupedPickList
         list={rows}
         keyOf={(c) => md.ctl(c.ctl)?.bp ?? '-'}
-        titleOf={(bp) => `Business Process ${md.bp(bp)?.name ?? bp}`}
+        titleOf={(bp) => `Sub-proses ${md.bp(bp)?.name ?? bp}`}
         label="Kontrol"
         idOf={(c) => c.ctl}
         searchOf={(c) => [c.ctl, md.ctl(c.ctl)?.name]}
@@ -1534,7 +1661,7 @@ function currentValue(m: Mapa, item: string) {
   if (item === 'Jadwal') return `${formatDate(m.start)} – ${formatDate(m.end)}`
   if (item === 'Anggaran') return rupiah((m.budget?.rencana ?? []).reduce((n, r) => n + r.jumlah, 0))
   if (item === 'Jumlah Auditor') return `${(m.team ?? []).length} auditor`
-  if (item === 'Ruang Lingkup') return `${m.scope.length} sub-cycle, ${m.bps.length} business process`
+  if (item === 'Ruang Lingkup') return `${m.scope.length} proses, ${m.bps.length} sub-proses`
   return ''
 }
 

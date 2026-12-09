@@ -31,8 +31,8 @@ import { DONE_REMEDIATION } from '../workflow'
 import { UploadDialog, canUpload } from './au/UploadDialog'
 
 const CYCLE_COLUMNS: TableColumn<BusinessCycle>[] = [
-  { id: 'name', header: 'Nama Business Cycle', cell: (b) => <NameCode name={b.name} code={b.id} /> },
-  { id: 'desc', header: 'Deskripsi Business Cycle', cell: (b) => b.desc },
+  { id: 'name', header: 'Nama Segmen', cell: (b) => <NameCode name={b.name} code={b.id} /> },
+  { id: 'desc', header: 'Deskripsi Segmen', cell: (b) => b.desc },
 ]
 
 function auStats(d: Data, au: Au) {
@@ -264,7 +264,7 @@ function UploadPreview({ mode }: { mode: string }) {
             </>
           ),
         },
-        { id: 'bc', header: 'Business Cycle', cell: (r) => r.cycles.map((c) => n.bc(c)).join(', ') },
+        { id: 'bc', header: 'Segmen', cell: (r) => r.cycles.map((c) => n.bc(c)).join(', ') },
         { id: 'act', header: 'Hasil', cell: (r) => r.act },
       ]}
     />
@@ -327,7 +327,7 @@ export function AuList() {
   return (
     <ListPage
       title="Audit Universe"
-      sub="The ICoFR audit population per type, built from the business cycles in Master Data."
+      sub="The ICoFR audit population per type, built from the segmen in Master Data."
       actions={
         <>
           <Button variant="secondary" icon={<Icon name="upload" size={20} />} onPress={() => canUpload(d) && setOpen('upload')}>
@@ -346,8 +346,8 @@ export function AuList() {
           { k: 'nomor', label: 'Nomor', get: (a) => a.nomor },
           { k: 'name', label: 'Nama Audit Universe', get: (a) => a.name },
           { k: 'type', label: 'Tipe Audit Universe', type: 'enum', get: (a) => a.type },
-          { k: 'cycle', label: 'Business Cycle', type: 'enum', get: (a) => a.cycles, fmt: (v) => n.bc(String(v)) },
-          { k: 'cycles', label: 'Jumlah Business Cycle', type: 'number', get: (a) => a.cycles.length },
+          { k: 'cycle', label: 'Segmen', type: 'enum', get: (a) => a.cycles, fmt: (v) => n.bc(String(v)) },
+          { k: 'cycles', label: 'Jumlah Segmen', type: 'number', get: (a) => a.cycles.length },
           { k: 'ctls', label: 'Kontrol', type: 'number', get: (a) => auStats(d, a).ctls },
           { k: 'status', label: 'Status Dokumen', type: 'enum', get: (a) => a.status },
           { k: 'active', label: 'Status', type: 'enum', get: (a) => (a.active === 'Aktif' ? 'Aktif' : 'Inactive') },
@@ -365,8 +365,8 @@ export function AuList() {
             status: ['status', 'active'],
             tags: ['cycle'],
             facts: [
-              ['Business Cycle', a.cycles.length],
-              ['Sub-Cycle', s.sc],
+              ['Segmen', a.cycles.length],
+              ['Proses', s.sc],
               [
                 'Kontrol',
                 <>
@@ -402,7 +402,7 @@ function AddCyclesDialog({ au, onClose }: { au: Au; onClose: () => void }) {
       isOpen
       wide
       onOpenChange={(o) => !o && onClose()}
-      title="Add Business Cycle"
+      title="Add Segmen"
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>
@@ -415,10 +415,10 @@ function AddCyclesDialog({ au, onClose }: { au: Au; onClose: () => void }) {
                 const rec = x.au.find((a) => a.id === au.id)
                 if (rec) {
                   rec.cycles = [...rec.cycles, ...picked]
-                  pushHistory(x, rec, 'Add Business Cycle', picked.join(', '))
+                  pushHistory(x, rec, 'Add Segmen', picked.join(', '))
                 }
               })
-              toast({ tone: 'ok', message: `${picked.length} Business Cycle added.` })
+              toast({ tone: 'ok', message: `${picked.length} Segmen added.` })
               close()
             }}
           >
@@ -428,9 +428,9 @@ function AddCyclesDialog({ au, onClose }: { au: Au; onClose: () => void }) {
       )}
     >
       {options.length ? (
-        <PickTable label="Business Cycle" rows={options} columns={CYCLE_COLUMNS} picked={picked} onChange={setPicked} />
+        <PickTable label="Segmen" rows={options} columns={CYCLE_COLUMNS} picked={picked} onChange={setPicked} />
       ) : (
-        <p className="m-0">Seluruh Business Cycle sudah masuk ruang lingkup.</p>
+        <p className="m-0">Seluruh Segmen sudah masuk ruang lingkup.</p>
       )}
     </Dialog>
   )
@@ -447,7 +447,7 @@ function RemoveCyclesDialog({ au, onClose }: { au: Au; onClose: () => void }) {
       wide
       isDismissable={!why}
       onOpenChange={(o) => !o && onClose()}
-      title="Remove Business Cycle"
+      title="Remove Segmen"
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>
@@ -461,17 +461,17 @@ function RemoveCyclesDialog({ au, onClose }: { au: Au; onClose: () => void }) {
                 const rec = x.au.find((a) => a.id === au.id)
                 if (!rec) return
                 rec.cycles = rec.cycles.filter((c) => !picked.includes(c))
-                pushHistory(x, rec, 'Remove Business Cycle', why.trim())
+                pushHistory(x, rec, 'Remove Segmen', why.trim())
               })
               close()
             }}
           >
-            Remove {picked.length || ''} business cycle{picked.length === 1 ? '' : 's'}
+            Remove {picked.length || ''} segmen
           </Button>
         </>
       )}
     >
-      <PickTable label="Business Cycle" rows={rows} columns={CYCLE_COLUMNS} picked={picked} onChange={setPicked} />
+      <PickTable label="Segmen" rows={rows} columns={CYCLE_COLUMNS} picked={picked} onChange={setPicked} />
       <TextField label="Justifikasi Penghapusan" isRequired rows={3} value={why} onChange={setWhy} />
     </Dialog>
   )
@@ -481,8 +481,8 @@ function submitErrors(au: { name: string; type: string; cycles: string[]; inacti
   const errors: string[] = []
   if (!au.name.trim()) errors.push('Nama Audit Universe is required.')
   if (!au.type) errors.push('Tipe Audit Universe is required.')
-  if (/Financial Reporting/.test(au.type) && !au.cycles.length) errors.push('Add at least one Business Cycle to the scope.')
-  if (au.inactiveCycles.length) errors.push(`Business Cycle not active in Master Data: ${au.inactiveCycles.join(', ')}.`)
+  if (/Financial Reporting/.test(au.type) && !au.cycles.length) errors.push('Add at least one Segmen to the scope.')
+  if (au.inactiveCycles.length) errors.push(`Segmen not active in Master Data: ${au.inactiveCycles.join(', ')}.`)
   return { errors }
 }
 
@@ -569,8 +569,8 @@ export function AuDetail() {
         <InfoTile
           icon="shield"
           label="Scope"
-          value={`${au.cycles.length} business cycles`}
-          sub={`${scs.length} sub-cycles, ${bps.length} business processes`}
+          value={`${au.cycles.length} segmen`}
+          sub={`${scs.length} proses, ${bps.length} sub-proses`}
         />
       </InfoTiles>
       {au.inactiveReason ? (
@@ -606,7 +606,7 @@ export function AuDetail() {
               .map((b) => ({ id: b.id, name: b.name, owner: b.bpo || s.owner || '-', apps: b.apps.map((a) => n.asset(a)) })),
           })),
       }))}
-      empty={<Callout>Belum ada Business Cycle.</Callout>}
+      empty={<Callout>Belum ada Segmen.</Callout>}
       actions={
         edit && (
           <>
@@ -617,10 +617,10 @@ export function AuDetail() {
               isDisabled={!au.cycles.length}
               onPress={() => setOpen('rm')}
             >
-              Remove Business Cycle
+              Remove Segmen
             </Button>
             <Button variant="secondary" size="sm" icon={<Icon name="plus" size={16} />} onPress={() => setOpen('add')}>
-              Add Business Cycle
+              Add Segmen
             </Button>
           </>
         )
@@ -630,15 +630,15 @@ export function AuDetail() {
 
   const riskRows = au.cycles.map((bc) => ({ id: bc, bc: d.businessCycles.find((b) => b.id === bc), r: cycleRisk(d, bc) }))
   const risk = (
-    <Section title="Indikasi risiko per Business Cycle (usulan, bukan dari UI Simulasi)">
+    <Section title="Indikasi risiko per Segmen (usulan, bukan dari UI Simulasi)">
       <DataTable
-        label="Indikasi risiko per Business Cycle"
+        label="Indikasi risiko per Segmen"
         rowKey={(r) => r.id}
         rows={riskRows}
         columns={[
-          { id: 'bc', header: 'Business Cycle', cell: (r) => <b>{r.bc?.name ?? r.id}</b> },
-          { id: 'sc', header: 'Sub-Cycle', align: 'end', cell: (r) => r.r.sc },
-          { id: 'bp', header: 'Business Process', align: 'end', cell: (r) => r.r.bp },
+          { id: 'bc', header: 'Segmen', cell: (r) => <b>{r.bc?.name ?? r.id}</b> },
+          { id: 'sc', header: 'Proses', align: 'end', cell: (r) => r.r.sc },
+          { id: 'bp', header: 'Sub-proses', align: 'end', cell: (r) => r.r.bp },
           { id: 'rk', header: 'Risiko / Kontrol', align: 'end', cell: (r) => `${r.r.risks} / ${r.r.ctls}` },
           {
             id: 'lvl',
@@ -704,7 +704,7 @@ export function AuDetail() {
               </>
             ),
           },
-          { id: 'scope', label: 'Ruang Lingkup', sub: `${au.cycles.length} business cycle`, content: scope },
+          { id: 'scope', label: 'Ruang Lingkup', sub: `${au.cycles.length} segmen`, content: scope },
           { id: 'risk', label: 'Indikasi Risiko', sub: 'Usulan dari profil risiko', content: risk },
         ]}
       />

@@ -188,7 +188,7 @@ function PatUploadDialog({ onClose }: { onClose: () => void }) {
             { id: 'name', header: 'Nama PAT', cell: (r) => <b>{r.name}</b> },
             { id: 'per', header: 'Periode', cell: (r) => r.periode },
             { id: 'bobot', header: 'Rasio Bobot', cell: (r) => `${r.weights.eff}% / ${r.weights.risk}%` },
-            { id: 'scope', header: 'Sub-Cycle', cell: (r) => r.scope.join(', ') },
+            { id: 'scope', header: 'Proses', cell: (r) => r.scope.join(', ') },
           ]}
         />
       )}
@@ -224,7 +224,7 @@ export function PatList() {
           { k: 'name', label: 'Nama PAT', get: (p) => p.name ?? '' },
           { k: 'tipe', label: 'Tipe PAT', type: 'enum', get: (p) => String(p.tipe ?? '') },
           { k: 'periode', label: 'Periode', type: 'enum', get: (p) => p.periode },
-          { k: 'scope', label: 'Sub-Cycle', type: 'number', get: (p) => p.scope.length },
+          { k: 'scope', label: 'Proses', type: 'number', get: (p) => p.scope.length },
           { k: 'mapa', label: 'Proyek MAPA', type: 'number', get: (p) => projectsOf(d, p).length },
           { k: 'start', label: 'Mulai', type: 'date', get: (p) => p.start },
           { k: 'end', label: 'Selesai', type: 'date', get: (p) => p.end },
@@ -243,7 +243,7 @@ export function PatList() {
             status: ['status'],
             tags: ['periode'],
             facts: [
-              ['Sub-Cycle', p.scope.length],
+              ['Proses', p.scope.length],
               ['Proyek MAPA', projectsOf(d, p).length],
               ['Estimasi Mandays', mandays(p) || '-'],
             ],
@@ -298,16 +298,16 @@ function submitChecks(d: Data, pat: Pat): SubmitCheck {
     .filter(([v]) => !String(v ?? '').trim())
     .map(([, label]) => label)
   if (missing.length) errors.push(`Required: ${missing.join(', ')}.`)
-  if (!pat.scope.length) errors.push('The scope has no sub-cycle yet.')
+  if (!pat.scope.length) errors.push('The scope has no proses yet.')
   const pending = removalsOf(d, pat)
     .filter((r) => r.step >= 0)
     .map((r) => r.target)
-  if (pending.length) errors.push(`Sub-cycle removal still In Review: ${pending.join(', ')}.`)
+  if (pending.length) errors.push(`Proses removal still In Review: ${pending.join(', ')}.`)
   const inactive = pat.scope.filter((id) => {
     const sc = d.subCycles.find((s) => s.id === id)
     return !sc || sc.status !== 'Approved' || (sc.active ?? 'Aktif') !== 'Aktif'
   })
-  if (inactive.length) errors.push(`Sub-cycle inactive in Master Data: ${inactive.join(', ')}.`)
+  if (inactive.length) errors.push(`Proses inactive in Master Data: ${inactive.join(', ')}.`)
   const auCycles = d.au.filter((a) => a.status === 'Approved' && a.active === 'Aktif')
   const notInAu = pat.scope.filter((id) => !auCycles.some((a) => a.cycles.includes(d.subCycles.find((s) => s.id === id)?.bc ?? '')))
   if (notInAu.length) warnings.push(`Not in an Approved, active Audit Universe: ${notInAu.join(', ')}. Check the AU against Master Data.`)
@@ -322,7 +322,7 @@ function RemovalRequests({ d, pat }: { d: Data; pat: Pat }) {
   const n = names(d)
   const list = removalsOf(d, pat)
   return (
-    <Section title="Permintaan Penghapusan Sub-Cycle (BRD, bukan dari UI Simulasi)">
+    <Section title="Permintaan Penghapusan Proses (BRD, bukan dari UI Simulasi)">
       {list.length ? (
         <div className="flex flex-col gap-4 min-w-0">
           {list.map((r) => (
@@ -331,7 +331,7 @@ function RemovalRequests({ d, pat }: { d: Data; pat: Pat }) {
                 fields={[
                   { label: 'Nomor permintaan', value: r.id },
                   { label: 'Status', value: <StatusPill label={r.status} /> },
-                  { label: 'Sub-Cycle', full: true, value: `${r.target}: ${n.sc(r.target)}` },
+                  { label: 'Proses', full: true, value: `${r.target}: ${n.sc(r.target)}` },
                   { label: 'Justifikasi Penghapusan', full: true, value: <MultiLine>{r.justification}</MultiLine> },
                 ]}
               />
@@ -357,7 +357,7 @@ function RemovedApps({ d, pat }: { d: Data; pat: Pat }) {
         rowKey={(r) => `${r.bp}|${r.app}`}
         rows={removed}
         columns={[
-          { id: 'bp', header: 'Business Process', cell: (r) => r.bp },
+          { id: 'bp', header: 'Sub-proses', cell: (r) => r.bp },
           { id: 'app', header: 'Aplikasi', cell: (r) => n.asset(r.app) },
           { id: 'just', header: 'Justifikasi', cell: (r) => <MultiLine>{r.justification}</MultiLine> },
           { id: 'at', header: 'Tanggal', cell: (r) => formatDate(r.at.slice(0, 10)) },
@@ -753,7 +753,7 @@ export function PatDetail() {
           isDisabled={!pat.scope.length}
           onPress={() => setOpen('rm')}
         >
-          Remove Sub-Cycle
+          Remove Proses
         </Button>
       )}
       {edit && (
@@ -775,7 +775,7 @@ export function PatDetail() {
           isDisabled={!pat.scope.length}
           onPress={() => setOpen('add')}
         >
-          Add Sub-Cycle
+          Add Proses
         </Button>
       )}
       {edit && (
@@ -808,11 +808,11 @@ export function PatDetail() {
                   {isTl && !edit && (
                     <Callout>
                       The scope is locked while the PAT is <b>{pat.status}</b>; it changes only while the PAT is New or sent back.
-                      {canRemoveScope ? ' A sub-cycle removal can still be requested.' : ''}
+                      {canRemoveScope ? ' A proses removal can still be requested.' : ''}
                     </Callout>
                   )}
                   <ProposalNote>
-                    Penghapusan sub-cycle menjadi permintaan yang disetujui Kepala Divisi ASQ, bukan penghapusan langsung seperti pada UI Simulasi.
+                    Penghapusan proses menjadi permintaan yang disetujui Kepala Divisi ASQ, bukan penghapusan langsung seperti pada UI Simulasi.
                   </ProposalNote>
                 </div>
                 <RemovedApps d={d} pat={pat} />
@@ -835,7 +835,7 @@ export function PatDetail() {
   const covered = mapaCovered(d, pat)
   const unassigned = pat.scope.filter((s) => !covered.has(s))
   const mapaSteps = d.workflows.mapa.steps.length
-  const canCreateProject = !(pat.status === 'New' || pat.status === 'Rejected' || (pat.status === 'In Review' && pat.step === 0))
+  const canCreateProject = pat.status === 'Approved'
   const createProject = () => {
     if (!['HOA', 'KTA'].includes(currentRole(d))) {
       toast({ tone: 'err', message: 'HOA or the KTA creates projects. Switch role in the top bar.' })
@@ -873,9 +873,9 @@ export function PatDetail() {
               href: `/icofr/mapa/${m.id}`,
             }))}
           />
-          {unassigned.length > 0 && <Callout tone="warn">Sub-cycle belum masuk proyek MAPA: {unassigned.map((s) => n.sc(s)).join(', ')}</Callout>}
+          {unassigned.length > 0 && <Callout tone="warn">Proses belum masuk proyek MAPA: {unassigned.map((s) => n.sc(s)).join(', ')}</Callout>}
           {!canCreateProject && (
-            <Callout>Create Project opens once the Kepala Divisi ASQ has validated the PAT (Validated by ASQ).</Callout>
+            <Callout>Create Project terbuka setelah PAT Approved.</Callout>
           )}
           <Callout>
             Divisi HOA membuat project Interim, Year-End dan DCP dari PAT; tiap project punya satu MAPA. PAT menjadi <b>Validated by HOA</b> secara otomatis setelah
@@ -1059,7 +1059,7 @@ function PatSummary({
         <InfoTile
           icon="shield"
           label="Scope"
-          value={`${pat.scope.length} sub-cycles`}
+          value={`${pat.scope.length} proses`}
           sub={
             first && projects.length === 1 ? (
               <>

@@ -1,4 +1,5 @@
 import type { Data } from './data'
+import type { Control, JenisPengendalian } from './data/types'
 
 export const PROTOTYPE_DATE = '2027-09-15'
 const DAY = 864e5
@@ -51,4 +52,18 @@ export function controlLineage(d: Data, ctlId: string) {
   const sc = bp && d.subCycles.find((s) => s.id === bp.sc)
   const bc = sc && d.businessCycles.find((b) => b.id === sc.bc)
   return { ctl, bp, sc, bc }
+}
+
+export const JENIS_PENGENDALIAN: JenisPengendalian[] = ['PLC', 'ITAC', 'ITGC']
+
+export const ITGC_SEGMEN = 'ITG'
+
+export function segmenOf(d: Data, ctl: Control) {
+  const sc = d.subCycles.find((s) => s.id === d.businessProcesses.find((b) => b.id === ctl.bp)?.sc)
+  return sc?.bc ?? ''
+}
+
+export function jenisOf(d: Data, ctl: Control): JenisPengendalian {
+  if (ctl.scope === 'ITGC' || segmenOf(d, ctl) === ITGC_SEGMEN) return 'ITGC'
+  return ctl.scope === 'ITAC' || /Otomatis/.test(ctl.nature) ? 'ITAC' : 'PLC'
 }

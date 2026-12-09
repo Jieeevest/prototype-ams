@@ -9,8 +9,8 @@ export const REMOVAL_KIND = 'Penghapusan Sub-Cycle PAT'
 export const NOTE = 'mt-3 mx-0 mb-0 text-12 text-gray-700'
 
 export const SUBCYCLE_COLUMNS: TableColumn<SubCycle>[] = [
-  { id: 'name', header: 'Nama Sub-Cycle', cell: (s) => <NameCode name={s.name} code={s.id} /> },
-  { id: 'desc', header: 'Deskripsi Sub-Cycle', cell: (s) => s.desc ?? '' },
+  { id: 'name', header: 'Nama Proses', cell: (s) => <NameCode name={s.name} code={s.id} /> },
+  { id: 'desc', header: 'Deskripsi Proses', cell: (s) => s.desc ?? '' },
 ]
 
 export const projectsOf = (d: Data, pat: Pat): Mapa[] => d.mapa.filter((m) => m.pat === pat.id)

@@ -32,7 +32,7 @@ registerApp({
     sub: 'Internal Control over Financial Reporting (COSO)',
     desc: 'Plan the audit universe, run the electronic working papers and follow remediation to closure.',
     inside: [
-      ['Audit Universe', 'Auditable business cycles'],
+      ['Audit Universe', 'Segmen yang dapat diaudit'],
       ['PAT', 'Annual Audit Plan'],
       ['MAPA', 'Audit Planning Memo'],
       ['KKPA', 'Audit Working Paper'],

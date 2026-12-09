@@ -348,12 +348,12 @@ export function KkptDetail() {
           value: <EditText edit={edit} label="Nama Matriks Defisiensi" value={dr.get('name')} onChange={(v) => dr.set('name', v)} />,
         },
         { label: 'Nomor KKPA', value: kkpa ? <DocLink href={`/icofr/kkpa/${kkpa.id}`}>{kkpa.nomor}</DocLink> : '-' },
-        { label: 'Sub-Cycle', value: lineage.sc?.name ?? '-' },
+        { label: 'Proses', value: lineage.sc?.name ?? '-' },
         {
           label: 'Kertas Kerja Elektronik ID',
           value: kkpt.kke ? <DocLink href={`/icofr/kke/${kkpt.kke}`}>{kkpt.kke}</DocLink> : '-',
         },
-        { label: 'Business Process', value: lineage.bp?.name ?? '-' },
+        { label: 'Sub-proses', value: lineage.bp?.name ?? '-' },
         { label: 'Ketua Tim Audit', value: ktaNames(d, mapa) },
         { label: 'Nomor Kontrol', value: <DocLink href={`/icofr/ref/ctl/${kkpt.ctl}`}>{kkpt.ctl}</DocLink> },
         { label: 'Anggota Tim Audit', value: kkpa ? nm.user(kkpa.ata) : '-' },
@@ -545,8 +545,8 @@ export function KkptDetail() {
       <InfoGroup label="Where it happened">
         <FactList
           items={[
-            { label: 'Sub-cycle', value: lineage.sc?.name ?? '-' },
-            { label: 'Business process', value: lineage.bp?.name ?? '-' },
+            { label: 'Proses', value: lineage.sc?.name ?? '-' },
+            { label: 'Sub-proses', value: lineage.bp?.name ?? '-' },
             { label: 'Lokasi / divisi', value: kkpt.lokasi || '-' },
           ]}
         />

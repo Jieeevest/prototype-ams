@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { Button as AriaButton, Label, Radio, RadioGroup } from 'react-aria-components'
+import { Button as AriaButton, Checkbox as AriaCheckbox, CheckboxGroup, Label, Radio, RadioGroup } from 'react-aria-components'
+import { Avatar } from '../../../../components/ui/Avatar'
 import { Button } from '../../../../components/ui/Button'
 import { DataTable, NameCode, PickTable } from '../../../../components/ui/DataTable'
 import { DateField, type DateRangeValue } from '../../../../components/ui/DateRangeField'
 import { Dialog } from '../../../../components/ui/Dialog'
 import { FormField, FormGrid, LockedValue } from '../../../../components/ui/FormSection'
-import { FieldGrid } from '../../../../components/ui/FieldGrid'
 import { FileField } from '../../../../components/ui/FileField'
 import { Icon } from '../../../../components/ui/Icon'
 import { Callout } from '../../../../components/ui/Panels'
@@ -15,7 +15,7 @@ import { Tag } from '../../../../components/ui/Tag'
 import { TextField } from '../../../../components/ui/TextField'
 import { toast } from '../../../../components/ui/Toast'
 import { cx } from '../../../../lib/cx'
-import { formatDate, nowStamp } from '../../../../lib/format'
+import { formatDate, formatRange, nowStamp } from '../../../../lib/format'
 import { currentRole, currentUser } from '../../../../lib/store'
 import { pushHistory } from '../../../../lib/workflow'
 import { store, useData } from '../../data'
@@ -56,7 +56,7 @@ export function ScopeDialog({ pat, create, onClose }: { pat: Pat; create: boolea
       isOpen
       wide
       onOpenChange={(o) => !o && onClose()}
-      title={create ? 'Create Scope Audit' : 'Add Sub-Cycle'}
+      title={create ? 'Create Scope Audit' : 'Add Proses'}
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>
@@ -69,9 +69,9 @@ export function ScopeDialog({ pat, create, onClose }: { pat: Pat; create: boolea
                 const p = x.pat.find((p) => p.id === pat.id)
                 if (!p) return
                 p.scope = [...p.scope, ...picked]
-                pushHistory(x, p, 'Add Sub-Cycle', picked.join(', '))
+                pushHistory(x, p, 'Add Proses', picked.join(', '))
               })
-              toast({ tone: 'ok', message: `${picked.length} sub-cycle added.` })
+              toast({ tone: 'ok', message: `${picked.length} proses added.` })
               close()
             }}
           >
@@ -80,9 +80,9 @@ export function ScopeDialog({ pat, create, onClose }: { pat: Pat; create: boolea
         </>
       )}
     >
-      <p className="m-0 text-gray-700">Sub-cycle dari Audit Universe yang Approved dan Aktif.</p>
+      <p className="m-0 text-gray-700">Proses dari Audit Universe yang Approved dan Aktif.</p>
       <Select
-        label={create ? 'Audit Universe/Business Cycle' : 'Penambahan Sub-Cycle untuk Business Cycle?'}
+        label={create ? 'Audit Universe/Segmen' : 'Penambahan Proses untuk Segmen?'}
         size="md"
         items={[{ id: '', label: 'All' }, ...cycles.map(([id, label]) => ({ id, label }))]}
         value={bc}
@@ -93,12 +93,12 @@ export function ScopeDialog({ pat, create, onClose }: { pat: Pat; create: boolea
         }}
       />
       <PickTable
-        label="Sub-Cycle"
+        label="Proses"
         rows={pickable.filter((s) => !bc || s.bc === bc)}
         columns={SUBCYCLE_COLUMNS}
         picked={picked}
         onChange={setPicked}
-        empty="Tidak ada sub-cycle yang dapat dipilih."
+        empty="Tidak ada proses yang dapat dipilih."
       />
       {!create && <FileField label="Upload File Pendukung Justifikasi" />}
     </Dialog>
@@ -115,7 +115,7 @@ export function RemoveScopeDialog({ pat, onClose }: { pat: Pat; onClose: () => v
       wide
       isDismissable={!why}
       onOpenChange={(o) => !o && onClose()}
-      title="Remove Sub-Cycle"
+      title="Remove Proses"
       footer={(close) => (
         <>
           <Button variant="secondary" onPress={close}>
@@ -149,14 +149,14 @@ export function RemoveScopeDialog({ pat, onClose }: { pat: Pat; onClose: () => v
         </>
       )}
     >
-      <Callout>Remove mengirim permintaan kepada Kepala Divisi ASQ. Sub-cycle tetap dalam ruang lingkup sampai disetujui.</Callout>
+      <Callout>Remove mengirim permintaan kepada Kepala Divisi ASQ. Proses tetap dalam ruang lingkup sampai disetujui.</Callout>
       <PickTable
-        label="Sub-Cycle"
+        label="Proses"
         rows={subCyclesOf(d, pat.scope)}
         columns={SUBCYCLE_COLUMNS}
         picked={picked}
         onChange={setPicked}
-        empty="Tidak ada sub-cycle yang dapat dipilih."
+        empty="Tidak ada proses yang dapat dipilih."
       />
       <TextField label="Justifikasi Penghapusan" isRequired rows={3} value={why} onChange={setWhy} />
       <FileField label="Upload File Pendukung Justifikasi" />
@@ -194,7 +194,7 @@ export function RemoveAppDialog({ pat, onClose }: { pat: Pat; onClose: () => voi
                 toast({
                   tone: 'err',
                   title: 'Not an ITGC process',
-                  message: 'Remove Application applies to ITGC business processes only.',
+                  message: 'Remove Application applies to ITGC sub-proses only.',
                 })
                 return
               }
@@ -217,7 +217,7 @@ export function RemoveAppDialog({ pat, onClose }: { pat: Pat; onClose: () => voi
       )}
     >
       <Select
-        label="Business Process"
+        label="Sub-proses"
         size="md"
         items={bps.map((b) => ({ id: b.id, label: `${b.id}: ${b.name}${isItgcProcess(d, b.id) ? ' (ITGC)' : ''}` }))}
         value={bp}
@@ -227,7 +227,7 @@ export function RemoveAppDialog({ pat, onClose }: { pat: Pat; onClose: () => voi
         }}
       />
       {bp && !isItgcProcess(d, bp) && (
-        <Callout tone="error">{bp} is not an ITGC business process. Remove Application applies to ITGC only.</Callout>
+        <Callout tone="error">{bp} is not an ITGC sub-proses. Remove Application applies to ITGC only.</Callout>
       )}
       <PickTable
         label="Aplikasi"
@@ -270,24 +270,24 @@ function carryFromInterim(x: Data, interimMapa: Mapa, target: Mapa) {
 
 const THIS_YEAR = Number(PROTOTYPE_DATE.slice(0, 4))
 
-const patOpen = (pat: Pat) => !(pat.status === 'New' || pat.status === 'Rejected' || (pat.status === 'In Review' && pat.step === 0))
+const patOpen = (pat: Pat) => pat.status === 'Approved'
 
 type StepId = 'source' | 'project' | 'team' | 'summary'
 
 const STEP_LABEL: Record<StepId, string> = { source: 'Source', project: 'Project', team: 'Team', summary: 'Summary' }
 
 const KIND_TEXT: Record<string, string> = {
-  Interim: 'ToD and ToE during the fiscal year.',
-  'Year-End': 'Roll-forward to 31 December and PTD; carries the Interim data.',
-  DCP: 'Disclosure Controls and Procedures.',
+  Interim: 'Uji rancangan (ToD) dan efektivitas operasi (ToE) selama tahun berjalan.',
+  'Year-End': 'Roll-forward sampai 31 Desember dan PTD, melanjutkan data Interim.',
+  DCP: 'Pengujian Disclosure Controls and Procedures.',
 }
 
 const radioCard = ({ isSelected, isHovered, isFocusVisible, isDisabled }: { isSelected: boolean; isHovered: boolean; isFocusVisible: boolean; isDisabled: boolean }) =>
   cx(
-    'flex items-start gap-3 p-3 rounded-xl border font-sans outline-none transition-[border-color,background-color] duration-120',
+    'flex items-start gap-3 p-3 rounded-xl border font-sans outline-none transition-[border-color,background-color,box-shadow] duration-120',
     isDisabled ? 'cursor-not-allowed opacity-60 border-line bg-gray-50' : 'cursor-pointer',
     !isDisabled && (isSelected ? 'border-brand-600 bg-brand-50' : isHovered ? 'border-gray-400 bg-white' : 'border-line bg-white'),
-    isFocusVisible && 'shadow-focus',
+    isFocusVisible ? 'shadow-focus' : !isDisabled && (isHovered ? 'shadow-[0_6px_16px_#181c211f]' : 'shadow-[0_2px_6px_#181c2114]'),
   )
 
 function RadioDot({ on }: { on: boolean }) {
@@ -295,6 +295,63 @@ function RadioDot({ on }: { on: boolean }) {
     <span aria-hidden className={cx('shrink-0 mt-0.5 grid place-items-center w-4 h-4 rounded-full border', on ? 'border-brand-600' : 'border-gray-400 bg-white')}>
       {on && <span className="w-2 h-2 rounded-full bg-brand-600" />}
     </span>
+  )
+}
+
+function CheckMark({ on }: { on: boolean }) {
+  return (
+    <span aria-hidden className={cx('shrink-0 mt-0.5 grid place-items-center w-4 h-4 rounded-sm border text-white', on ? 'border-brand-600 bg-brand-600' : 'border-gray-400 bg-white')}>
+      {on && <Icon name="check" size={12} />}
+    </span>
+  )
+}
+
+function AtaPicker({ value, onChange, period }: { value: string[]; onChange: (ids: string[]) => void; period: DateRangeValue }) {
+  const d = useData()
+  const atas = d.users.filter((u) => ['ATA', 'ATA2'].includes(u.role))
+  const busyOf = (uid: string) =>
+    d.mapa
+      .filter((m) => m.status !== 'Closed' && m.team.includes(uid))
+      .map((m) => ({ m, clash: !!period.start && !!period.end && !!m.start && !!m.end && m.start <= period.end && m.end >= period.start }))
+  return (
+    <CheckboxGroup value={value} onChange={onChange} aria-label="Anggota Tim Audit" className="grid grid-cols-2 max-[640px]:grid-cols-1 gap-2">
+      {atas.map((u) => {
+        const busy = busyOf(u.id)
+        const clashes = busy.filter((b) => b.clash).length
+        return (
+          <AriaCheckbox key={u.id} value={u.id} className={radioCard}>
+            {({ isSelected }) => (
+              <>
+                <CheckMark on={isSelected} />
+                <span className="flex-1 flex flex-col gap-2 min-w-0">
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Avatar name={u.name} size="sm" />
+                    <span className="flex flex-col min-w-0">
+                      <b className="text-14 leading-[20px] font-semibold text-ink truncate">{u.name}</b>
+                      <span className="text-12 leading-[18px] text-gray-700">{u.jabatan}</span>
+                    </span>
+                    <span className="ml-auto shrink-0">
+                      <Tag label={busy.length ? `${busy.length} project aktif` : 'Tersedia'} tone={!busy.length ? 'green' : clashes ? 'amber' : 'grey'} size="sm" />
+                    </span>
+                  </span>
+                  {busy.length > 0 && (
+                    <ul className="m-0 p-0 list-none flex flex-col gap-1 pt-2 border-t border-line">
+                      {busy.map(({ m, clash }) => (
+                        <li key={m.id} className="flex items-baseline justify-between gap-3 text-12 leading-[18px]">
+                          <span className="text-ink truncate">{m.name}</span>
+                          <span className={cx('shrink-0 tabular-nums', clash ? 'text-amber-600 font-medium' : 'text-gray-700')}>{formatRange(m.start, m.end)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {clashes > 0 && <span className="text-12 leading-[18px] font-medium text-amber-600">Jadwal beririsan dengan {clashes} project.</span>}
+                </span>
+              </>
+            )}
+          </AriaCheckbox>
+        )
+      })}
+    </CheckboxGroup>
   )
 }
 
@@ -319,6 +376,29 @@ function GroupLabel({ children }: { children: ReactNode }) {
   return <Label className="text-14 leading-[20px] font-medium text-ink font-sans">{children}</Label>
 }
 
+function SummaryCard({ title, onEdit, children }: { title: string; onEdit: () => void; children: ReactNode }) {
+  return (
+    <section className="flex flex-col min-w-0 rounded-xl border border-line bg-white shadow-card">
+      <header className="flex items-center justify-between gap-2 py-2 pl-4 pr-2 border-b border-line">
+        <h4 className="m-0 text-14 leading-[20px] font-semibold text-ink">{title}</h4>
+        <Button size="sm" variant="ghost" aria-label={`Ubah ${title}`} onPress={onEdit}>
+          Ubah
+        </Button>
+      </header>
+      <dl className="m-0 px-4 py-1">{children}</dl>
+    </section>
+  )
+}
+
+function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-3 py-2.5 border-t border-line first:border-t-0">
+      <dt className="text-14 leading-[20px] text-gray-700">{label}</dt>
+      <dd className="m-0 min-w-0 text-14 leading-[20px] text-ink wrap-anywhere">{children}</dd>
+    </div>
+  )
+}
+
 function Part({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3">
@@ -330,13 +410,12 @@ function Part({ title, children }: { title: string; children: ReactNode }) {
 
 function formFor(pat: Pat | undefined, taken: Set<string>) {
   return {
-    kind: pat ? (PROJECT_KINDS.find((k) => !taken.has(k)) ?? '') : NON_PAT_KIND,
+    kind: pat ? (PROJECT_KINDS.find((k) => !taken.has(k)) ?? PROJECT_KINDS[0]) : NON_PAT_KIND,
+    dari: '',
+    name: '',
     tahun: pat?.periode ?? String(THIS_YEAR),
     erl: '',
     dasar: { nomor: '', tanggal: '', pemohon: '', alasan: '' } as ProjectDasar,
-    latar: pat?.latar ?? '',
-    tujuan: pat?.latar ?? '',
-    sumber: pat ? [pat.nomor, pat.sumber].filter(Boolean).join(', ') : '',
     period: { start: '', end: '' } as DateRangeValue,
     ma: pat?.ma ?? '',
     ktas: pat?.kta ? [pat.kta] : ([] as string[]),
@@ -352,9 +431,9 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
   const n = names(d)
   const pats = d.pat.filter(patOpen).sort((a, b) => b.periode.localeCompare(a.periode))
   const kindsOf = (p?: Pat) => new Set(p ? d.projects.filter((x) => x.pat === p.id).map((x) => x.kind) : [])
-  const full = (p: Pat) => PROJECT_KINDS.every((k) => kindsOf(p).has(k))
+  const countOf = (p: Pat, k: string) => d.projects.filter((x) => x.pat === p.id && x.kind === k).length
   const [source, setSource] = useState<'PAT' | 'Non-PAT'>('PAT')
-  const [patId, setPatId] = useState(fixedPat?.id ?? pats.find((p) => !full(p))?.id ?? '')
+  const [patId, setPatId] = useState(fixedPat?.id ?? pats[0]?.id ?? '')
   const pat = source === 'PAT' ? (fixedPat ?? d.pat.find((p) => p.id === patId)) : undefined
   const taken = kindsOf(pat)
   const [f, setF] = useState<ProjectForm>(() => formFor(pat, taken))
@@ -373,19 +452,25 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
   const kind = f.kind
   const tahun = f.tahun
   const erl = pat ? '' : f.erl || defaultScoping(d, tahun)
-  const interimOf = pat && d.projects.find((p) => p.pat === pat.id && p.kind === 'Interim')
-  const past = !!f.period.start && f.period.start < PROTOTYPE_DATE
+  const interims = pat ? d.projects.filter((p) => p.pat === pat.id && p.kind === 'Interim') : []
+  const dari = f.dari || interims.find((i) => !d.projects.some((p) => p.dari === i.id))?.id || interims[0]?.id || ''
+  const interimOf = interims.find((i) => i.id === dari)
   const reversed = !!f.period.start && !!f.period.end && f.period.end < f.period.start
+  const same = pat ? countOf(pat, kind) : 0
+  const npSeq = d.projects.filter((p) => !p.pat && p.tahun === tahun).length + 1
+  const projectName = pat
+    ? `ICoFR ${kind} ${tahun}${same ? ` ${same + 1}` : ''}`
+    : `ICoFR ${kind} ${tahun}${npSeq > 1 ? ` NP-${String(npSeq).padStart(2, '0')}` : ''}`
   const missingOf = (s: StepId): string[] =>
     s === 'source'
       ? source === 'PAT' && !pat ? ['PAT'] : []
       : s === 'project'
         ? [
             !kind && 'jenis project',
+            !f.name.trim() && 'nama project',
             !pat && !Object.values(f.dasar).every((v) => v.trim()) && 'dasar penugasan',
             !f.period.start && 'tanggal mulai',
             !f.period.end && 'tanggal selesai',
-            past && 'tanggal mulai sebelum hari ini',
             reversed && 'tanggal selesai sebelum tanggal mulai',
           ].filter((x): x is string => !!x)
         : s === 'team'
@@ -394,7 +479,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
   const missing = missingOf(step)
   const ready = steps.every((s) => !missingOf(s).length)
   const create = (close: () => void) => {
-    const { dasar, latar, tujuan, sumber, period, ma, ktas, team } = f
+    const { dasar, period, ma, ktas, team } = f
     const inisiator = ktas.length === 1 ? ktas[0] : f.inisiator
     let nomor = ''
     let carried: ReturnType<typeof carryFromInterim> | undefined
@@ -407,14 +492,14 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
         const code = kind === 'Year-End' ? 'YE' : kind === 'Interim' ? 'INT' : kind
         const base = `PRJ-${tahun}-${code}`
         const projectId = x.projects.some((p) => p.id === base) ? `${base}-${x.projects.length + 1}` : base
-        const interim = x.projects.find((p) => p.pat === pat.id && p.kind === 'Interim')
+        const interim = x.projects.find((p) => p.id === dari)
         project = {
           id: projectId,
           nomor: `PRJ/${tahun}/ICOFR/${projectId.slice(base.length - code.length)}`,
           pat: pat.id,
           kind,
           tahun,
-          name: `ICoFR ${kind} ${tahun}`,
+          name: f.name.trim(),
           ...(kind === 'Year-End' && interim ? { dari: interim.id } : {}),
         }
       } else {
@@ -426,7 +511,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
           dasar,
           kind,
           tahun,
-          name: `ICoFR ${kind} ${tahun}${seq > 1 ? ` ${code}` : ''}`,
+          name: f.name.trim(),
           ...(erl ? { scoping: erl } : {}),
         }
       }
@@ -447,12 +532,13 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
         team,
         start: period.start,
         end: period.end,
-        latar,
-        tujuan,
-        sumber,
+        latar: '',
+        tujuan: '',
+        sumber: '',
         tipePengujian: kind === 'DCP' ? 'DCP' : 'Non-DCP',
         scope: [],
         bps: [],
+        lingkup: [],
         controls: [],
         milestones: (x.milestoneNames ?? []).map((name) => ({ name, start: '', end: '' })),
         budget: { rencana: [], realisasi: [] },
@@ -470,6 +556,7 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
       if (kind === 'Year-End' && interimMapa) {
         mapa.scope = [...interimMapa.scope]
         mapa.bps = [...interimMapa.bps]
+        mapa.lingkup = [...(interimMapa.lingkup ?? [])]
         carried = carryFromInterim(x, interimMapa, mapa)
         pushHistory(x, mapa, 'Dibawa dari Interim', `${carried.controls} kontrol, ${carried.lini} data Lini 1 & 2, ${carried.findings} temuan terbuka dari ${interimMapa.nomor}`)
       }
@@ -501,54 +588,114 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
                 <Choice
                   key={p.id}
                   value={p.id}
-                  isDisabled={full(p)}
                   title={
                     <span className="flex items-center justify-between gap-2">
                       PAT {p.periode}
                       <StatusPill label={p.status} size="sm" />
                     </span>
                   }
-                  text={`${p.nomor}, ${p.scope.length} sub-cycle`}
+                  text={`${p.nomor}, ${p.scope.length} proses`}
                 >
                   <span className="flex flex-wrap gap-1.5 pt-1">
                     {PROJECT_KINDS.map((k) => (
-                      <Tag key={k} label={kinds.has(k) ? `${k} created` : `${k} available`} tone={kinds.has(k) ? 'grey' : 'green'} size="sm" />
+                      <Tag key={k} label={`${k} ${countOf(p, k)}`} tone={kinds.has(k) ? 'grey' : 'green'} size="sm" />
                     ))}
                   </span>
                 </Choice>
               )
             })}
-            <span className="text-12 leading-[18px] text-gray-700 font-sans">Only PATs validated by the Kepala Divisi ASQ. A PAT holds one project per kind.</span>
+            <span className="text-12 leading-[18px] text-gray-700 font-sans">Hanya PAT Approved. Satu PAT boleh punya lebih dari satu project sejenis, asal ruang lingkupnya tidak tumpang tindih.</span>
           </RadioGroup>
         ) : (
-          <Callout>No PAT is validated yet. Use Non-PAT, or wait for the Kepala Divisi ASQ to validate a PAT.</Callout>
+          <Callout>Belum ada PAT Approved. Gunakan Non-PAT.</Callout>
         ))}
     </>
   )
   const projectStep = (
     <>
+      <Part title="Project">
+        <FormGrid>
+          <TextField
+            label="Nama project"
+            isRequired
+            placeholder="Misalnya ICoFR Interim 2027"
+            value={f.name}
+            onChange={set('name')}
+            description={
+              <span className="flex flex-wrap items-center gap-2">
+                Saran nama: {projectName}
+                {f.name !== projectName && (
+                  <Button size="sm" variant="ghost" onPress={() => set('name')(projectName)}>
+                    Terapkan saran
+                  </Button>
+                )}
+              </span>
+            }
+          />
+          <Select
+            label="Tahun buku"
+            isRequired
+            size="md"
+            placeholder="Pilih tahun buku"
+            items={[...new Set([pat?.periode, String(THIS_YEAR), String(THIS_YEAR + 1)])]
+              .filter((y): y is string => !!y)
+              .sort()
+              .map((y) => ({ id: y, label: y }))}
+            value={tahun}
+            onChange={(k) => set('tahun')(String(k ?? THIS_YEAR))}
+            description={pat ? `Default mengikuti periode PAT (${pat.periode}).` : undefined}
+          />
+          <DateField
+            label="Tanggal mulai project"
+            isRequired
+            size="md"
+            value={f.period.start}
+            onChange={(v) => set('period')({ ...f.period, start: v })}
+          />
+          <DateField
+            label="Tanggal selesai project"
+            isRequired
+            size="md"
+            value={f.period.end}
+            onChange={(v) => set('period')({ ...f.period, end: v })}
+            errorMessage={reversed ? 'Must be after the start date.' : undefined}
+          />
+        </FormGrid>
+      </Part>
       {pat ? (
         <RadioGroup value={kind} onChange={set('kind')} className="flex flex-col gap-2">
-          <GroupLabel>Project kind</GroupLabel>
+          <GroupLabel>Jenis project</GroupLabel>
           <div className="grid grid-cols-3 max-[640px]:grid-cols-1 gap-2">
             {PROJECT_KINDS.map((k) => (
-              <Choice key={k} value={k} isDisabled={taken.has(k)} title={k} text={taken.has(k) ? 'Already created for this PAT.' : KIND_TEXT[k]} />
+              <Choice key={k} value={k} title={k} text={KIND_TEXT[k]} />
             ))}
           </div>
         </RadioGroup>
-      ) : (
+      ) : null}
+      {pat && kind === 'Year-End' && interims.length > 1 ? (
+        <Select
+          label="Interim asal"
+          size="md"
+          items={interims.map((p) => ({ id: p.id, label: `${p.name} (${p.id})` }))}
+          value={dari || null}
+          onChange={(k) => set('dari')(String(k ?? ''))}
+          description="Kontrol, data Lini 1 & 2, dan temuan terbuka dibawa dari project ini."
+        />
+      ) : null}
+      {pat ? null : (
         <Part title="Dasar penugasan">
           <FormGrid>
-            <Select label="Tahun Project" isRequired size="md" placeholder="Pilih tahun project" items={[THIS_YEAR, THIS_YEAR + 1].map((y) => ({ id: String(y), label: String(y) }))} value={tahun} onChange={(k) => set('tahun')(String(k ?? THIS_YEAR))} />
-            <Select
-              label="Evaluasi Ruang Lingkup (ERL)"
-              size="md"
-              placeholder="Pilih ERL"
-              items={d.scoping.filter((s) => s.status === 'Approved').map((s) => ({ id: s.id, label: s.nomor }))}
-              value={erl || null}
-              onChange={(k) => set('erl')(String(k ?? ''))}
-              description={erl && scopingStale(tahun, d.scoping.find((s) => s.id === erl)?.tahun ?? tahun) ? 'More than one fiscal year older than the project.' : undefined}
-            />
+            <div className="col-[1/-1]">
+              <Select
+                label="Evaluasi Ruang Lingkup (ERL)"
+                size="md"
+                placeholder="Pilih ERL"
+                items={d.scoping.filter((s) => s.status === 'Approved').map((s) => ({ id: s.id, label: s.nomor }))}
+                value={erl || null}
+                onChange={(k) => set('erl')(String(k ?? ''))}
+                description={erl && scopingStale(tahun, d.scoping.find((s) => s.id === erl)?.tahun ?? tahun) ? 'More than one fiscal year older than the project.' : undefined}
+              />
+            </div>
             <TextField label="Nomor dasar penugasan" isRequired value={f.dasar.nomor} onChange={setDasar('nomor')} placeholder="Nomor memo atau surat" />
             <DateField label="Tanggal dasar penugasan" isRequired size="md" value={f.dasar.tanggal} onChange={setDasar('tanggal')} />
             <div className="col-[1/-1]">
@@ -560,99 +707,90 @@ export function CreateProjectDialog({ pat: fixedPat, chooseSource, onClose }: { 
           </FormGrid>
         </Part>
       )}
-      <Part title="Uraian">
-        <FormGrid>
-          <DateField
-            label="Tanggal mulai project"
-            isRequired
-            size="md"
-            value={f.period.start}
-            onChange={(v) => set('period')({ ...f.period, start: v })}
-            errorMessage={past ? `Cannot be before today (${formatDate(PROTOTYPE_DATE)}).` : undefined}
-          />
-          <DateField
-            label="Tanggal selesai project"
-            isRequired
-            size="md"
-            value={f.period.end}
-            onChange={(v) => set('period')({ ...f.period, end: v })}
-            errorMessage={reversed ? 'Must be after the start date.' : undefined}
-          />
-        </FormGrid>
-        <TextField label="Latar belakang" rows={3} placeholder="Konteks dan alasan audit dilakukan" value={f.latar} onChange={set('latar')} />
-        <FormGrid>
-          <TextField label="Tujuan" rows={3} placeholder="Hasil yang ingin dicapai audit" value={f.tujuan} onChange={set('tujuan')} />
-          <TextField label="Sumber informasi" rows={3} placeholder="Dokumen atau data acuan, misalnya PAT, RCM" value={f.sumber} onChange={set('sumber')} />
-        </FormGrid>
-      </Part>
     </>
   )
   const teamStep = (
     <>
-      <FormGrid>
-        <Select label="Manajer Audit (MA)" isRequired size="md" placeholder="Pilih Manajer Audit" items={userOptions(d, ['MA']).map(([id, label]) => ({ id, label }))} value={f.ma || null} onChange={(k) => set('ma')(String(k ?? ''))} />
-        {f.ktas.length > 1 ? (
-          <Select
-            label="KTA Inisiator"
-            isRequired
-            size="md"
-            placeholder="Pilih KTA Inisiator"
-            items={f.ktas.map((id) => ({ id, label: n.user(id) }))}
-            value={f.inisiator || null}
-            onChange={(k) => set('inisiator')(String(k ?? ''))}
-          />
-        ) : (
-          <LockedValue label="KTA Inisiator" reason="One KTA: becomes the KTA Inisiator.">
-            {f.ktas[0] ? n.user(f.ktas[0]) : '-'}
-          </LockedValue>
-        )}
-      </FormGrid>
-      <FormField label="Ketua Tim Audit (KTA)" required hint="One or more KTAs.">
-        <PeoplePicker roles={['KTA']} noun="KTA" value={f.ktas} onChange={setKtas} badge={f.ktas.length > 1 && f.inisiator ? { id: f.inisiator, label: 'Inisiator' } : undefined} />
-      </FormField>
-      <FormField label="Anggota Tim Audit (ATA)" hint="Can also be added later in the MAPA.">
-        <PeoplePicker roles={['ATA', 'ATA2']} noun="ATA" value={f.team} onChange={set('team')} />
-      </FormField>
+      <Part title="Penanggung jawab">
+        <FormGrid>
+          <Select label="Manajer Audit (MA)" isRequired size="md" placeholder="Pilih Manajer Audit" items={userOptions(d, ['MA']).map(([id, label]) => ({ id, label }))} value={f.ma || null} onChange={(k) => set('ma')(String(k ?? ''))} />
+          {f.ktas.length > 1 ? (
+            <Select
+              label="KTA Inisiator"
+              isRequired
+              size="md"
+              placeholder="Pilih KTA Inisiator"
+              items={f.ktas.map((id) => ({ id, label: n.user(id) }))}
+              value={f.inisiator || null}
+              onChange={(k) => set('inisiator')(String(k ?? ''))}
+            />
+          ) : (
+            <LockedValue label="KTA Inisiator" reason="Satu KTA otomatis menjadi KTA Inisiator.">
+              {f.ktas[0] ? n.user(f.ktas[0]) : '-'}
+            </LockedValue>
+          )}
+        </FormGrid>
+        <FormField label="Ketua Tim Audit (KTA)" required hint="Satu atau lebih KTA.">
+          <PeoplePicker roles={['KTA']} noun="KTA" value={f.ktas} onChange={setKtas} badge={f.ktas.length > 1 && f.inisiator ? { id: f.inisiator, label: 'Inisiator' } : undefined} />
+        </FormField>
+      </Part>
+      <Part title="Anggota Tim Audit (ATA)">
+        <span className="-mt-1 text-12 leading-[18px] text-gray-700">
+          {f.team.length ? `${f.team.length} ATA dipilih.` : 'Opsional, bisa ditambah nanti di MAPA.'} Project aktif dan jadwalnya tampil di tiap kartu.
+        </span>
+        <AtaPicker value={f.team} onChange={set('team')} period={f.period} />
+      </Part>
     </>
+  )
+  const days = f.period.start && f.period.end ? Math.round((Date.parse(f.period.end) - Date.parse(f.period.start)) / 864e5) + 1 : 0
+  const person = (id: string, tag?: string) => (
+    <span key={id} className="inline-flex items-center gap-2 min-w-0">
+      <Avatar name={n.user(id)} size="sm" />
+      <span className="truncate">{n.user(id)}</span>
+      {tag && <Tag label={tag} tone="blue" size="sm" />}
+    </span>
   )
   const summaryStep = (
     <>
-      <Part title="Source">
-        <FieldGrid
-          fields={[
-            { label: 'Sumber', value: pat ? pat.nomor : `Non-PAT (${NON_PAT_KIND})` },
-            { label: 'Tahun', value: tahun },
-            ...(pat
-              ? []
-              : [
-                  { label: 'ERL', value: d.scoping.find((s) => s.id === erl)?.nomor ?? '-' },
-                  { label: 'Dasar penugasan', value: `${f.dasar.nomor}, ${formatDate(f.dasar.tanggal)}` },
-                  { label: 'Pemohon', value: f.dasar.pemohon },
-                  { label: 'Alasan penugasan', full: true, value: f.dasar.alasan },
-                ]),
-          ]}
-        />
-      </Part>
-      <Part title="Project">
-        <FieldGrid
-          fields={[
-            { label: 'Jenis', value: kind },
-            { label: 'Periode', value: f.period.start ? `${formatDate(f.period.start)} – ${formatDate(f.period.end)}` : '-' },
-            { label: 'Latar belakang', full: true, value: f.latar || '-' },
-            { label: 'Tujuan', value: f.tujuan || '-' },
-            { label: 'Sumber informasi', value: f.sumber || '-' },
-          ]}
-        />
-      </Part>
-      <Part title="Team">
-        <FieldGrid
-          fields={[
-            { label: 'MA', value: f.ma ? n.user(f.ma) : '-' },
-            { label: 'KTA', value: f.ktas.map((u) => `${n.user(u)}${f.ktas.length > 1 && u === f.inisiator ? ' (Inisiator)' : ''}`).join(', ') || '-' },
-            { label: 'ATA', full: true, value: f.team.map((u) => n.user(u)).join(', ') || '-' },
-          ]}
-        />
-      </Part>
+      <div className="flex items-center gap-3">
+        <span aria-hidden className="shrink-0 grid place-items-center w-10 h-10 rounded-xl bg-brand-50 text-brand-600">
+          <Icon name="nv-plan" size={20} />
+        </span>
+        <div className="flex flex-col min-w-0">
+          <h3 className="m-0 text-18 leading-[26px] font-semibold text-ink wrap-anywhere">{f.name}</h3>
+          <span className="text-14 leading-[20px] text-gray-700 tabular-nums">
+            {formatRange(f.period.start, f.period.end)}
+            {days ? `, ${days} hari` : ''}
+          </span>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 max-[640px]:grid-cols-1 gap-3 items-start">
+        <SummaryCard title="Project" onEdit={() => setAt(steps.indexOf('project'))}>
+          <SummaryRow label="Sumber">{pat ? pat.nomor : `Non-PAT (${NON_PAT_KIND})`}</SummaryRow>
+          <SummaryRow label="Jenis">{kind}</SummaryRow>
+          <SummaryRow label="Tahun buku">{tahun}</SummaryRow>
+          {kind === 'Year-End' && interimOf ? <SummaryRow label="Interim asal">{interimOf.name}</SummaryRow> : null}
+        </SummaryCard>
+        <SummaryCard title="Team" onEdit={() => setAt(steps.indexOf('team'))}>
+          <SummaryRow label="MA">{f.ma ? person(f.ma) : '-'}</SummaryRow>
+          <SummaryRow label="KTA">
+            <span className="flex flex-col gap-1.5 min-w-0">{f.ktas.map((u) => person(u, f.ktas.length > 1 && u === f.inisiator ? 'Inisiator' : undefined))}</span>
+          </SummaryRow>
+          <SummaryRow label="ATA">
+            {f.team.length ? <span className="flex flex-col gap-1.5 min-w-0">{f.team.map((u) => person(u))}</span> : <span className="text-gray-500">Belum ada</span>}
+          </SummaryRow>
+        </SummaryCard>
+      </div>
+      {pat ? null : (
+        <SummaryCard title="Dasar penugasan" onEdit={() => setAt(steps.indexOf('project'))}>
+          <SummaryRow label="Nomor">
+            {f.dasar.nomor}, {formatDate(f.dasar.tanggal)}
+          </SummaryRow>
+          <SummaryRow label="Pemohon">{f.dasar.pemohon}</SummaryRow>
+          <SummaryRow label="ERL">{d.scoping.find((s) => s.id === erl)?.nomor ?? '-'}</SummaryRow>
+          <SummaryRow label="Alasan">{f.dasar.alasan}</SummaryRow>
+        </SummaryCard>
+      )}
       {kind === 'Year-End' && interimOf && (
         <Callout tone="info">
           Kontrol MAPA Interim, data Lini 1 & 2 dan temuan Matriks Defisiensi yang belum diremediasi dibawa ke MAPA Year-End ini. Klasifikasi Baru atau Berubah menjadi Tidak Berubah; KTA memverifikasi ulang datanya.
@@ -751,7 +889,7 @@ export function UploadScopeDialog({ pat, onClose }: { pat: Pat; onClose: () => v
       onClose={onClose}
       onUpload={() => {
         if (!rows.length) {
-          toast({ tone: 'info', message: 'Every sub-cycle in the file is already in scope.' })
+          toast({ tone: 'info', message: 'Every proses in the file is already in scope.' })
           return
         }
         store.update((x) => {
@@ -760,15 +898,15 @@ export function UploadScopeDialog({ pat, onClose }: { pat: Pat; onClose: () => v
           p.scope = [...p.scope, ...rows.map((s) => s.id)]
           pushHistory(x, p, 'Upload File Scope Audit', rows.map((s) => s.id).join(', '))
         })
-        toast({ tone: 'ok', message: `${rows.length} sub-cycle added from the file.` })
+        toast({ tone: 'ok', message: `${rows.length} proses added from the file.` })
       }}
       preview={() => (
         <DataTable
-          label="Sub-Cycle dari file"
+          label="Proses dari file"
           rowKey={(s) => s.id}
           rows={rows}
           columns={SUBCYCLE_COLUMNS}
-          empty="Seluruh sub-cycle di file sudah ada di ruang lingkup."
+          empty="Seluruh proses di file sudah ada di ruang lingkup."
         />
       )}
     />

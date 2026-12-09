@@ -5,14 +5,18 @@ import { LinkButton } from '../../../components/ui/Button'
 import { Icon } from '../../../components/ui/Icon'
 import { PageHeader } from '../../../components/ui/PageHeader'
 import { StatusPill } from '../../../components/ui/StatusPill'
+import { Tag } from '../../../components/ui/Tag'
 import { cx } from '../../../lib/cx'
 import { formatDate } from '../../../lib/format'
-import { waitingOn } from '../../../lib/workflow'
+import { currentRole, roleOf } from '../../../lib/store'
+import type { WfCollection } from '../../../lib/types'
+import { docHref, isReviewerRole, reviewCycle, reviewDesk, waitingOn, type WfEntry, type WfRecord } from '../../../lib/workflow'
 import { useData } from '../data'
 import type { Kke } from '../data/types'
 import { PROTOTYPE_DATE } from '../lookups'
 import { mapaOfProject, useActiveProject } from '../project'
 import { LEVEL_LABEL } from '../ptd'
+import { DOC_ICONS } from '../workflow'
 import { AnalyticsPanel, PanelState, type AnalyticsFilters } from './dashboard/AnalyticsPanel'
 import { C, Donut, LineChart, SegmentBar, StackedBars, type Segment } from './dashboard/charts'
 import {
@@ -170,13 +174,131 @@ function ResultCell({ k }: { k?: Kke }) {
 }
 
 const DIMS: Array<{ id: CoverageDim; label: string }> = [
-  { id: 'bp', label: 'Business process' },
+  { id: 'bp', label: 'Sub-proses' },
   { id: 'risk', label: 'Risk category' },
   { id: 'owner', label: 'Control owner' },
 ]
 
 const REM_COLOR = { done: C.success, progress: C.blue, overdue: C.danger, notStarted: C.neutral }
 const REM_LABEL = { done: 'Completed', progress: 'In progress', overdue: 'Overdue', notStarted: 'Not started' }
+
+type DeskItem = { key: string; href: string; icon: string; title: string; ref: string; at: string; meta: ReactNode }
+
+const DESK_LIMIT = 5
+
+function DeskLane({ title, items, empty, all }: { title: string; items: DeskItem[]; empty: string; all?: boolean }) {
+  const rest = items.length - DESK_LIMIT
+  return (
+    <section aria-label={title} className={cx(CARD, 'flex flex-col min-w-0 overflow-hidden')}>
+      <header className="flex items-center gap-2 py-3 px-4 border-b border-line">
+        <h3 className="flex-1 m-0 text-14 leading-[20px] font-semibold text-ink">{title}</h3>
+        <span className="min-w-6 h-6 px-2 rounded-full bg-gray-50 text-12 leading-[24px] font-semibold text-center text-ink tabular-nums">
+          {items.length}
+        </span>
+      </header>
+      {items.length ? (
+        <ul className="m-0 p-0 list-none">
+          {items.slice(0, DESK_LIMIT).map((x) => (
+            <li key={x.key} className="border-t border-line first:border-t-0">
+              <Link
+                href={x.href}
+                className={({ isHovered, isFocusVisible }) =>
+                  cx(
+                    'flex items-start gap-3 py-3 px-4 no-underline text-ink outline-none',
+                    isHovered && 'bg-gray-50',
+                    isFocusVisible && 'shadow-[inset_0_0_0_2px_var(--color-brand-600)]',
+                  )
+                }
+              >
+                <span className="shrink-0 grid place-items-center w-9 h-9 rounded-[10px] bg-brand-50 text-brand-600">
+                  <Icon name={x.icon} size={18} />
+                </span>
+                <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+                  <span className="flex items-baseline gap-3">
+                    <b className="flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-14 leading-[20px] font-medium">{x.title}</b>
+                    <time dateTime={x.at.slice(0, 10)} className="shrink-0 text-12 leading-[18px] text-gray-700 tabular-nums">
+                      {formatDate(x.at.slice(0, 10))}
+                    </time>
+                  </span>
+                  <span className="overflow-hidden text-ellipsis whitespace-nowrap text-12 leading-[18px] text-gray-700">{x.ref}</span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0 text-12 leading-[18px] text-gray-700">{x.meta}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="m-0 py-5 px-4 text-14 leading-[20px] text-gray-700">{empty}</p>
+      )}
+      {rest > 0 && (
+        <div className="py-3 px-4 border-t border-line text-14 leading-[20px] text-gray-700">
+          {all ? (
+            <Link href="/icofr/inbox" className={textLink}>
+              Lihat semua di Approval desk
+              <Icon name="right" size={16} />
+            </Link>
+          ) : (
+            `${rest} lainnya`
+          )}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ReviewDesk() {
+  const d = useData()
+  const role = currentRole(d)
+  if (!isReviewerRole(d, role)) return null
+  const desk = reviewDesk(d, role)
+  const item = (c: WfCollection, rec: WfRecord, at: string, meta: ReactNode): DeskItem => {
+    const title = rec.name ?? rec.judul ?? `${c.label}${rec.ctl ? `, ${rec.ctl}` : ''}`
+    const no = rec.nomor || rec.id
+    return { key: `${c.coll}:${rec.id}`, href: docHref(c, rec), icon: DOC_ICONS[c.type] ?? 'file', title, ref: title.startsWith(c.label) ? no : `${c.label}, ${no}`, at, meta }
+  }
+  const turn = ({ c, rec }: WfEntry) => {
+    const { submit, decisions } = reviewCycle(rec.history)
+    const by = decisions[decisions.length - 1]
+    const open = (d.comments ?? []).filter((n) => n.coll === c.coll && n.rec === rec.id && !n.done).length
+    return item(
+      c,
+      rec,
+      rec.history?.[0]?.at ?? '',
+      <>
+        {by ? <span>Direviu {by.user} ({by.role})</span> : submit && <span>Diajukan {submit.user} ({submit.role})</span>}
+        {open > 0 && <Tag label={`${open} catatan terbuka`} tone="amber" size="sm" />}
+      </>,
+    )
+  }
+  const lanes = [
+    { title: 'Perlu review', items: desk.review.map(turn), empty: 'Tidak ada yang menunggu review Anda.', all: true },
+    { title: 'Perlu approval final', items: desk.final.map(turn), empty: 'Tidak ada yang menunggu approval final Anda.', all: true },
+    {
+      title: 'Akan sampai ke Anda',
+      items: desk.upcoming.map(({ c, rec, step }) =>
+        item(c, rec, rec.history?.[0]?.at ?? '', <span>Sekarang di {step.label ?? roleOf(d, step.role).name}</span>),
+      ),
+      empty: 'Tidak ada dokumen di langkah sebelum Anda.',
+    },
+    {
+      title: 'Dikembalikan ke Maker',
+      items: desk.returned.map(({ c, rec, back }) =>
+        item(c, rec, back.at, <span className="min-w-0 max-w-full overflow-hidden text-ellipsis whitespace-nowrap">{back.note}</span>),
+      ),
+      empty: 'Tidak ada yang sedang diperbaiki Maker.',
+    },
+  ]
+  return (
+    <section aria-label="Approval saya" className="flex flex-col gap-4">
+      <SectionHead title="Approval saya" sub={`Sebagai ${roleOf(d, role).name}, semua project`} />
+      <div className="grid grid-cols-2 max-[900px]:grid-cols-1 items-start gap-4">
+        {lanes.map((lane) => (
+          <DeskLane key={lane.title} {...lane} />
+        ))}
+      </div>
+    </section>
+  )
+}
 
 export function Dashboard() {
   const d = useData()
@@ -204,6 +326,7 @@ export function Dashboard() {
     return (
       <div className="flex flex-col gap-6 font-sans text-14 text-ink">
         {header}
+        <ReviewDesk />
         <PanelState icon="nv-panel" title="No active project" text="Pick a project in the sidebar to see its dashboard." />
       </div>
     )
@@ -247,6 +370,7 @@ export function Dashboard() {
   return (
     <div className="flex flex-col gap-8 font-sans text-14 leading-[20px] text-ink">
       {header}
+      <ReviewDesk />
 
       <section aria-label="Project overview" className="flex flex-col gap-4">
         <div className={cx(CARD, 'grid grid-cols-[minmax(0,_1.2fr)_minmax(0,_2fr)] max-[1100px]:grid-cols-[minmax(0,_1fr)] gap-6 p-5')}>

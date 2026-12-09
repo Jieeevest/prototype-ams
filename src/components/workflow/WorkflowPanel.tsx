@@ -17,13 +17,13 @@ import { roleNameEn, stepWordEn } from '../../lib/roles'
 import { Gap } from '../review/Annotations'
 import { ApprovalPanel, approvalState, type ApprovalFlow } from '../ui/Approval'
 import { Button } from '../ui/Button'
-import { Checkbox } from '../ui/Checkbox'
 import { Dialog } from '../ui/Dialog'
 import { Icon } from '../ui/Icon'
 import { Callout } from '../ui/Panels'
 import { Select } from '../ui/Select'
 import { TextField } from '../ui/TextField'
 import { toast } from '../ui/Toast'
+import { DecisionDialog } from './DecisionDialog'
 
 export interface SubmitCheck {
   errors: string[]
@@ -50,7 +50,6 @@ export function WorkflowPanel({
   const [note, setNote] = useState('')
   const [picks, setPicks] = useState<Record<string, string>>({})
   const [reason, setReason] = useState('')
-  const [checked, setChecked] = useState<string[]>([])
   const [check, setCheck] = useState<SubmitCheck>({ errors: [] })
   const role = currentRole(d)
   const hooks = getWorkflowHooks()
@@ -81,7 +80,6 @@ export function WorkflowPanel({
 
   const start = (next: WfAction) => {
     setNote('')
-    setChecked([])
     if (next === 'submit') {
       const result = checks?.() ?? { errors: [] }
       if (result.errors.length) {
@@ -106,17 +104,15 @@ export function WorkflowPanel({
 
   const confirm = () => {
     if (!action) return
-    const text =
-      action === 'approve' && checked.length ? `${note.trim() ? `${note.trim()}. ` : ''}Checklist: ${checked.join('; ')}` : note.trim()
     const result = transition(
       coll,
       rec.id,
       action,
-      text,
+      note.trim(),
       action === 'submit' && (changed || defaults) ? { picks, reason: changed ? reason.trim() : '' } : undefined,
     )
     toast({
-      tone: action === 'reject' ? 'err' : action === 'reset' ? 'info' : 'ok',
+      tone: action === 'reset' ? 'info' : 'ok',
       title: `${ACTION_PAST[action]}: ${rec.nomor ?? rec.id}`,
       message: `Status: ${result.status}.${result.next ? ` Next: ${result.next}.` : ''}${result.extra ? ` ${result.extra}.` : ''}`,
     })
@@ -167,7 +163,7 @@ export function WorkflowPanel({
     </>
   )
 
-  const dialog = action ? ACTION_DIALOG[action] : null
+  const dialog = action === 'submit' || action === 'reset' ? ACTION_DIALOG[action] : null
 
   return (
     <>
@@ -178,6 +174,9 @@ export function WorkflowPanel({
         history={history}
         actions={actions}
       />
+      {(action === 'approve' || action === 'reject') && (
+        <DecisionDialog coll={coll} rec={rec} action={action} onClose={() => setAction(null)} />
+      )}
       {dialog && (
         <Dialog
           isOpen
@@ -231,12 +230,6 @@ export function WorkflowPanel({
               ))}
             </div>
           )}
-          {action === 'approve' && step && (
-            <p className="m-0">
-              Approving as <b>{step.label ?? 'Approval'}</b>{' '}
-              {last ? 'completes the chain.' : `passes it to ${roleOf(d, wf.steps[rec.step + 1].role).name}.`}
-            </p>
-          )}
           <TextField
             label={dialog.label}
             rows={3}
@@ -246,20 +239,6 @@ export function WorkflowPanel({
             isRequired={dialog.required}
             autoFocus
           />
-          {action === 'approve' && hooks.reviewChecks && (
-            <div className="flex flex-col gap-1 mt-2">
-              <p className="m-0">{hooks.reviewChecks.intro}</p>
-              {hooks.reviewChecks.items.map((item) => (
-                <Checkbox
-                  key={item}
-                  isSelected={checked.includes(item)}
-                  onChange={(on) => setChecked((list) => (on ? [...list, item] : list.filter((x) => x !== item)))}
-                >
-                  {item}
-                </Checkbox>
-              ))}
-            </div>
-          )}
         </Dialog>
       )}
     </>

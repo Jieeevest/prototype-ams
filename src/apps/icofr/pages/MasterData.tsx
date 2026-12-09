@@ -7,9 +7,12 @@ import { FieldGrid } from '../../../components/ui/FieldGrid'
 import { Callout, Section } from '../../../components/ui/Panels'
 import { Select } from '../../../components/ui/Select'
 import { StatusPill } from '../../../components/ui/StatusPill'
+import { formatDate } from '../../../lib/format'
 import { roleOf } from '../../../lib/store'
 import type { Data } from '../data'
 import { keyLabel } from '../fieldwork'
+import type { Control } from '../data/types'
+import { ITGC_SEGMEN, jenisOf } from '../lookups'
 import { MasterListPage, MasterRecord, type ListSpec } from '../../../components/master/engine'
 import {
   asList,
@@ -45,7 +48,7 @@ function LibraryTab({ d }: { d: Data }) {
     <div className="flex flex-col gap-4 min-w-0">
       <div className="max-w-80">
         <Select
-          label="Siklus ICoFR"
+          label="Segmen"
           size="md"
           items={t.map((e) => ({ id: e, label: e }))}
           value={n}
@@ -58,14 +61,14 @@ function LibraryTab({ d }: { d: Data }) {
             <FieldGrid
               columns="auto"
               fields={[
-                { label: 'Segmen', value: o.segmen },
+                { label: 'Cakupan', value: o.segmen },
                 { label: 'Performance Materiality', value: o.pm ? rupiahId(o.pm) : 'Tidak berlaku (ITGC)' },
                 { label: 'Departemen terlibat', full: true, value: o.depts.map(nameOf(d, 'divisi')).join(', ') },
                 { label: 'Sistem yang dipakai', full: true, value: o.systems.map(nameOf(d, 'itAssets')).join(', ') },
               ]}
             />
           )
-          : <Callout>Belum ada Process Summary untuk siklus ini.</Callout>}
+          : <Callout>Belum ada Process Summary untuk segmen ini.</Callout>}
       </Section>
       {c.map((t) => (
         <Section key={t} title={`Proses: ${t}`}>
@@ -93,7 +96,7 @@ function LibraryTab({ d }: { d: Data }) {
           />
         </Section>
       ))}
-      {!c.length && <Callout>Belum ada kontrol di siklus {n}.</Callout>}
+      {!c.length && <Callout>Belum ada kontrol di segmen {n}.</Callout>}
       <Section title="Akun dan FSLI">
         <DataTable
           label="Pohon FSLI"
@@ -128,7 +131,7 @@ const LIBRARY_TAB = 'lib'
 const NOTES: Partial<Record<MdKey, ['info' | 'warn', string]>> = {
   bp: [
     'info',
-    'BRD memakai tiga level (Business Cycle, Sub-Cycle, Business Process); IRMS memakai jalur BPA. Library ICoFR (tab terakhir) mengelompokkan kontrol per Siklus, Proses, dan Subproses dengan jalur BPA sebagai lineage.',
+    'Hierarki mengikuti RCM BRI per segmen: Segmen, Proses, Sub-proses, Risiko, lalu Kontrol. BRD memakai Business Cycle, Sub-Cycle, dan Business Process.',
   ],
   risk: [
     'info',
@@ -146,7 +149,7 @@ const TAB_GAPS: Partial<Record<MdKey, Array<[string, string]>>> = {
   bp: [
     [
       'BRD-MD-3',
-      'Business Process to Risiko is many-to-many now. Whether a Sub-Cycle or Business Process may sit under more than one parent is for BRI to confirm; the prototype keeps one parent.',
+      'Sub-proses to Risiko is many-to-many now. Whether a Proses or Sub-proses may sit under more than one parent is for BRI to confirm; the prototype keeps one parent.',
     ],
   ],
   ctl: [
@@ -201,51 +204,52 @@ function masterLists(e: Data): Record<MdKey, ListSpec> {
   const controlCount = (test: (rec: MdRecord) => boolean) => listed(e, 'controls').filter(test).length
   return {
     bc: {
-      noun: ['business cycle', 'business cycles'],
+      noun: ['segmen', 'segmen'],
       title: 'name',
       sub: 'desc',
       fields: [
         field('kode', 'Kode', 'id'),
-        field('name', 'Nama Business Cycle', 'name'),
+        field('name', 'Nama Segmen', 'name'),
         field('desc', 'Deskripsi', 'desc'),
-        field('owner', 'Business Cycle Owner', 'owner', 'enum'),
-        field('sc', 'Sub-Cycle', (t) => e.subCycles.filter((e) => e.bc === t.id).length, 'number'),
+        field('owner', 'Pemilik Segmen', 'owner', 'enum'),
+        field('sc', 'Proses', (t) => e.subCycles.filter((e) => e.bc === t.id).length, 'number'),
         ...common,
       ],
       cols: [
-        { h: 'Owner', f: (e) => text(e.owner) },
-        { h: 'Sub-Cycle', f: (t) => e.subCycles.filter((e) => e.bc === t.id).length },
+        { h: 'Jenis', f: (t) => (t.id === ITGC_SEGMEN ? 'ITGC' : 'PLC, ITAC') },
+        { h: 'RCM', f: (t) => <>{text(t.rcmNomor) || '-'}<Muted>{t.rcmTanggal ? formatDate(text(t.rcmTanggal)) : ''}</Muted></> },
+        { h: 'Proses', f: (t) => e.subCycles.filter((e) => e.bc === t.id).length },
       ],
     },
     sc: {
-      noun: ['sub-cycle', 'sub-cycles'],
+      noun: ['proses', 'proses'],
       title: 'name',
       quick: 'bc',
       fields: [
         field('kode', 'Kode', 'id'),
-        field('name', 'Sub-Cycle', 'name'),
-        field('bc', 'Business Cycle', 'bc', 'enum', { fmt: (t) => nameOf(e, 'businessCycles')(t) }),
+        field('name', 'Proses', 'name'),
+        field('bc', 'Segmen', 'bc', 'enum', { fmt: (t) => nameOf(e, 'businessCycles')(t) }),
         field('owner', 'Owner', 'owner', 'enum'),
         ...common,
       ],
       cols: [
-        { h: 'Business Cycle', f: (t) => nameOf(e, 'businessCycles')(t.bc) },
+        { h: 'Segmen', f: (t) => nameOf(e, 'businessCycles')(t.bc) },
         { h: 'Owner', f: (e) => text(e.owner) },
-        { h: 'Business Process', f: (t) => records(e, 'businessProcesses').filter((e) => e.sc === t.id).length },
+        { h: 'Sub-proses', f: (t) => records(e, 'businessProcesses').filter((e) => e.sc === t.id).length },
       ],
     },
     bp: {
-      noun: ['business process', 'business processes'],
+      noun: ['sub-proses', 'sub-proses'],
       title: 'name',
       pins: ['sc'],
       tags: ['bc'],
       fields: [
         field('kode', 'Kode', 'id'),
-        field('name', 'Business Process', 'name'),
-        field('sc', 'Sub-Cycle', 'sc', 'enum', { fmt: (t) => nameOf(e, 'subCycles')(t) }),
+        field('name', 'Sub-proses', 'name'),
+        field('sc', 'Proses', 'sc', 'enum', { fmt: (t) => nameOf(e, 'subCycles')(t) }),
         field(
           'bc',
-          'Business Cycle',
+          'Segmen',
           (t) => e.subCycles.find((e) => e.id === t.sc)?.bc ?? null,
           'enum',
           { fmt: (t) => nameOf(e, 'businessCycles')(t) },
@@ -256,7 +260,7 @@ function masterLists(e: Data): Record<MdKey, ListSpec> {
         ...common,
       ],
       cols: [
-        { h: 'Sub-Cycle', f: (t) => nameOf(e, 'subCycles')(t.sc) },
+        { h: 'Proses', f: (t) => nameOf(e, 'subCycles')(t.sc) },
         { h: 'Business Unit', f: (e) => divisionName(e.businessUnit) },
         { h: 'Risiko', f: (t) => records(e, 'risks').filter((e) => asList(e.bps).includes(t.id)).length },
         { h: 'Signifikan', f: (e) => yesNoPill(e.significant) },
@@ -271,7 +275,7 @@ function masterLists(e: Data): Record<MdKey, ListSpec> {
       fields: [
         field('kode', 'Kode', 'id'),
         field('risiko', 'Pernyataan risiko', 'desc'),
-        field('bp', 'Business Process', 'bps', 'enum', { fmt: (t) => nameOf(e, 'businessProcesses')(t) }),
+        field('bp', 'Sub-proses', 'bps', 'enum', { fmt: (t) => nameOf(e, 'businessProcesses')(t) }),
         field('kategori', 'Kategori', 'category', 'enum'),
         field('loss', 'Jenis kejadian kerugian', 'lossEvent', 'enum'),
         field('icofr', 'ICOFR Risk', 'icofrRisk', 'enum', teal),
@@ -325,7 +329,8 @@ function masterLists(e: Data): Record<MdKey, ListSpec> {
         field('key', 'Key Control', (e) => keyLabel(text(e.key)), 'enum'),
         field('perubahan', 'Status perubahan', 'changeStatus', 'enum'),
         field('rr', 'Tingkat Risiko Pengendalian', 'riskRating', 'enum', { tone: (e) => ratingTone(String(e)) }),
-        field('siklus', 'Siklus ICoFR', 'siklus', 'enum'),
+        field('siklus', 'Segmen', 'siklus', 'enum'),
+        field('jenis', 'Jenis Pengendalian', (t) => jenisOf(e, t as unknown as Control), 'enum', teal),
         ...common,
       ],
       cols: [
@@ -479,7 +484,7 @@ export function MasterData() {
       extraTab={{
         id: LIBRARY_TAB,
         label: 'Library ICoFR',
-        sub: 'Library ICoFR: Siklus, Proses, Subproses (RCM) dengan lineage BPA dari IRMS, dan Process Summary per siklus',
+        sub: 'Library ICoFR: Segmen, Proses, Sub-proses (RCM) dengan lineage BPA dari IRMS, dan Process Summary per segmen',
         render: (e: Data) => <LibraryTab d={e} />,
       }}
     />

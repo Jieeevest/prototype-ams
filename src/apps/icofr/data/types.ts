@@ -34,6 +34,11 @@ export interface BusinessCycle {
   nomor: string
   lastReview: string
   nextReview: string
+  kode?: string
+  rcmNomor?: string
+  rcmTanggal?: string
+  rcmVersi?: string
+  rcmFile?: string
 }
 
 export interface SubCycle {
@@ -135,6 +140,40 @@ export interface Risk {
 export interface ControlAttribute {
   id: string
   desc: string
+  docs?: string[]
+}
+
+export type JenisPengendalian = 'PLC' | 'ITAC' | 'ITGC'
+
+export interface LingkupMapa {
+  jenis: JenisPengendalian
+  segmen: string
+}
+
+export interface RcmRecords {
+  subCycles: SubCycle[]
+  businessProcesses: BusinessProcess[]
+  risks: Risk[]
+  controls: Control[]
+}
+
+export type RcmStatus = 'Berlaku' | 'Usulan' | 'Diganti' | 'Dibatalkan'
+
+export interface RcmVersion {
+  id: string
+  segmen: string
+  versi: number
+  nomor: string
+  tanggal: string
+  file: string
+  status: RcmStatus
+  by: string
+  at: string
+  effectiveAt?: string
+  mapa?: string
+  base?: number
+  note?: string
+  records?: RcmRecords
 }
 
 export interface ControlRclFlow {
@@ -584,6 +623,7 @@ export interface Mapa {
   tipePengujian: string
   scope: string[]
   bps: string[]
+  lingkup?: LingkupMapa[]
   controls: MapaControl[]
   milestones: MapaMilestone[]
   budget: MapaBudget
@@ -1437,4 +1477,5 @@ export interface SeedData {
   exitMeetings: ExitMeeting[]
   seleksi: Seleksi[]
   liniUploads: LiniUpload[]
+  rcmVersions: RcmVersion[]
 }

@@ -129,7 +129,7 @@ function ManningTable({
         </>
       ),
     },
-    { id: 'bp', header: head(T, 'Business Process'), align: 'end', cell: (r) => r.bp },
+    { id: 'bp', header: head(T, 'Sub-proses'), align: 'end', cell: (r) => r.bp },
     { id: 'apps', header: head(T, 'Jumlah Aplikasi'), align: 'end', cell: (r) => r.apps },
     ...freqs.map(
       (f): TableColumn<ManningRow> => ({

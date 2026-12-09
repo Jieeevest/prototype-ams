@@ -229,7 +229,7 @@ export function attachments(d: Data, l: Lha) {
     {
       no: 'L1',
       name: 'Evaluasi penentuan ruang lingkup',
-      isi: `${mapa?.scope.length ?? 0} sub-cycle, ${mapa?.controls.length ?? 0} kontrol`,
+      isi: `${mapa?.scope.length ?? 0} proses, ${mapa?.controls.length ?? 0} kontrol`,
       href: `/icofr/mapa/${l.mapa}`,
     },
     { no: 'L2', name: 'Paparan LHA', isi: l.nomor, href: `/icofr/lha/${l.id}` },

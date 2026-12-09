@@ -70,8 +70,8 @@ function InfoOverview({ f }: { f: InfoFacts }) {
         <InfoTile
           icon="shield"
           label="Scope"
-          value={`${f.scs} sub-cycles`}
-          sub={`${f.bps} business processes, ${f.controls} controls`}
+          value={`${f.scs} proses`}
+          sub={`${f.bps} sub-proses, ${f.controls} controls`}
         />
       </InfoTiles>
       <InfoPair>
@@ -394,8 +394,8 @@ export function MapaAssignmentSection({ m, edit, open }: { m: Mapa; edit?: boole
       {rows.length > 0 && (
         <CoverageMatrix
           rows={rows.filter((r) => r.auditor).map((r) => ({ group: r.sc, auditor: nm.user(r.auditor) }))}
-          groupLabel="Sub-cycle"
-          label="Controls per sub-cycle and auditor"
+          groupLabel="Proses"
+          label="Controls per proses and auditor"
         />
       )}
       <DataTable
@@ -422,7 +422,7 @@ export function MapaAssignmentSection({ m, edit, open }: { m: Mapa; edit?: boole
         columns={[
           { id: 'id', header: 'Kode', nowrap: true, cell: (r) => r.id, sortValue: (r) => r.id },
           { id: 'name', header: 'Nama kontrol', cell: (r) => r.name },
-          { id: 'sc', header: 'Sub-cycle', cell: (r) => r.sc, sortValue: (r) => r.sc },
+          { id: 'sc', header: 'Proses', cell: (r) => r.sc, sortValue: (r) => r.sc },
           {
             id: 'auditor',
             header: 'Auditor',

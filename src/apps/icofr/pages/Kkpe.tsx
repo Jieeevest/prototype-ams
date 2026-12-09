@@ -157,7 +157,7 @@ export function KkpeDetail() {
         fields={[
           { label: 'KKPE ID', full: true, value: <>{n.id}{' '}<MutedText>Automated by system</MutedText></> },
           { label: 'Judul Skenario DA', full: true, value: C('judul', 'Judul Skenario DA') },
-          { label: 'Segmen (Business Cycle)', full: true, value: nm.bc(n.segmen) },
+          { label: 'Segmen', full: true, value: nm.bc(n.segmen) },
           {
             label: 'Daftar Kontrol',
             full: true,
@@ -255,7 +255,7 @@ export function KkpeDetail() {
         rows={D}
         empty="No Financial Risk yet. Rows come from the control to FSLI mapping in MD Kontrol when the KKPE is generated."
         columns={[
-          { id: 'bc', header: 'Business Cycle', cell: (e) => nm.bc(e.bc) },
+          { id: 'bc', header: 'Segmen', cell: (e) => nm.bc(e.bc) },
           {
             id: 'ctl',
             header: 'Kontrol Number',
@@ -622,7 +622,7 @@ function FinancialRiskDialog({ d, k, ctls, onClose }: { d: Data; k: Kkpe; ctls: 
         <><Button variant="secondary" onPress={close}>Cancel</Button><Button onPress={() => create(close)}>Create</Button></>
       )}
     >
-      <TextField label="Business Cycle" size="md" isReadOnly value={nm.bc(k.segmen)} />
+      <TextField label="Segmen" size="md" isReadOnly value={nm.bc(k.segmen)} />
       <Select
         label="Nomor Kontrol"
         size="md"

@@ -42,7 +42,7 @@ function checksOf(e: ExitMeeting): SubmitCheck {
   const missing = REQUIRED.filter(([k]) => !String(e[k] ?? '').trim()).map(([, label]) => label)
   return {
     errors: [...(missing.length ? [`Fill in: ${missing.join(', ')}.`] : []), ...(e.attendees.length ? [] : ['Record attendance through the meeting QR first.'])],
-    warnings: Object.values(e.tanggapan).includes(EXIT_RESPONSES[1]) ? ['Some business cycles have no auditee response yet.'] : [],
+    warnings: Object.values(e.tanggapan).includes(EXIT_RESPONSES[1]) ? ['Some segmen have no auditee response yet.'] : [],
   }
 }
 
@@ -207,7 +207,7 @@ export function ExitMeetingDetail() {
                     )}
                   </div>
                 </FormSection>
-                <FormSection title="Tanggapan auditee" description="Status tanggapan per business cycle.">
+                <FormSection title="Tanggapan auditee" description="Status tanggapan per segmen.">
                   <FormGrid>
                     {Object.entries(e.tanggapan).map(([bc, reply]) => (
                       <FormField key={bc} label={`Tanggapan ${n.bc(bc)}`}>

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { RouterProvider } from 'react-aria-components'
 import { Navigate, Route, Routes, useHref, useLocation } from 'react-router'
 import { AppShell, paletteItems } from '../../components/shell/AppShell'
+import { ReviewBar } from '../../components/workflow/ReviewBar'
 import { useAppNavigate } from '../../lib/apps'
 import { isSignedIn } from '../../lib/store'
 import { waitingOn } from '../../lib/workflow'
@@ -59,6 +60,7 @@ function Layout() {
       notifications={<Notifications />}
       palette={palette}
       skeletonOf={skeletonOf}
+      banner={<ReviewBar />}
     />
   )
 }

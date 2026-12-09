@@ -129,6 +129,10 @@ export function SampleDetail() {
                         ),
                       },
                       {
+                        label: 'Dokumen pendukung (RCM)',
+                        value: 'docs' in a && a.docs?.length ? a.docs.join(', ') : '-',
+                      },
+                      {
                         label: 'Alasan',
                         full: true,
                         value: <EditText edit={edit} label={`Alasan A${n + 1}`} rows={3} value={noteOf(a.id)} onChange={(v) => setNotes((x) => ({ ...x, [a.id]: v }))} />,

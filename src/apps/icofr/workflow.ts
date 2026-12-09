@@ -14,6 +14,9 @@ import type { Data } from './data'
 import type { Kkpa, Mapa, Seleksi } from './data/types'
 import { generateToeFrom, canGenerateToe, syncWorkingPapers } from './kke'
 import { syncLetters } from './letters'
+import { pullControls } from './pages/mapa/common'
+import { applyPendingRcm } from './rcm'
+import { segmenOf } from './lookups'
 import { createSelection, needsSelection, selectionRows, seleksiOf, testedControls } from './seleksi'
 
 export function syncKkpa(d: Data, mapa: Mapa) {
@@ -148,6 +151,8 @@ registerSideEffects(
       const bps = rec.targetType === 'BP' ? [String(rec.target)] : d.businessProcesses.filter((b) => b.sc === rec.target).map((b) => b.id)
       if (rec.targetType === 'SC') mapa.scope = mapa.scope.filter((s) => s !== rec.target)
       mapa.bps = mapa.bps.filter((b) => !bps.includes(b))
+      const segs = new Set(mapa.scope.map((sc) => d.subCycles.find((s) => s.id === sc)?.bc))
+      if (mapa.lingkup) mapa.lingkup = mapa.lingkup.filter((l) => segs.has(l.segmen))
       mapa.controls = mapa.controls.filter((mc) => {
         const ctl = d.controls.find((c) => c.id === mc.ctl)
         return !ctl || !bps.includes(ctl.bp)
@@ -177,6 +182,14 @@ registerSideEffects(
             )
             .join('; '),
         )
+      const rcm = applyPendingRcm(d, mapa)
+      if (rcm.length) {
+        const segs = rcm.map((v) => v.segmen)
+        const off = new Set(d.controls.filter((c) => c.active !== 'Aktif' && segs.includes(segmenOf(d, c))).map((c) => c.id))
+        mapa.controls = mapa.controls.filter((mc) => !off.has(mc.ctl))
+        pullControls(d, mapa)
+        rcm.forEach((v) => pushHistory(d, mapa, 'RCM berlaku', `${v.segmen} v${v.versi} (${v.nomor})`))
+      }
       const isNew = !d.kkpa.some((k) => k.mapa === mapa.id)
       const synced = syncKkpa(d, mapa)
       const selDraft = needsSelection(mapa) && !seleksiOf(d, mapa.id) ? createSelection(d, mapa) : undefined
@@ -190,6 +203,7 @@ registerSideEffects(
       delete mapa.teamBefore
       return (
         [
+          rcm.length && `RCM ${rcm.map((v) => `${v.segmen} v${v.versi}`).join(', ')} now in force in Master Data`,
           added.length && `Assignment sent to ${added.map(userName).join(', ')} (simulated email)`,
           kkpas.length && `${kkpas.length} KKPA updated to the MAPA's KTA and MA`,
           isNew ? `${synced.kkpa.nomor} created with ${synced.kkpa.controls.length} controls` : synced.added.length && `${synced.added.length} controls added to ${synced.kkpa.nomor}`,
@@ -206,7 +220,7 @@ registerSideEffects(
       const pat = d.pat.find((p) => p.id === rec.parent)
       if (!pat) return
       pat.scope = pat.scope.filter((s) => s !== rec.target)
-      pushHistory(d, pat, 'Sub-Cycle dihapus', `${String(rec.target)} (${rec.id})`)
+      pushHistory(d, pat, 'Proses dihapus', `${String(rec.target)} (${rec.id})`)
     },
     kkpt(base, action, rec) {
       if (!approved(action, rec)) return

@@ -18,21 +18,21 @@ const UPLOAD_CHECK: Record<UploadKind, { ok: number; rows: Array<[string, string
   au: {
     ok: 12,
     rows: [
-      ['4', 'Business Cycle', 'Kosong. Wajib diisi dan harus ada di master Business Cycle.'],
-      ['7', 'Business Cycle', '"KRD" tidak ada atau tidak aktif di master Business Cycle.'],
+      ['4', 'Segmen', 'Kosong. Wajib diisi dan harus ada di master Segmen.'],
+      ['7', 'Segmen', '"KRD" tidak ada atau tidak aktif di master Segmen.'],
     ],
   },
   pat: {
     ok: 9,
     rows: [
       ['3', 'Rasio Bobot Rating Audit', 'Total bobot 90%, harus 100%.'],
-      ['9', 'Sub-Cycle', 'KR-05 tidak ada di Audit Universe yang aktif.'],
+      ['9', 'Proses', 'KR-05 tidak ada di Audit Universe yang aktif.'],
     ],
   },
-  scope: { ok: 3, rows: [['5', 'Sub-Cycle', 'KR-05 tidak ada di Audit Universe yang aktif.']] },
+  scope: { ok: 3, rows: [['5', 'Proses', 'KR-05 tidak ada di Audit Universe yang aktif.']] },
   lini1: { ok: 268, rows: [['41', 'Kode Kontrol', 'MC.KR.X999 tidak ada di ruang lingkup MAPA.'], ['77', 'Hasil CSA', '"Cukup" bukan nilai yang valid (Efektif/Tidak Efektif).']] },
   lini2: { ok: 299, rows: [['12', 'Klasifikasi', 'Kosong. Wajib diisi untuk key control.'], ['205', 'Status Remediasi', 'Gap tercatat tetapi status remediasi kosong.']] },
-  mapaScope: { ok: 2, rows: [['4', 'Sub-Cycle', 'MAT-01 tidak ada di ruang lingkup PAT.']] },
+  mapaScope: { ok: 2, rows: [['4', 'Proses', 'MAT-01 tidak ada di ruang lingkup PAT.']] },
   mapaCtl: { ok: 20, rows: [['9', 'Kode Kontrol', 'MC.KR.X410 tidak aktif di Master Data.'], ['15', 'In/Out Scope', 'Out Scope tanpa justifikasi.']] },
 }
 

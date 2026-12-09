@@ -387,8 +387,8 @@ export function gateChecks(g: GateInput) {
   const md = g.md
   const inactive = [
     !md.ctlActive && `kontrol ${md.ctl}`,
-    !md.bpActive && 'business process',
-    !md.scActive && 'sub-cycle',
+    !md.bpActive && 'sub-proses',
+    !md.scActive && 'proses',
     ...md.appsInactive.map((a) => `IT asset ${a}`),
   ].filter(Boolean)
   if (inactive.length) errors.push(`Ruang lingkup tidak aktif di master data: ${inactive.join(', ')}.`)
@@ -398,7 +398,7 @@ export function gateChecks(g: GateInput) {
     )
   }
   if (!md.inAu) {
-    warnings.push('Sub-cycle kontrol ini tidak ada di Audit Universe aktif; ruang lingkup KKPA berbeda dari data terkini.')
+    warnings.push('Proses kontrol ini tidak ada di Audit Universe aktif; ruang lingkup KKPA berbeda dari data terkini.')
   }
   if (g.gate) errors.push(g.gate)
   if (g.notulenMissing) errors.push('Hasil ToD Lini 3 berbeda dari Lini 2: unggah Notulen Kesepakatan.')

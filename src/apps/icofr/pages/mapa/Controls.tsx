@@ -149,7 +149,7 @@ function ControlScope({
         {notice}
         {!rows.length && (
           <p className="m-0 text-14 leading-[20px] text-gray-700">
-            Belum ada kontrol. Kontrol ditarik otomatis dari Master Data saat business process ditambahkan di langkah Ruang Lingkup.
+            Belum ada kontrol. Kontrol ditarik otomatis dari Master Data saat sub-proses ditambahkan di langkah Ruang Lingkup.
           </p>
         )}
         {rows.length > 0 && (
@@ -260,9 +260,9 @@ function ControlScope({
                 {expanded && (
                   <div className="flex items-start gap-4 pt-3 pb-4 pr-5 pl-13">
                     <dl className="flex-1 grid grid-cols-[repeat(auto-fill,_minmax(200px,_1fr))] gap-3 m-0">
-                      <ControlFact k="Business cycle" v={e.bc} />
-                      <ControlFact k="Sub-cycle" v={e.sc} />
-                      <ControlFact k="Business process" v={e.bp} />
+                      <ControlFact k="Segmen" v={e.bc} />
+                      <ControlFact k="Proses" v={e.sc} />
+                      <ControlFact k="Sub-proses" v={e.bp} />
                       <ControlFact k="Control owner" v={e.owner} />
                       <ControlFact k="Application" v={e.app} />
                       <ControlFact k="Contributor data" v={e.contributor} />
@@ -321,12 +321,12 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
     <Section title="Program Audit">
       <div
         role="list"
-        aria-label="Program Audit per business cycle"
+        aria-label="Program Audit per segmen"
         className="grid grid-cols-[repeat(auto-fill,_minmax(240px,_1fr))] gap-3 mb-4"
       >
         {[...cycles.values()].map((e) => (
           <div key={e.bc} role="listitem" className="flex flex-col gap-1 p-4 rounded-xl border border-line bg-white">
-            <span className="text-12 leading-[18px] text-gray-700">Business cycle</span>
+            <span className="text-12 leading-[18px] text-gray-700">Segmen</span>
             <b className="text-16 leading-[24px] font-semibold text-ink">{nm.bc(e.bc)}</b>
             <span className="flex items-center gap-2 mt-1">
               <span aria-hidden className="flex-1 h-1.5 rounded-full bg-canvas overflow-hidden">
@@ -451,26 +451,17 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
   const fresh = newMasterControls(d, m)
   const pull = (limit?: number, source = 'Pull new controls') => {
     const ids = fresh.slice(0, limit).map((c) => c.id)
-    const staleBps = [...new Set(fresh.slice(0, limit).map((c) => c.bp))].filter(
-      (id) => m.docs?.[id]?.bpm !== 'Terkini' || m.docs?.[id]?.rcm !== 'Terkini',
-    )
     let addendum: number | undefined
     updateMapa(m.id, (rec, data) => {
       if (ids.length) addendum = startAddendum(data, rec, `${source}: ${ids.join(', ')}`)
       pullControls(data, rec, rec.bps, limit)
       if (ids.length) pushHistory(data, rec, source, ids.join(', '))
     })
-    if (staleBps.length)
-      toast({
-        tone: 'info',
-        title: 'BPM or RCM not current',
-        message: `${staleBps.join(', ')}: request the current BPM and RCM before testing.`,
-      })
     toast({
       tone: ids.length ? 'ok' : 'info',
       message: ids.length
         ? `${ids.length} control${ids.length > 1 ? 's' : ''} pulled from Master Data${addendum ? `; version ${addendum} opened as an addendum` : ''}.`
-        : 'No new control for the business processes in scope.',
+        : 'No new control for the sub-proses in scope.',
     })
   }
   const rows: ControlRow[] = m.controls.map((c) => {
@@ -508,7 +499,7 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
         fresh.length > 0 && (
           <Callout tone="info">
             <span className="flex flex-wrap items-center justify-between gap-3">
-              <span>{fresh.length} kontrol baru di Master Data untuk business process dalam lingkup belum ada di MAPA.</span>
+              <span>{fresh.length} kontrol baru di Master Data untuk sub-proses dalam lingkup belum ada di MAPA.</span>
               {canManage && (
                 <Button {...SMALL_SECONDARY} icon={<Icon name="refresh" size={16} />} onPress={() => pull()}>
                   Pull new controls
@@ -547,7 +538,7 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
             />
             <Gap
               ids={['WP-2']}
-              note="Design decision: controls are pulled from Master Data automatically when a business process enters the scope, in place of the BRD's Generate Control button. New Master Data controls are pulled with Pull new controls."
+              note="Design decision: controls are pulled from Master Data automatically when a sub-proses enters the scope, in place of the BRD's Generate Control button. New Master Data controls are pulled with Pull new controls."
             />
             <Button {...SMALL_SECONDARY} icon={<Icon name="plus" size={16} />} onPress={() => open({ k: 'addCtl' })}>
               Create Additional Control

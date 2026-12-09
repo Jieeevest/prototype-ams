@@ -952,10 +952,10 @@
  ],
  "businessCycles": [
   {
-   "id": "KR",
-   "name": "Perkreditan",
-   "desc": "Siklus pemberian, pemantauan, dan pencadangan kredit.",
-   "sop": "Business Cycle (L1)",
+   "id": "MIK",
+   "name": "Mikro",
+   "desc": "Kredit mikro di unit kerja: prakarsa, pencairan, dan pemantauan.",
+   "sop": "Segmen (L1)",
    "status": "Approved",
    "active": "Aktif",
    "step": -1,
@@ -978,15 +978,20 @@
    "source": "IRMS",
    "owner": "Rina Kusumawardani",
    "pic": "Agung Pramudito",
-   "nomor": "BC-0001",
+   "nomor": "SEG-0001",
    "lastReview": "2026-10-14",
-   "nextReview": "2027-04-14"
+   "nextReview": "2027-04-14",
+   "kode": "MIC",
+   "rcmNomor": "RCM/MIC/2026/01",
+   "rcmTanggal": "2026-11-30",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Mikro.xlsx"
   },
   {
-   "id": "DJS",
-   "name": "Dana & Jasa Bank",
-   "desc": "Siklus penghimpunan dana, jasa transfer, dan trade finance.",
-   "sop": "Business Cycle (L1)",
+   "id": "RSM",
+   "name": "Ritel SME",
+   "desc": "Kredit ritel dan SME: prakarsa, putusan, dan pemantauan kolektibilitas.",
+   "sop": "Segmen (L1)",
    "status": "Approved",
    "active": "Aktif",
    "step": -1,
@@ -1009,15 +1014,20 @@
    "source": "IRMS",
    "owner": "Wulan Sari",
    "pic": "Teguh Santoso",
-   "nomor": "BC-0002",
+   "nomor": "SEG-0002",
    "lastReview": "2026-10-14",
-   "nextReview": "2027-04-14"
+   "nextReview": "2027-04-14",
+   "kode": "RSM",
+   "rcmNomor": "RCM/RSM/2026/01",
+   "rcmTanggal": "2026-12-01",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Ritel SME.xlsx"
   },
   {
-   "id": "KA",
-   "name": "Keuangan & Akuntansi",
-   "desc": "Siklus penutupan buku, pelaporan keuangan, GL, dan treasury.",
-   "sop": "Business Cycle (L1)",
+   "id": "KON",
+   "name": "Konsumer",
+   "desc": "Kredit konsumer: KPR, kendaraan, dan kredit tanpa agunan.",
+   "sop": "Segmen (L1)",
    "status": "Approved",
    "active": "Aktif",
    "step": -1,
@@ -1040,15 +1050,20 @@
    "source": "IRMS",
    "owner": "Lestari Handayani",
    "pic": "Bima Arya",
-   "nomor": "BC-0003",
+   "nomor": "SEG-0003",
    "lastReview": "2026-10-14",
-   "nextReview": "2027-04-14"
+   "nextReview": "2027-04-14",
+   "kode": "CON",
+   "rcmNomor": "RCM/CON/2026/01",
+   "rcmTanggal": "2026-11-28",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Konsumer.xlsx"
   },
   {
-   "id": "MAT",
-   "name": "Manajemen Aktiva Tetap & Pengadaan",
-   "desc": "Siklus pencatatan dan penyusutan aset tetap.",
-   "sop": "Business Cycle (L1)",
+   "id": "KOR",
+   "name": "Korporasi",
+   "desc": "Kredit korporasi: analisis, putusan, CKPN, dan restrukturisasi.",
+   "sop": "Segmen (L1)",
    "status": "Approved",
    "active": "Aktif",
    "step": -1,
@@ -1071,15 +1086,20 @@
    "source": "IRMS",
    "owner": "Sekar Ayuningtyas",
    "pic": "Sekar Ayuningtyas",
-   "nomor": "BC-0004",
+   "nomor": "SEG-0004",
    "lastReview": "2026-10-14",
-   "nextReview": "2027-04-14"
+   "nextReview": "2027-04-14",
+   "kode": "COR",
+   "rcmNomor": "RCM/COR/2026/01",
+   "rcmTanggal": "2026-11-30",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Korporasi.xlsx"
   },
   {
-   "id": "OPS",
-   "name": "Operasional & TI",
-   "desc": "Siklus pengendalian umum TI (ITGC) atas aplikasi pendukung pelaporan keuangan.",
-   "sop": "Business Cycle (L1)",
+   "id": "CDP",
+   "name": "Customer Deposit",
+   "desc": "Simpanan nasabah: giro, tabungan, deposito, dan transfer dana.",
+   "sop": "Segmen (L1)",
    "status": "Approved",
    "active": "Aktif",
    "step": -1,
@@ -1102,15 +1122,200 @@
    "source": "IRMS",
    "owner": "Joko Widagdo",
    "pic": "Citra Paramitha",
-   "nomor": "BC-0005",
+   "nomor": "SEG-0005",
    "lastReview": "2026-10-14",
-   "nextReview": "2027-04-14"
+   "nextReview": "2027-04-14",
+   "kode": "CDP",
+   "rcmNomor": "RCM/CDP/2026/01",
+   "rcmTanggal": "2026-12-01",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Customer Deposit.xlsx"
+  },
+  {
+   "id": "FRP",
+   "name": "Financial Reporting",
+   "desc": "Penutupan buku, rekonsiliasi GL, dan penyusunan laporan keuangan.",
+   "sop": "Segmen (L1)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "source": "IRMS",
+   "owner": "Rina Kusumawardani",
+   "pic": "Agung Pramudito",
+   "nomor": "SEG-0006",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "kode": "FRP",
+   "rcmNomor": "RCM/FRP/2026/01",
+   "rcmTanggal": "2026-11-28",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Financial Reporting.xlsx"
+  },
+  {
+   "id": "FAS",
+   "name": "Fixed Asset",
+   "desc": "Pengadaan, kapitalisasi, dan penyusutan aset tetap.",
+   "sop": "Segmen (L1)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "source": "IRMS",
+   "owner": "Wulan Sari",
+   "pic": "Teguh Santoso",
+   "nomor": "SEG-0007",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "kode": "FAS",
+   "rcmNomor": "RCM/FAS/2026/01",
+   "rcmTanggal": "2026-11-30",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Fixed Asset.xlsx"
+  },
+  {
+   "id": "TRE",
+   "name": "Treasury",
+   "desc": "Transaksi treasury, valuta asing, dan surat berharga.",
+   "sop": "Segmen (L1)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "source": "IRMS",
+   "owner": "Lestari Handayani",
+   "pic": "Bima Arya",
+   "nomor": "SEG-0008",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "kode": "TRE",
+   "rcmNomor": "RCM/TRE/2026/01",
+   "rcmTanggal": "2026-12-01",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Treasury.xlsx"
+  },
+  {
+   "id": "TFI",
+   "name": "Trade Finance",
+   "desc": "Fasilitas trade finance: LC, SKBDN, bank garansi, dan SCF.",
+   "sop": "Segmen (L1)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "source": "IRMS",
+   "owner": "Sekar Ayuningtyas",
+   "pic": "Sekar Ayuningtyas",
+   "nomor": "SEG-0009",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "kode": "TFI",
+   "rcmNomor": "RCM/TFI/2026/01",
+   "rcmTanggal": "2026-11-28",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM Trade Finance.xlsx"
+  },
+  {
+   "id": "ITG",
+   "name": "ITGC",
+   "desc": "Pengendalian umum TI: akses, perubahan, pengembangan, dan operasi komputer.",
+   "sop": "Segmen (L1)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "source": "IRMS",
+   "owner": "Joko Widagdo",
+   "pic": "Citra Paramitha",
+   "nomor": "SEG-0010",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "kode": "ITG",
+   "rcmNomor": "RCM/ITG/2026/01",
+   "rcmTanggal": "2026-11-30",
+   "rcmVersi": "v1",
+   "rcmFile": "BPM dan RCM ITGC.xlsx"
   }
  ],
  "subCycles": [
   {
    "id": "KR-01",
-   "bc": "KR",
+   "bc": "MIK",
    "name": "Pemberian Kredit Mikro",
    "owner": "Divisi Bisnis Kredit Mikro",
    "desc": "Pengajuan, analisis, putusan, dan pencairan Kredit Usaha Rakyat dan Kupedes melalui BRISPOT sampai pembentukan rekening pinjaman di core banking. Risiko utama: plafon atau data debitur tidak sama antara BRISPOT dan core banking, serta pencairan tanpa putusan pejabat berwenang.",
@@ -1141,7 +1346,7 @@
   },
   {
    "id": "KR-02",
-   "bc": "KR",
+   "bc": "RSM",
    "name": "Pemantauan Kolektibilitas Kredit",
    "owner": "Divisi Manajemen Risiko Kredit",
    "desc": "Penetapan kolektibilitas harian berdasarkan days past due (DPD) di core banking, reviu bulanan oleh Desk Monitoring Kolektibilitas, dan penyesuaian kolektibilitas manual di kantor cabang. Risiko utama: kolektibilitas tidak sesuai tunggakan sehingga stage dan CKPN salah.",
@@ -1172,7 +1377,7 @@
   },
   {
    "id": "KR-03",
-   "bc": "KR",
+   "bc": "KOR",
    "name": "Pembentukan CKPN Kredit",
    "owner": "Divisi Manajemen Risiko Kredit",
    "desc": "Perhitungan CKPN kolektif dan individual sesuai PSAK 71 pada Aplikasi Perhitungan CKPN, termasuk segmentasi portofolio, pemutakhiran parameter PD dan LGD, dan jurnal CKPN bulanan ke GL. Risiko utama: segmentasi tidak lengkap dan parameter kedaluwarsa.",
@@ -1203,7 +1408,7 @@
   },
   {
    "id": "KR-04",
-   "bc": "KR",
+   "bc": "KON",
    "name": "Restrukturisasi Kredit",
    "owner": "Divisi Restrukturisasi & Penyelamatan Kredit",
    "desc": "Pengajuan dan persetujuan restrukturisasi, perubahan syarat kredit di core banking, penandaan flag restrukturisasi, dan penyesuaian stage. Risiko utama: kredit restrukturisasi tidak ditandai sehingga tetap di Stage 1.",
@@ -1234,7 +1439,7 @@
   },
   {
    "id": "DJS-01",
-   "bc": "DJS",
+   "bc": "CDP",
    "name": "Simpanan Tabungan & Deposito",
    "owner": "Divisi Operasional Dana & Jasa",
    "desc": "Pembukaan rekening, pemeliharaan parameter produk tabungan dan deposito, perhitungan dan pembebanan bunga harian, serta perpanjangan otomatis (ARO) di core banking. Risiko utama: bunga salah hitung dan parameter berubah tanpa otorisasi.",
@@ -1265,7 +1470,7 @@
   },
   {
    "id": "DJS-02",
-   "bc": "DJS",
+   "bc": "CDP",
    "name": "Transfer Dana & RTGS",
    "owner": "Divisi Operasional Dana & Jasa",
    "desc": "Pemrosesan transfer keluar dan masuk melalui SKN, RTGS, dan BI-FAST, penyelesaian retur, dan pemantauan rekening perantara. Risiko utama: dana retur mengendap di rekening perantara melewati batas waktu.",
@@ -1295,15 +1500,108 @@
    "nextReview": "2027-04-14"
   },
   {
-   "id": "DJS-03",
-   "bc": "DJS",
-   "name": "Trade Finance",
+   "id": "TFI-01",
+   "bc": "TFI",
+   "name": "Fasilitas dan limit trade finance",
    "owner": "Divisi Trade Finance",
-   "desc": "Penerbitan L/C, akseptasi, SKBDN, dan risk participation pada Aplikasi Trade Finance serta pencatatan tagihan dan liabilitas akseptasi ke GL. Risiko utama: liabilitas akseptasi tidak tercatat lengkap.",
+   "desc": "Prakarsa, putusan, dan pembentukan limit fasilitas trade finance di aplikasi.",
    "status": "Approved",
    "active": "Aktif",
    "step": -1,
-   "sop": "Sub-Business Cycle (L2)",
+   "sop": "Proses (L2)",
+   "nomor": "SC-0015",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-02",
+   "bc": "TFI",
+   "name": "Pemantauan fasilitas",
+   "owner": "Divisi Trade Finance",
+   "desc": "Pemantauan jatuh tempo, tunggakan, dan reviu berkala fasilitas trade finance.",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Proses (L2)",
+   "nomor": "SC-0016",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-03",
+   "bc": "TFI",
+   "name": "Bank garansi",
+   "owner": "Divisi Trade Finance",
+   "desc": "Penerbitan, pencatatan rekening administratif, dan klaim bank garansi.",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Proses (L2)",
+   "nomor": "SC-0017",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "DJS-03",
+   "bc": "TFI",
+   "name": "Letter of Credit impor dan SKBDN",
+   "owner": "Divisi Trade Finance",
+   "desc": "Penerbitan L/C impor dan SKBDN, akseptasi, serta pencatatan liabilitas akseptasi ke GL.",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Proses (L2)",
    "nomor": "SC-0007",
    "source": "IRMS",
    "history": [
@@ -1326,8 +1624,101 @@
    "nextReview": "2027-04-14"
   },
   {
+   "id": "TFI-04",
+   "bc": "TFI",
+   "name": "Letter of Credit ekspor",
+   "owner": "Divisi Trade Finance",
+   "desc": "Pemeriksaan dokumen ekspor, negosiasi, dan pembayaran hasil ekspor.",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Proses (L2)",
+   "nomor": "SC-0018",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-05",
+   "bc": "TFI",
+   "name": "Supply chain financing",
+   "owner": "Divisi Trade Finance",
+   "desc": "Pencairan pembiayaan atas invoice supplier dan pelunasan oleh anchor.",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Proses (L2)",
+   "nomor": "SC-0019",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-06",
+   "bc": "TFI",
+   "name": "Pencatatan akuntansi dan CKPN",
+   "owner": "Divisi Trade Finance",
+   "desc": "Pengakuan pendapatan provisi dan bunga, serta perhitungan CKPN trade finance.",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Proses (L2)",
+   "nomor": "SC-0020",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
    "id": "KA-01",
-   "bc": "KA",
+   "bc": "FRP",
    "name": "Penutupan Buku & Pelaporan Keuangan",
    "owner": "Divisi Akuntansi Keuangan",
    "desc": "Penutupan buku bulanan, kuartalan, dan tahunan, jurnal penyesuaian manual, eliminasi antar entitas anak, dan penyusunan laporan keuangan konsolidasian pada Aplikasi General Ledger & Konsolidasi. Risiko utama: eliminasi tidak lengkap dan jurnal manual tanpa reviu.",
@@ -1358,7 +1749,7 @@
   },
   {
    "id": "KA-02",
-   "bc": "KA",
+   "bc": "FRP",
    "name": "Rekonsiliasi & Pemeliharaan GL",
    "owner": "Divisi Akuntansi Keuangan",
    "desc": "Rekonsiliasi harian saldo subledger terhadap GL, penyelesaian selisih, dan pemeliharaan mapping akun GL ke pos laporan keuangan. Risiko utama: selisih tidak diselesaikan sebelum tutup buku dan mapping salah pos.",
@@ -1389,7 +1780,7 @@
   },
   {
    "id": "KA-03",
-   "bc": "KA",
+   "bc": "TRE",
    "name": "Treasury & Valuta Asing",
    "owner": "Divisi Treasury",
    "desc": "Transaksi valuta asing, penetapan kurs booking harian dan closing rate akhir bulan pada Aplikasi Treasury, serta revaluasi posisi valas. Risiko utama: kurs revaluasi tidak bersumber dari kurs resmi.",
@@ -1420,7 +1811,7 @@
   },
   {
    "id": "MAT-01",
-   "bc": "MAT",
+   "bc": "FAS",
    "name": "Pencatatan & Penyusutan Aset Tetap",
    "owner": "Divisi Logistik & Aset Tetap",
    "desc": "Pencatatan aset dalam penyelesaian, kapitalisasi ke aset tetap, penyusutan bulanan, dan penghapusan aset pada modul aset tetap GL. Risiko utama: kapitalisasi terlambat sehingga beban penyusutan kurang dicatat.",
@@ -1451,7 +1842,7 @@
   },
   {
    "id": "OPS-01",
-   "bc": "OPS",
+   "bc": "ITG",
    "name": "Manajemen Akses Pengguna",
    "owner": "Divisi Operasional TI",
    "desc": "Pemberian, perubahan, reviu berkala, dan pencabutan hak akses pengguna pada aplikasi pendukung laporan keuangan melalui Identity & Access Management. Risiko utama: akses berlebih dan akun pegawai resign masih aktif.",
@@ -1482,7 +1873,7 @@
   },
   {
    "id": "OPS-02",
-   "bc": "OPS",
+   "bc": "ITG",
    "name": "Manajemen Perubahan Aplikasi",
    "owner": "Divisi Pengembangan Aplikasi",
    "desc": "Permintaan perubahan, pengembangan, UAT, persetujuan Change Advisory Board, dan migrasi ke produksi untuk core banking dan aplikasi CKPN. Risiko utama: perubahan program masuk produksi tanpa pengujian dan persetujuan.",
@@ -1513,7 +1904,7 @@
   },
   {
    "id": "OPS-03",
-   "bc": "OPS",
+   "bc": "ITG",
    "name": "Operasional TI & Job Batch",
    "owner": "Divisi Operasional TI",
    "desc": "Penjadwalan dan pemantauan job batch End of Day dan End of Month, penanganan job gagal, serta backup dan restore data. Risiko utama: kegagalan job EOD tidak terdeteksi sehingga saldo dan bunga tidak terbentuk.",
@@ -1842,22 +2233,503 @@
    "nextReview": "2027-04-14"
   },
   {
-   "id": "DJS-03-01",
-   "sc": "DJS-03",
-   "name": "Pencatatan akseptasi dan risk participation",
+   "id": "TFI-01-01",
+   "sc": "TFI-01",
+   "name": "Prakarsa dan putusan fasilitas",
    "apps": [
     "APP-06"
    ],
    "status": "Approved",
    "active": "Aktif",
    "step": -1,
-   "sop": "Proses (L3), asumsi pemetaan",
+   "sop": "Sub-proses (L3)",
    "bpo": "Wulan Sari",
-   "desc": "Proses pencatatan akseptasi dan risk participation pada sub-cycle Trade Finance.",
+   "desc": "Prakarsa dan putusan fasilitas pada proses Fasilitas dan limit trade finance.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0019",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-01-02",
+   "sc": "TFI-01",
+   "name": "Pembentukan limit dan data nasabah",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Pembentukan limit dan data nasabah pada proses Fasilitas dan limit trade finance.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0020",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-02-01",
+   "sc": "TFI-02",
+   "name": "Pemantauan jatuh tempo dan tunggakan",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Pemantauan jatuh tempo dan tunggakan pada proses Pemantauan fasilitas.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0021",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-02-02",
+   "sc": "TFI-02",
+   "name": "Reviu berkala limit",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Reviu berkala limit pada proses Pemantauan fasilitas.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0022",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-03-01",
+   "sc": "TFI-03",
+   "name": "Penerbitan bank garansi",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Penerbitan bank garansi pada proses Bank garansi.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0023",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-03-02",
+   "sc": "TFI-03",
+   "name": "Klaim bank garansi",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Klaim bank garansi pada proses Bank garansi.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0024",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "DJS-03-02",
+   "sc": "DJS-03",
+   "name": "Penerbitan L/C dan SKBDN",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Penerbitan L/C dan SKBDN pada proses Letter of Credit impor dan SKBDN.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0025",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "DJS-03-01",
+   "sc": "DJS-03",
+   "name": "Akseptasi dan pembayaran L/C",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Akseptasi dan pembayaran L/C pada proses Letter of Credit impor dan SKBDN.",
    "businessUnit": "DIV-05",
    "manager": "Teguh Santoso",
    "significant": "Tidak",
    "nomor": "BP-0009",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-04-01",
+   "sc": "TFI-04",
+   "name": "Pemeriksaan dokumen ekspor",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Pemeriksaan dokumen ekspor pada proses Letter of Credit ekspor.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0026",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-04-02",
+   "sc": "TFI-04",
+   "name": "Negosiasi dan pembayaran ekspor",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Negosiasi dan pembayaran ekspor pada proses Letter of Credit ekspor.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0027",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-05-01",
+   "sc": "TFI-05",
+   "name": "Pencairan pembiayaan SCF",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Pencairan pembiayaan SCF pada proses Supply chain financing.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0028",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-05-02",
+   "sc": "TFI-05",
+   "name": "Pelunasan dan penagihan SCF",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Pelunasan dan penagihan SCF pada proses Supply chain financing.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0029",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-06-01",
+   "sc": "TFI-06",
+   "name": "Pengakuan pendapatan provisi dan bunga",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Pengakuan pendapatan provisi dan bunga pada proses Pencatatan akuntansi dan CKPN.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0030",
+   "source": "IRMS",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14"
+  },
+  {
+   "id": "TFI-06-02",
+   "sc": "TFI-06",
+   "name": "Perhitungan CKPN trade finance",
+   "apps": [
+    "APP-06"
+   ],
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "sop": "Sub-proses (L3)",
+   "bpo": "Wulan Sari",
+   "desc": "Perhitungan CKPN trade finance pada proses Pencatatan akuntansi dan CKPN.",
+   "businessUnit": "DIV-05",
+   "manager": "Teguh Santoso",
+   "significant": "Tidak",
+   "nomor": "BP-0031",
    "source": "IRMS",
    "history": [
     {
@@ -3856,6 +4728,922 @@
     }
    ],
    "skaiInput": []
+  },
+  {
+   "id": "R.TFI.01",
+   "bp": "TFI-01-01",
+   "desc": "Fasilitas diberikan kepada nasabah yang tidak memenuhi kriteria",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-01-01"
+   ],
+   "name": "Fasilitas diberikan kepada nasabah yang tidak memenuhi kriteria",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Sedang",
+   "fraudRisk": "Y",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60100",
+   "rcmCode": "TFI.R.01",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0020",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.02",
+   "bp": "TFI-01-02",
+   "desc": "Limit atau data nasabah di aplikasi tidak sesuai putusan",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-01-02",
+    "DJS-03-02"
+   ],
+   "name": "Limit atau data nasabah di aplikasi tidak sesuai putusan",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Rendah",
+   "fraudRisk": "Y",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60200",
+   "rcmCode": "TFI.R.02",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0021",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.03",
+   "bp": "TFI-02-01",
+   "desc": "Tagihan jatuh tempo tidak terpantau sehingga kolektibilitas tidak akurat",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-02-01",
+    "TFI-02-02"
+   ],
+   "name": "Tagihan jatuh tempo tidak terpantau sehingga kolektibilitas tidak akurat",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Sedang",
+   "fraudRisk": "T",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60300",
+   "rcmCode": "TFI.R.03",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0022",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.04",
+   "bp": "TFI-03-01",
+   "desc": "Bank garansi diterbitkan tanpa jaminan atau melebihi limit",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-03-01"
+   ],
+   "name": "Bank garansi diterbitkan tanpa jaminan atau melebihi limit",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Tinggi",
+   "fraudRisk": "Y",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60400",
+   "rcmCode": "TFI.R.04",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0023",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.05",
+   "bp": "TFI-03-02",
+   "desc": "Klaim bank garansi tidak tercatat sebagai kewajiban",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-03-02"
+   ],
+   "name": "Klaim bank garansi tidak tercatat sebagai kewajiban",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Rendah",
+   "fraudRisk": "T",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60500",
+   "rcmCode": "TFI.R.05",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0024",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.06",
+   "bp": "DJS-03-02",
+   "desc": "L/C diterbitkan tidak sesuai aplikasi nasabah",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "DJS-03-02"
+   ],
+   "name": "L/C diterbitkan tidak sesuai aplikasi nasabah",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Rendah",
+   "fraudRisk": "Y",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60600",
+   "rcmCode": "TFI.R.06",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0025",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.07",
+   "bp": "TFI-04-01",
+   "desc": "Pembayaran ekspor dilakukan atas dokumen yang tidak sesuai",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-04-01",
+    "TFI-04-02"
+   ],
+   "name": "Pembayaran ekspor dilakukan atas dokumen yang tidak sesuai",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Sedang",
+   "fraudRisk": "Y",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60700",
+   "rcmCode": "TFI.R.07",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0026",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.08",
+   "bp": "TFI-05-01",
+   "desc": "Pencairan SCF tidak didukung invoice yang valid",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-05-01"
+   ],
+   "name": "Pencairan SCF tidak didukung invoice yang valid",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Tinggi",
+   "fraudRisk": "Y",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60800",
+   "rcmCode": "TFI.R.08",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0027",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.09",
+   "bp": "TFI-05-02",
+   "desc": "Pelunasan SCF tidak tercatat tepat waktu",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-05-02"
+   ],
+   "name": "Pelunasan SCF tidak tercatat tepat waktu",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Rendah",
+   "fraudRisk": "T",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-60900",
+   "rcmCode": "TFI.R.09",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0028",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.10",
+   "bp": "TFI-06-01",
+   "desc": "Pendapatan provisi dan bunga tidak diakui pada periode yang tepat",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-06-01"
+   ],
+   "name": "Pendapatan provisi dan bunga tidak diakui pada periode yang tepat",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Rendah",
+   "fraudRisk": "T",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-61000",
+   "rcmCode": "TFI.R.10",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0029",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "R.TFI.11",
+   "bp": "TFI-06-02",
+   "desc": "CKPN trade finance tidak dihitung sesuai metodologi",
+   "category": "Risiko Operasional",
+   "scope": "ICOFR",
+   "impact": null,
+   "likelihood": null,
+   "level": null,
+   "source": "IRMS (Lini 2)",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "bps": [
+    "TFI-06-02"
+   ],
+   "name": "CKPN trade finance tidak dihitung sesuai metodologi",
+   "icofrRisk": "Y",
+   "lossEvent": "Manajemen pelaksanaan, pengiriman, dan pemrosesan",
+   "subCategories": [
+    "Risiko proses",
+    "Risiko sistem"
+   ],
+   "impactTypes": [
+    "Financial Reporting",
+    "Finansial (inc. Business Loss)"
+   ],
+   "rating": "Sedang",
+   "fraudRisk": "T",
+   "fraudCategories": [],
+   "fraudJustification": "",
+   "itAssets": [],
+   "responseType": "Reduce",
+   "businessUnit": "DIV-05",
+   "riskOwner": "Divisi Trade Finance",
+   "riskManager": "Rahmat Hidayat",
+   "irmsId": "IRMS-RSK-61100",
+   "rcmCode": "TFI.R.11",
+   "rcl": "RCL v.1.0.1",
+   "rclChange": "Minor",
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "nomor": "RSK-0030",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
   }
  ],
  "controls": [
@@ -3928,7 +5716,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-73100",
@@ -4076,7 +5864,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-73111",
@@ -4173,15 +5961,25 @@
    "attributes": [
     {
      "id": "MC.KR.CON.1-A1",
-     "desc": "Total outstanding pada laporan segmentasi portofolio dari Aplikasi Perhitungan CKPN direkonsiliasi ke GL Kredit sebelum reviu (validasi IPE)"
+     "desc": "Total outstanding pada laporan segmentasi portofolio dari Aplikasi Perhitungan CKPN direkonsiliasi ke GL Kredit sebelum reviu (validasi IPE)",
+     "docs": [
+      "Laporan perhitungan CKPN kolektif",
+      "Kertas kerja reviu fluktuasi"
+     ]
     },
     {
      "id": "MC.KR.CON.1-A2",
-     "desc": "Fluktuasi CKPN per segmen di atas 10% atau Rp5 miliar dibanding bulan lalu dianalisis dan penjelasannya didokumentasikan"
+     "desc": "Fluktuasi CKPN per segmen di atas 10% atau Rp5 miliar dibanding bulan lalu dianalisis dan penjelasannya didokumentasikan",
+     "docs": [
+      "Lembar persetujuan Division Head"
+     ]
     },
     {
      "id": "MC.KR.CON.1-A3",
-     "desc": "Hasil perhitungan CKPN disetujui Division Head sebelum jurnal CKPN diposting ke GL"
+     "desc": "Hasil perhitungan CKPN disetujui Division Head sebelum jurnal CKPN diposting ke GL",
+     "docs": [
+      "Bukti posting jurnal CKPN"
+     ]
     }
    ],
    "testMethods": [
@@ -4219,7 +6017,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-73122",
@@ -4312,11 +6110,17 @@
    "attributes": [
     {
      "id": "MC.KR.CON.2-A1",
-     "desc": "Laporan validasi model PD dan LGD tahun 2027 disusun oleh unit validasi model yang independen dari pengembang model, mencakup backtesting data historis 5 tahun"
+     "desc": "Laporan validasi model PD dan LGD tahun 2027 disusun oleh unit validasi model yang independen dari pengembang model, mencakup backtesting data historis 5 tahun",
+     "docs": [
+      "Laporan validasi model PD dan LGD"
+     ]
     },
     {
      "id": "MC.KR.CON.2-A2",
-     "desc": "Parameter hasil validasi disetujui Komite Manajemen Risiko dan nilai yang terpasang di Aplikasi Perhitungan CKPN sama dengan risalah persetujuan"
+     "desc": "Parameter hasil validasi disetujui Komite Manajemen Risiko dan nilai yang terpasang di Aplikasi Perhitungan CKPN sama dengan risalah persetujuan",
+     "docs": [
+      "Notulen rapat komite model"
+     ]
     }
    ],
    "testMethods": [
@@ -4353,7 +6157,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-73133",
@@ -4438,11 +6242,17 @@
    "attributes": [
     {
      "id": "ITAC.KR.COR.1-A1",
-     "desc": "Flag restrukturisasi di core banking terisi otomatis saat transaksi perubahan syarat kredit diotorisasi; diuji dengan satu transaksi restrukturisasi di lingkungan produksi"
+     "desc": "Flag restrukturisasi di core banking terisi otomatis saat transaksi perubahan syarat kredit diotorisasi; diuji dengan satu transaksi restrukturisasi di lingkungan produksi",
+     "docs": [
+      "Dokumen konfigurasi parameter sistem"
+     ]
     },
     {
      "id": "ITAC.KR.COR.1-A2",
-     "desc": "Debitur berflag restrukturisasi dipindahkan otomatis ke minimal Stage 2 pada proses EOD berikutnya sesuai parameter staging"
+     "desc": "Debitur berflag restrukturisasi dipindahkan otomatis ke minimal Stage 2 pada proses EOD berikutnya sesuai parameter staging",
+     "docs": [
+      "Screenshot hasil uji skenario"
+     ]
     }
    ],
    "testMethods": [
@@ -4479,7 +6289,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-73144",
@@ -4982,9 +6792,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-73188",
    "rcmCode": "DJS.C.09",
    "coso": "Aktivitas Pengendalian",
@@ -5504,7 +7314,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-73232",
@@ -5627,7 +7437,7 @@
    "risks": [
     "R.MAT.AT.1"
    ],
-   "siklus": "Fixed Assets",
+   "siklus": "Fixed Asset",
    "proses": "Pencatatan & Penyusutan Aset Tetap",
    "subproses": "Kapitalisasi dan penyusutan aset tetap",
    "irmsId": "IRMS-CTL-73243",
@@ -6219,7 +8029,7 @@
    "risks": [
     "R.KR.MIC.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-73298",
@@ -6463,7 +8273,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91001",
@@ -6597,7 +8407,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91002",
@@ -6725,7 +8535,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91003",
@@ -6852,7 +8662,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91004",
@@ -6971,7 +8781,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91005",
@@ -7444,9 +9254,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91009",
    "rcmCode": "DJS.C.X009",
    "coso": "Aktivitas Pengendalian",
@@ -7939,7 +9749,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91013",
@@ -8511,7 +10321,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91018",
@@ -8645,7 +10455,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91019",
@@ -8773,7 +10583,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91020",
@@ -8900,7 +10710,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91021",
@@ -9019,7 +10829,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91022",
@@ -9493,9 +11303,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91026",
    "rcmCode": "DJS.C.X026",
    "coso": "Aktivitas Pengendalian",
@@ -9987,7 +11797,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91030",
@@ -10559,7 +12369,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91035",
@@ -10693,7 +12503,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91036",
@@ -10822,7 +12632,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91037",
@@ -10949,7 +12759,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91038",
@@ -11068,7 +12878,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91039",
@@ -11543,9 +13353,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91043",
    "rcmCode": "DJS.C.X043",
    "coso": "Aktivitas Pengendalian",
@@ -12037,7 +13847,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91047",
@@ -12609,7 +14419,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91052",
@@ -12743,7 +14553,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91053",
@@ -12872,7 +14682,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91054",
@@ -12999,7 +14809,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91055",
@@ -13118,7 +14928,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91056",
@@ -13593,9 +15403,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91060",
    "rcmCode": "DJS.C.X060",
    "coso": "Aktivitas Pengendalian",
@@ -14086,7 +15896,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91064",
@@ -14658,7 +16468,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91069",
@@ -14792,7 +16602,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91070",
@@ -14921,7 +16731,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91071",
@@ -15048,7 +16858,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91072",
@@ -15166,7 +16976,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91073",
@@ -15639,9 +17449,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91077",
    "rcmCode": "DJS.C.X077",
    "coso": "Aktivitas Pengendalian",
@@ -16134,7 +17944,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91081",
@@ -16705,7 +18515,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91086",
@@ -16839,7 +18649,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91087",
@@ -16968,7 +18778,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91088",
@@ -17095,7 +18905,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91089",
@@ -17213,7 +19023,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91090",
@@ -17688,9 +19498,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91094",
    "rcmCode": "DJS.C.X094",
    "coso": "Aktivitas Pengendalian",
@@ -18183,7 +19993,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91098",
@@ -18755,7 +20565,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91103",
@@ -18888,7 +20698,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91104",
@@ -19016,7 +20826,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91105",
@@ -19143,7 +20953,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91106",
@@ -19262,7 +21072,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91107",
@@ -19737,9 +21547,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91111",
    "rcmCode": "DJS.C.X111",
    "coso": "Aktivitas Pengendalian",
@@ -20231,7 +22041,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91115",
@@ -20803,7 +22613,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91120",
@@ -20937,7 +22747,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91121",
@@ -21066,7 +22876,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91122",
@@ -21193,7 +23003,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91123",
@@ -21312,7 +23122,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91124",
@@ -21785,9 +23595,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91128",
    "rcmCode": "DJS.C.X128",
    "coso": "Aktivitas Pengendalian",
@@ -22279,7 +24089,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91132",
@@ -22851,7 +24661,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91137",
@@ -22985,7 +24795,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91138",
@@ -23114,7 +24924,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91139",
@@ -23241,7 +25051,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91140",
@@ -23360,7 +25170,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91141",
@@ -23835,9 +25645,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91145",
    "rcmCode": "DJS.C.X145",
    "coso": "Aktivitas Pengendalian",
@@ -24328,7 +26138,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91149",
@@ -24900,7 +26710,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91154",
@@ -25033,7 +26843,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91155",
@@ -25162,7 +26972,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91156",
@@ -25289,7 +27099,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91157",
@@ -25408,7 +27218,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91158",
@@ -25883,9 +27693,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91162",
    "rcmCode": "DJS.C.X162",
    "coso": "Aktivitas Pengendalian",
@@ -26377,7 +28187,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91166",
@@ -26948,7 +28758,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91171",
@@ -27082,7 +28892,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91172",
@@ -27211,7 +29021,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91173",
@@ -27338,7 +29148,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91174",
@@ -27457,7 +29267,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91175",
@@ -27932,9 +29742,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91179",
    "rcmCode": "DJS.C.X179",
    "coso": "Aktivitas Pengendalian",
@@ -28427,7 +30237,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91183",
@@ -28998,7 +30808,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91188",
@@ -29132,7 +30942,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91189",
@@ -29261,7 +31071,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91190",
@@ -29388,7 +31198,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91191",
@@ -29506,7 +31316,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91192",
@@ -29980,9 +31790,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91196",
    "rcmCode": "DJS.C.X196",
    "coso": "Aktivitas Pengendalian",
@@ -30474,7 +32284,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91200",
@@ -31045,7 +32855,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91205",
@@ -31179,7 +32989,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91206",
@@ -31308,7 +33118,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91207",
@@ -31435,7 +33245,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91208",
@@ -31554,7 +33364,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91209",
@@ -32029,9 +33839,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91213",
    "rcmCode": "DJS.C.X213",
    "coso": "Aktivitas Pengendalian",
@@ -32524,7 +34334,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91217",
@@ -33096,7 +34906,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91222",
@@ -33230,7 +35040,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91223",
@@ -33358,7 +35168,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91224",
@@ -33485,7 +35295,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91225",
@@ -33604,7 +35414,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91226",
@@ -34078,9 +35888,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91230",
    "rcmCode": "DJS.C.X230",
    "coso": "Aktivitas Pengendalian",
@@ -34572,7 +36382,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91234",
@@ -35144,7 +36954,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91239",
@@ -35278,7 +37088,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91240",
@@ -35407,7 +37217,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91241",
@@ -35534,7 +37344,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91242",
@@ -35653,7 +37463,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91243",
@@ -36127,9 +37937,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91247",
    "rcmCode": "DJS.C.X247",
    "coso": "Aktivitas Pengendalian",
@@ -36622,7 +38432,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91251",
@@ -37194,7 +39004,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91256",
@@ -37328,7 +39138,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91257",
@@ -37457,7 +39267,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91258",
@@ -37584,7 +39394,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91259",
@@ -37703,7 +39513,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91260",
@@ -38178,9 +39988,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91264",
    "rcmCode": "DJS.C.X264",
    "coso": "Aktivitas Pengendalian",
@@ -38673,7 +40483,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91268",
@@ -39245,7 +41055,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91273",
@@ -39378,7 +41188,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91274",
@@ -39507,7 +41317,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91275",
@@ -39634,7 +41444,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91276",
@@ -39753,7 +41563,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91277",
@@ -40228,9 +42038,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91281",
    "rcmCode": "DJS.C.X281",
    "coso": "Aktivitas Pengendalian",
@@ -40722,7 +42532,7 @@
    "risks": [
     "R.KA.TRS.1"
    ],
-   "siklus": "Financial Reporting",
+   "siklus": "Treasury",
    "proses": "Treasury & Valuta Asing",
    "subproses": "Penetapan kurs booking dan closing rate",
    "irmsId": "IRMS-CTL-91285",
@@ -41294,7 +43104,7 @@
    "risks": [
     "R.KR.MIC.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Mikro",
    "proses": "Pemberian Kredit Mikro",
    "subproses": "Pencairan kredit mikro melalui BRISPOT",
    "irmsId": "IRMS-CTL-91290",
@@ -41428,7 +43238,7 @@
     "R.KR.MIC.2",
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Ritel SME",
    "proses": "Pemantauan Kolektibilitas Kredit",
    "subproses": "Penetapan kolektibilitas berdasarkan hari tunggakan (DPD)",
    "irmsId": "IRMS-CTL-91291",
@@ -41557,7 +43367,7 @@
     "R.KR.CON.1",
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Perhitungan CKPN kolektif",
    "irmsId": "IRMS-CTL-91292",
@@ -41683,7 +43493,7 @@
    "risks": [
     "R.KR.CON.2"
    ],
-   "siklus": "Kredit",
+   "siklus": "Korporasi",
    "proses": "Pembentukan CKPN Kredit",
    "subproses": "Penetapan parameter PD dan LGD",
    "irmsId": "IRMS-CTL-91293",
@@ -41802,7 +43612,7 @@
    "risks": [
     "R.KR.COR.1"
    ],
-   "siklus": "Kredit",
+   "siklus": "Konsumer",
    "proses": "Restrukturisasi Kredit",
    "subproses": "Penandaan dan pencatatan kredit restrukturisasi",
    "irmsId": "IRMS-CTL-91294",
@@ -42277,9 +44087,9 @@
    "risks": [
     "R.DJS.TF.1"
    ],
-   "siklus": "Customer Deposit",
-   "proses": "Trade Finance",
-   "subproses": "Pencatatan akseptasi dan risk participation",
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Akseptasi dan pembayaran L/C",
    "irmsId": "IRMS-CTL-91298",
    "rcmCode": "DJS.C.X298",
    "coso": "Aktivitas Pengendalian",
@@ -42598,6 +44408,2401 @@
    "skaiInput": [],
    "aktivitas": "Validasi kelengkapan dokumen pendukung",
    "aktivitasDesc": "Validasi kelengkapan dokumen pendukung pada proses rekonsiliasi gl harian; bukti pelaksanaan disimpan oleh unit pemilik."
+  },
+  {
+   "id": "MC.TFI.01",
+   "risk": "R.TFI.01",
+   "bp": "TFI-01-01",
+   "name": "Verifikasi eligibilitas nasabah sebelum prakarsa fasilitas",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Ya",
+   "attributes": [
+    {
+     "id": "MC.TFI.01-A1",
+     "desc": "Analis memastikan nasabah tidak tercantum di daftar hitam dan kolektibilitasnya lancar",
+     "docs": [
+      "Hasil pengecekan daftar hitam internal",
+      "Laporan informasi debitur"
+     ]
+    },
+    {
+     "id": "MC.TFI.01-A2",
+     "desc": "Memorandum analisis memuat kebutuhan transaksi trade dan sumber pembayaran",
+     "docs": [
+      "Memorandum analisis pembiayaan"
+     ]
+    },
+    {
+     "id": "MC.TFI.01-A3",
+     "desc": "Pemutus menyetujui fasilitas sesuai batas wewenang memutus",
+     "docs": [
+      "Lembar putusan fasilitas",
+      "Matriks batas wewenang memutus"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan verifikasi eligibilitas nasabah sebelum prakarsa fasilitas berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.01"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Fasilitas dan limit trade finance",
+   "subproses": "Prakarsa dan putusan fasilitas",
+   "irmsId": "IRMS-CTL-80000",
+   "rcmCode": "TFI.C.01",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Analis memastikan nasabah tidak tercantum di daftar hitam dan kolektibilitasnya lancar",
+   "dokumenPendukung": "Hasil pengecekan daftar hitam internal, Laporan informasi debitur, Memorandum analisis pembiayaan, Lembar putusan fasilitas, Matriks batas wewenang memutus",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1400",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.02",
+   "risk": "R.TFI.01",
+   "bp": "TFI-01-01",
+   "name": "Reviu kelengkapan dokumen agunan sebelum putusan",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Tidak",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.02-A1",
+     "desc": "Dokumen agunan diperiksa terhadap daftar periksa agunan",
+     "docs": [
+      "Daftar periksa dokumen agunan",
+      "Salinan dokumen agunan"
+     ]
+    },
+    {
+     "id": "MC.TFI.02-A2",
+     "desc": "Kekurangan dokumen dicatat dan disetujui sebagai syarat penarikan",
+     "docs": [
+      "Memo pengecualian dokumen"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan reviu kelengkapan dokumen agunan sebelum putusan berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.01"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Fasilitas dan limit trade finance",
+   "subproses": "Prakarsa dan putusan fasilitas",
+   "irmsId": "IRMS-CTL-80001",
+   "rcmCode": "TFI.C.02",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Dokumen agunan diperiksa terhadap daftar periksa agunan",
+   "dokumenPendukung": "Daftar periksa dokumen agunan, Salinan dokumen agunan, Memo pengecualian dokumen",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1401",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.03",
+   "risk": "R.TFI.02",
+   "bp": "TFI-01-02",
+   "name": "Maker-checker input limit di aplikasi trade finance",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.03-A1",
+     "desc": "Maker menginput limit sesuai lembar putusan fasilitas",
+     "docs": [
+      "Lembar putusan fasilitas",
+      "Formulir input limit"
+     ]
+    },
+    {
+     "id": "MC.TFI.03-A2",
+     "desc": "Checker membandingkan input dengan putusan sebelum otorisasi",
+     "docs": [
+      "Tangkapan layar otorisasi limit",
+      "Log otorisasi"
+     ]
+    },
+    {
+     "id": "MC.TFI.03-A3",
+     "desc": "Perbedaan input dikembalikan ke maker dan dicatat",
+     "docs": [
+      "Register koreksi input"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan maker-checker input limit di aplikasi trade finance berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.02"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Fasilitas dan limit trade finance",
+   "subproses": "Pembentukan limit dan data nasabah",
+   "irmsId": "IRMS-CTL-80002",
+   "rcmCode": "TFI.C.03",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Maker menginput limit sesuai lembar putusan fasilitas",
+   "dokumenPendukung": "Lembar putusan fasilitas, Formulir input limit, Tangkapan layar otorisasi limit, Log otorisasi, Register koreksi input",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1402",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "ITAC.TFI.01",
+   "risk": "R.TFI.02",
+   "bp": "TFI-01-02",
+   "name": "Validasi otomatis transaksi terhadap limit tersedia",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Otomatis",
+   "type": "Preventive",
+   "autoType": "Application Control",
+   "frequency": "Otomatis",
+   "level": "TLC",
+   "scope": "ITAC",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "ITAC.TFI.01-A1",
+     "desc": "Sistem menolak transaksi yang melebihi limit tersedia",
+     "docs": [
+      "Dokumen konfigurasi parameter limit",
+      "Hasil uji skenario transaksi melebihi limit"
+     ]
+    },
+    {
+     "id": "ITAC.TFI.01-A2",
+     "desc": "Perubahan parameter limit hanya dapat dilakukan pengguna berwenang",
+     "docs": [
+      "Daftar pengguna dengan hak ubah parameter",
+      "Log perubahan parameter"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan validasi otomatis transaksi terhadap limit tersedia berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.02",
+    "R.TFI.04"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Fasilitas dan limit trade finance",
+   "subproses": "Pembentukan limit dan data nasabah",
+   "irmsId": "IRMS-CTL-80003",
+   "rcmCode": "TFI.C.04",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Sistem menolak transaksi yang melebihi limit tersedia",
+   "dokumenPendukung": "Dokumen konfigurasi parameter limit, Hasil uji skenario transaksi melebihi limit, Daftar pengguna dengan hak ubah parameter, Log perubahan parameter",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1403",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": [],
+   "aktivitas": "Validasi otomatis transaksi terhadap limit tersedia",
+   "aktivitasDesc": "Validasi otomatis transaksi terhadap limit tersedia pada aplikasi trade finance."
+  },
+  {
+   "id": "MC.TFI.04",
+   "risk": "R.TFI.03",
+   "bp": "TFI-02-01",
+   "name": "Pemantauan harian tagihan trade jatuh tempo",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Detective",
+   "autoType": "Not Applicable",
+   "frequency": "Harian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.04-A1",
+     "desc": "Laporan jatuh tempo dihasilkan dan direviu setiap hari kerja",
+     "docs": [
+      "Laporan jatuh tempo harian",
+      "Bukti reviu petugas"
+     ]
+    },
+    {
+     "id": "MC.TFI.04-A2",
+     "desc": "Tagihan lewat jatuh tempo ditindaklanjuti ke nasabah",
+     "docs": [
+      "Surat pemberitahuan ke nasabah",
+      "Log tindak lanjut"
+     ]
+    },
+    {
+     "id": "MC.TFI.04-A3",
+     "desc": "Kolektibilitas dimutakhirkan sesuai jumlah hari tunggakan",
+     "docs": [
+      "Laporan kolektibilitas",
+      "Bukti pemutakhiran kolektibilitas"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan pemantauan harian tagihan trade jatuh tempo berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.03"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Pemantauan fasilitas",
+   "subproses": "Pemantauan jatuh tempo dan tunggakan",
+   "irmsId": "IRMS-CTL-80004",
+   "rcmCode": "TFI.C.05",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Laporan jatuh tempo dihasilkan dan direviu setiap hari kerja",
+   "dokumenPendukung": "Laporan jatuh tempo harian, Bukti reviu petugas, Surat pemberitahuan ke nasabah, Log tindak lanjut, Laporan kolektibilitas, Bukti pemutakhiran kolektibilitas",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1404",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.05",
+   "risk": "R.TFI.03",
+   "bp": "TFI-02-02",
+   "name": "Reviu tahunan fasilitas trade finance",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Detective",
+   "autoType": "Not Applicable",
+   "frequency": "Tahunan",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Tidak",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.05-A1",
+     "desc": "Fasilitas yang jatuh tempo reviu masuk daftar reviu",
+     "docs": [
+      "Daftar fasilitas jatuh tempo reviu"
+     ]
+    },
+    {
+     "id": "MC.TFI.05-A2",
+     "desc": "Hasil reviu disetujui pemutus sebelum fasilitas diperpanjang",
+     "docs": [
+      "Memorandum reviu fasilitas",
+      "Lembar putusan perpanjangan"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan reviu tahunan fasilitas trade finance berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.03"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Pemantauan fasilitas",
+   "subproses": "Reviu berkala limit",
+   "irmsId": "IRMS-CTL-80005",
+   "rcmCode": "TFI.C.06",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Fasilitas yang jatuh tempo reviu masuk daftar reviu",
+   "dokumenPendukung": "Daftar fasilitas jatuh tempo reviu, Memorandum reviu fasilitas, Lembar putusan perpanjangan",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1405",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.06",
+   "risk": "R.TFI.04",
+   "bp": "TFI-03-01",
+   "name": "Verifikasi jaminan sebelum penerbitan bank garansi",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Ya",
+   "attributes": [
+    {
+     "id": "MC.TFI.06-A1",
+     "desc": "Setoran jaminan atau blokir rekening dicek sebelum penerbitan",
+     "docs": [
+      "Bukti blokir rekening",
+      "Bukti setoran jaminan"
+     ]
+    },
+    {
+     "id": "MC.TFI.06-A2",
+     "desc": "Nilai bank garansi tidak melebihi limit dan jaminan",
+     "docs": [
+      "Kertas kerja perhitungan jaminan"
+     ]
+    },
+    {
+     "id": "MC.TFI.06-A3",
+     "desc": "Teks bank garansi direviu fungsi legal sebelum ditandatangani",
+     "docs": [
+      "Draf teks bank garansi dengan paraf reviu",
+      "Lembar reviu legal"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan verifikasi jaminan sebelum penerbitan bank garansi berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.04"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Bank garansi",
+   "subproses": "Penerbitan bank garansi",
+   "irmsId": "IRMS-CTL-80006",
+   "rcmCode": "TFI.C.07",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Setoran jaminan atau blokir rekening dicek sebelum penerbitan",
+   "dokumenPendukung": "Bukti blokir rekening, Bukti setoran jaminan, Kertas kerja perhitungan jaminan, Draf teks bank garansi dengan paraf reviu, Lembar reviu legal",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1406",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.07",
+   "risk": "R.TFI.04",
+   "bp": "TFI-03-01",
+   "name": "Rekonsiliasi bulanan outstanding bank garansi ke rekening administratif",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Detective",
+   "autoType": "Not Applicable",
+   "frequency": "Bulanan",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.07-A1",
+     "desc": "Outstanding per nomor bank garansi direkonsiliasi ke saldo rekening administratif",
+     "docs": [
+      "Kertas kerja rekonsiliasi",
+      "Laporan outstanding bank garansi"
+     ]
+    },
+    {
+     "id": "MC.TFI.07-A2",
+     "desc": "Selisih dijelaskan dan disetujui Department Head",
+     "docs": [
+      "Lembar persetujuan selisih"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan rekonsiliasi bulanan outstanding bank garansi ke rekening administratif berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.04",
+    "R.TFI.05"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Bank garansi",
+   "subproses": "Penerbitan bank garansi",
+   "irmsId": "IRMS-CTL-80007",
+   "rcmCode": "TFI.C.08",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Outstanding per nomor bank garansi direkonsiliasi ke saldo rekening administratif",
+   "dokumenPendukung": "Kertas kerja rekonsiliasi, Laporan outstanding bank garansi, Lembar persetujuan selisih",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1407",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.08",
+   "risk": "R.TFI.05",
+   "bp": "TFI-03-02",
+   "name": "Pencatatan klaim bank garansi",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.08-A1",
+     "desc": "Klaim yang diterima dicatat di register klaim pada hari yang sama",
+     "docs": [
+      "Register klaim bank garansi",
+      "Surat klaim penerima jaminan"
+     ]
+    },
+    {
+     "id": "MC.TFI.08-A2",
+     "desc": "Kewajiban klaim dijurnal setelah klaim dinyatakan sah",
+     "docs": [
+      "Bukti jurnal klaim",
+      "Memo keabsahan klaim"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan pencatatan klaim bank garansi berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.05"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Bank garansi",
+   "subproses": "Klaim bank garansi",
+   "irmsId": "IRMS-CTL-80008",
+   "rcmCode": "TFI.C.09",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Klaim yang diterima dicatat di register klaim pada hari yang sama",
+   "dokumenPendukung": "Register klaim bank garansi, Surat klaim penerima jaminan, Bukti jurnal klaim, Memo keabsahan klaim",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1408",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.09",
+   "risk": "R.TFI.06",
+   "bp": "DJS-03-02",
+   "name": "Verifikasi aplikasi penerbitan L/C",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Ya",
+   "attributes": [
+    {
+     "id": "MC.TFI.09-A1",
+     "desc": "Data L/C di aplikasi sesuai aplikasi penerbitan nasabah",
+     "docs": [
+      "Aplikasi penerbitan L/C",
+      "Draf L/C"
+     ]
+    },
+    {
+     "id": "MC.TFI.09-A2",
+     "desc": "Nilai L/C tercakup limit dan setoran jaminan",
+     "docs": [
+      "Bukti pengecekan limit",
+      "Bukti setoran jaminan"
+     ]
+    },
+    {
+     "id": "MC.TFI.09-A3",
+     "desc": "Penerbitan L/C diotorisasi pejabat berwenang",
+     "docs": [
+      "Log otorisasi penerbitan"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan verifikasi aplikasi penerbitan L/C berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.06",
+    "R.TFI.02"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Penerbitan L/C dan SKBDN",
+   "irmsId": "IRMS-CTL-80009",
+   "rcmCode": "TFI.C.10",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Data L/C di aplikasi sesuai aplikasi penerbitan nasabah",
+   "dokumenPendukung": "Aplikasi penerbitan L/C, Draf L/C, Bukti pengecekan limit, Bukti setoran jaminan, Log otorisasi penerbitan",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1409",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "ITAC.TFI.02",
+   "risk": "R.TFI.06",
+   "bp": "DJS-03-02",
+   "name": "Penomoran L/C otomatis dan unik",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Otomatis",
+   "type": "Preventive",
+   "autoType": "Application Control",
+   "frequency": "Otomatis",
+   "level": "TLC",
+   "scope": "ITAC",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Tidak",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "ITAC.TFI.02-A1",
+     "desc": "Sistem memberi nomor L/C berurutan dan menolak nomor ganda",
+     "docs": [
+      "Dokumen konfigurasi penomoran",
+      "Hasil uji nomor ganda"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan penomoran L/C otomatis dan unik berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.06"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit impor dan SKBDN",
+   "subproses": "Penerbitan L/C dan SKBDN",
+   "irmsId": "IRMS-CTL-80010",
+   "rcmCode": "TFI.C.11",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Sistem memberi nomor L/C berurutan dan menolak nomor ganda",
+   "dokumenPendukung": "Dokumen konfigurasi penomoran, Hasil uji nomor ganda",
+   "programAudit": "Inspeksi dan Reperformance atas 1 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1410",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": [],
+   "aktivitas": "Penomoran L/C otomatis dan unik",
+   "aktivitasDesc": "Penomoran L/C otomatis dan unik pada aplikasi trade finance."
+  },
+  {
+   "id": "MC.TFI.10",
+   "risk": "R.TFI.07",
+   "bp": "TFI-04-01",
+   "name": "Pemeriksaan kesesuaian dokumen ekspor",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Ya",
+   "attributes": [
+    {
+     "id": "MC.TFI.10-A1",
+     "desc": "Dokumen diperiksa terhadap syarat L/C memakai daftar periksa",
+     "docs": [
+      "Daftar periksa dokumen ekspor",
+      "Salinan dokumen ekspor"
+     ]
+    },
+    {
+     "id": "MC.TFI.10-A2",
+     "desc": "Diskrepansi diberitahukan ke nasabah sebelum negosiasi",
+     "docs": [
+      "Surat pemberitahuan diskrepansi"
+     ]
+    },
+    {
+     "id": "MC.TFI.10-A3",
+     "desc": "Hasil pemeriksaan direviu supervisor",
+     "docs": [
+      "Daftar periksa dengan paraf supervisor"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan pemeriksaan kesesuaian dokumen ekspor berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.07"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit ekspor",
+   "subproses": "Pemeriksaan dokumen ekspor",
+   "irmsId": "IRMS-CTL-80011",
+   "rcmCode": "TFI.C.12",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Dokumen diperiksa terhadap syarat L/C memakai daftar periksa",
+   "dokumenPendukung": "Daftar periksa dokumen ekspor, Salinan dokumen ekspor, Surat pemberitahuan diskrepansi, Daftar periksa dengan paraf supervisor",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1411",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.11",
+   "risk": "R.TFI.07",
+   "bp": "TFI-04-02",
+   "name": "Otorisasi pembayaran negosiasi ekspor",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.11-A1",
+     "desc": "Pembayaran hanya atas dokumen yang dinyatakan sesuai",
+     "docs": [
+      "Memo hasil pemeriksaan dokumen",
+      "Bukti transfer pembayaran"
+     ]
+    },
+    {
+     "id": "MC.TFI.11-A2",
+     "desc": "Nilai pembayaran sesuai nilai negosiasi dikurangi biaya",
+     "docs": [
+      "Kertas kerja perhitungan negosiasi"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan otorisasi pembayaran negosiasi ekspor berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.07"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Letter of Credit ekspor",
+   "subproses": "Negosiasi dan pembayaran ekspor",
+   "irmsId": "IRMS-CTL-80012",
+   "rcmCode": "TFI.C.13",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Pembayaran hanya atas dokumen yang dinyatakan sesuai",
+   "dokumenPendukung": "Memo hasil pemeriksaan dokumen, Bukti transfer pembayaran, Kertas kerja perhitungan negosiasi",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1412",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.12",
+   "risk": "R.TFI.08",
+   "bp": "TFI-05-01",
+   "name": "Verifikasi invoice sebelum pencairan SCF",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Preventive",
+   "autoType": "Not Applicable",
+   "frequency": "Ad Hoc/Berdasarkan kejadian",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Ya",
+   "attributes": [
+    {
+     "id": "MC.TFI.12-A1",
+     "desc": "Invoice dikonfirmasi ke anchor sebelum pencairan",
+     "docs": [
+      "Konfirmasi invoice dari anchor",
+      "Salinan invoice"
+     ]
+    },
+    {
+     "id": "MC.TFI.12-A2",
+     "desc": "Invoice dicek belum pernah dibiayai sebelumnya",
+     "docs": [
+      "Hasil pengecekan invoice ganda"
+     ]
+    },
+    {
+     "id": "MC.TFI.12-A3",
+     "desc": "Nilai pencairan tidak melebihi persentase pembiayaan",
+     "docs": [
+      "Kertas kerja perhitungan pencairan"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan verifikasi invoice sebelum pencairan SCF berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.08"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Supply chain financing",
+   "subproses": "Pencairan pembiayaan SCF",
+   "irmsId": "IRMS-CTL-80013",
+   "rcmCode": "TFI.C.14",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Invoice dikonfirmasi ke anchor sebelum pencairan",
+   "dokumenPendukung": "Konfirmasi invoice dari anchor, Salinan invoice, Hasil pengecekan invoice ganda, Kertas kerja perhitungan pencairan",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1413",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "ITAC.TFI.03",
+   "risk": "R.TFI.08",
+   "bp": "TFI-05-01",
+   "name": "Penolakan otomatis invoice ganda di platform SCF",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Otomatis",
+   "type": "Preventive",
+   "autoType": "Application Control",
+   "frequency": "Otomatis",
+   "level": "TLC",
+   "scope": "ITAC",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Ya",
+   "attributes": [
+    {
+     "id": "ITAC.TFI.03-A1",
+     "desc": "Sistem menolak nomor invoice yang sama dari supplier yang sama",
+     "docs": [
+      "Dokumen konfigurasi validasi",
+      "Hasil uji invoice ganda"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan penolakan otomatis invoice ganda di platform SCF berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.08"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Supply chain financing",
+   "subproses": "Pencairan pembiayaan SCF",
+   "irmsId": "IRMS-CTL-80014",
+   "rcmCode": "TFI.C.15",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Sistem menolak nomor invoice yang sama dari supplier yang sama",
+   "dokumenPendukung": "Dokumen konfigurasi validasi, Hasil uji invoice ganda",
+   "programAudit": "Inspeksi dan Reperformance atas 1 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1414",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": [],
+   "aktivitas": "Penolakan otomatis invoice ganda di platform SCF",
+   "aktivitasDesc": "Penolakan otomatis invoice ganda di platform SCF pada aplikasi trade finance."
+  },
+  {
+   "id": "MC.TFI.13",
+   "risk": "R.TFI.09",
+   "bp": "TFI-05-02",
+   "name": "Rekonsiliasi pelunasan SCF",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Detective",
+   "autoType": "Not Applicable",
+   "frequency": "Bulanan",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Tidak",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.13-A1",
+     "desc": "Pelunasan dari anchor dicocokkan ke outstanding per invoice",
+     "docs": [
+      "Kertas kerja rekonsiliasi pelunasan",
+      "Rekening koran anchor"
+     ]
+    },
+    {
+     "id": "MC.TFI.13-A2",
+     "desc": "Outstanding lewat jatuh tempo ditindaklanjuti",
+     "docs": [
+      "Daftar outstanding lewat jatuh tempo",
+      "Log tindak lanjut"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan rekonsiliasi pelunasan SCF berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.09"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Supply chain financing",
+   "subproses": "Pelunasan dan penagihan SCF",
+   "irmsId": "IRMS-CTL-80015",
+   "rcmCode": "TFI.C.16",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Pelunasan dari anchor dicocokkan ke outstanding per invoice",
+   "dokumenPendukung": "Kertas kerja rekonsiliasi pelunasan, Rekening koran anchor, Daftar outstanding lewat jatuh tempo, Log tindak lanjut",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1415",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.14",
+   "risk": "R.TFI.10",
+   "bp": "TFI-06-01",
+   "name": "Reviu accrual provisi dan bunga akhir bulan",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Detective",
+   "autoType": "Not Applicable",
+   "frequency": "Bulanan",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.14-A1",
+     "desc": "Accrual dihitung untuk seluruh transaksi outstanding",
+     "docs": [
+      "Laporan accrual sistem",
+      "Kertas kerja reviu accrual"
+     ]
+    },
+    {
+     "id": "MC.TFI.14-A2",
+     "desc": "Jurnal accrual direviu dan disetujui sebelum posting",
+     "docs": [
+      "Bukti jurnal",
+      "Lembar persetujuan jurnal"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan reviu accrual provisi dan bunga akhir bulan berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.10"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Pencatatan akuntansi dan CKPN",
+   "subproses": "Pengakuan pendapatan provisi dan bunga",
+   "irmsId": "IRMS-CTL-80016",
+   "rcmCode": "TFI.C.17",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Accrual dihitung untuk seluruh transaksi outstanding",
+   "dokumenPendukung": "Laporan accrual sistem, Kertas kerja reviu accrual, Bukti jurnal, Lembar persetujuan jurnal",
+   "programAudit": "Inspeksi dan Reperformance atas 2 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1416",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
+  },
+  {
+   "id": "MC.TFI.15",
+   "risk": "R.TFI.11",
+   "bp": "TFI-06-02",
+   "name": "Reviu perhitungan CKPN trade finance",
+   "owner": "Divisi Trade Finance",
+   "nature": "Pengendalian Manual",
+   "type": "Detective",
+   "autoType": "Not Applicable",
+   "frequency": "Kuartalan",
+   "level": "TLC",
+   "scope": "ICOFR",
+   "ipo": [
+    "C",
+    "A"
+   ],
+   "assertions": [
+    "C",
+    "E/O"
+   ],
+   "fsli": [
+    "FS-08"
+   ],
+   "key": "Ya",
+   "fraudRisk": "Tidak",
+   "attributes": [
+    {
+     "id": "MC.TFI.15-A1",
+     "desc": "Data eksposur yang dipakai direkonsiliasi ke GL",
+     "docs": [
+      "Rekonsiliasi eksposur ke GL"
+     ]
+    },
+    {
+     "id": "MC.TFI.15-A2",
+     "desc": "Parameter PD dan LGD sesuai model yang disetujui",
+     "docs": [
+      "Laporan validasi parameter"
+     ]
+    },
+    {
+     "id": "MC.TFI.15-A3",
+     "desc": "Hasil CKPN disetujui Division Head sebelum posting",
+     "docs": [
+      "Lembar persetujuan CKPN",
+      "Bukti jurnal CKPN"
+     ]
+    }
+   ],
+   "testMethods": [
+    "Inspeksi",
+    "Reperformance"
+   ],
+   "source": "IRMS",
+   "rcl": "RCL v.1.0.1",
+   "status": "Approved",
+   "active": "Aktif",
+   "step": -1,
+   "history": [
+    {
+     "at": "2026-10-14 10:20",
+     "role": "KDASQ",
+     "user": "Ratna Wulandari",
+     "action": "Approve (Reviewer & Approver)",
+     "note": ""
+    },
+    {
+     "at": "2026-10-12 09:05",
+     "role": "ADM",
+     "user": "Tika Ramadhani",
+     "action": "Submit for Approval",
+     "note": "Sinkronisasi RCL v.1.0.1 dari IRMS"
+    }
+   ],
+   "objective": "Memastikan reviu perhitungan CKPN trade finance berjalan sehingga risiko terkait tercegah atau terdeteksi tepat waktu.",
+   "risks": [
+    "R.TFI.11"
+   ],
+   "siklus": "Trade Finance",
+   "proses": "Pencatatan akuntansi dan CKPN",
+   "subproses": "Perhitungan CKPN trade finance",
+   "irmsId": "IRMS-CTL-80017",
+   "rcmCode": "TFI.C.18",
+   "coso": "Aktivitas Pengendalian",
+   "cosoPrinciples": [],
+   "changeStatus": "Baru",
+   "periodeEfektif": "1 Januari 2026 - sekarang",
+   "unitKerja": [
+    "UK-101",
+    "UK-104"
+   ],
+   "lokasi": "Kantor Pusat dan Kantor Cabang",
+   "fungsiPelaksana": "Divisi Trade Finance",
+   "autoSubType": "",
+   "itAssets": [
+    "APP-06"
+   ],
+   "businessUnit": "DIV-05",
+   "picAuditor": "U01",
+   "itgcLinks": [],
+   "cobit": [],
+   "referensiInternal": "SE Direksi tentang trade finance (ilustrasi)",
+   "referensiEksternal": "PSAK yang relevan dengan trade finance",
+   "dokumenUtama": "Data eksposur yang dipakai direkonsiliasi ke GL",
+   "dokumenPendukung": "Rekonsiliasi eksposur ke GL, Laporan validasi parameter, Lembar persetujuan CKPN, Bukti jurnal CKPN",
+   "programAudit": "Inspeksi dan Reperformance atas 3 atribut kontrol; sampel mengikuti frekuensi dan Tingkat Risiko Pengendalian.",
+   "durasiManual": 30,
+   "rrFactors": null,
+   "rrAmount": null,
+   "riskRating": null,
+   "rclChange": "Minor",
+   "nomor": "KTR-1417",
+   "lastReview": "2026-10-14",
+   "nextReview": "2027-04-14",
+   "rclFlow": [
+    {
+     "step": "Identifikasi",
+     "by": "Risk / Control Owner (Lini 1)",
+     "at": "2026-09-01"
+    },
+    {
+     "step": "Validasi",
+     "by": "Unit risiko operasional (Lini 2)",
+     "at": "2026-09-08"
+    },
+    {
+     "step": "Persetujuan",
+     "by": "Kepala unit owner",
+     "at": "2026-09-15"
+    },
+    {
+     "step": "Finalisasi",
+     "by": "Operational Risk Group (ORD)",
+     "at": "2026-09-22"
+    }
+   ],
+   "skaiInput": []
   }
  ],
  "fsli": [
@@ -43923,8 +48128,53 @@
  ],
  "processSummary": [
   {
-   "siklus": "Kredit",
-   "segmen": "Kredit Mikro, Konsumer, Korporasi",
+   "siklus": "Mikro",
+   "segmen": "Kredit mikro di unit kerja: prakarsa, pencairan, dan pemantauan",
+   "pm": 820000000000.0,
+   "depts": [
+    "DIV-01",
+    "DIV-02",
+    "DIV-03"
+   ],
+   "systems": [
+    "APP-01",
+    "APP-02",
+    "APP-03"
+   ]
+  },
+  {
+   "siklus": "Ritel SME",
+   "segmen": "Kredit ritel dan SME: prakarsa, putusan, dan pemantauan kolektibilitas",
+   "pm": 820000000000.0,
+   "depts": [
+    "DIV-01",
+    "DIV-02",
+    "DIV-03"
+   ],
+   "systems": [
+    "APP-01",
+    "APP-02",
+    "APP-03"
+   ]
+  },
+  {
+   "siklus": "Konsumer",
+   "segmen": "Kredit konsumer: KPR, kendaraan, dan kredit tanpa agunan",
+   "pm": 820000000000.0,
+   "depts": [
+    "DIV-01",
+    "DIV-02",
+    "DIV-03"
+   ],
+   "systems": [
+    "APP-01",
+    "APP-02",
+    "APP-03"
+   ]
+  },
+  {
+   "siklus": "Korporasi",
+   "segmen": "Kredit korporasi: analisis, putusan, CKPN, dan restrukturisasi",
    "pm": 820000000000.0,
    "depts": [
     "DIV-01",
@@ -43939,7 +48189,7 @@
   },
   {
    "siklus": "Customer Deposit",
-   "segmen": "Giro, Tabungan, Deposito, Jasa Transfer",
+   "segmen": "Simpanan nasabah: giro, tabungan, deposito, dan transfer dana",
    "pm": 820000000000.0,
    "depts": [
     "DIV-04",
@@ -43952,7 +48202,7 @@
   },
   {
    "siklus": "Financial Reporting",
-   "segmen": "Penutupan buku, Konsolidasi, Treasury",
+   "segmen": "Penutupan buku, rekonsiliasi GL, dan penyusunan laporan keuangan",
    "pm": 820000000000.0,
    "depts": [
     "DIV-06",
@@ -43965,8 +48215,8 @@
    ]
   },
   {
-   "siklus": "Fixed Assets",
-   "segmen": "Aset tetap dan aset dalam penyelesaian",
+   "siklus": "Fixed Asset",
+   "segmen": "Pengadaan, kapitalisasi, dan penyusutan aset tetap",
    "pm": 820000000000.0,
    "depts": [
     "DIV-08"
@@ -43976,8 +48226,35 @@
    ]
   },
   {
+   "siklus": "Treasury",
+   "segmen": "Transaksi treasury, valuta asing, dan surat berharga",
+   "pm": 820000000000.0,
+   "depts": [
+    "DIV-06",
+    "DIV-07",
+    "GRP-FMA"
+   ],
+   "systems": [
+    "APP-04",
+    "APP-05"
+   ]
+  },
+  {
+   "siklus": "Trade Finance",
+   "segmen": "Fasilitas trade finance: LC, SKBDN, bank garansi, dan SCF",
+   "pm": 820000000000.0,
+   "depts": [
+    "DIV-04",
+    "DIV-05"
+   ],
+   "systems": [
+    "APP-02",
+    "APP-06"
+   ]
+  },
+  {
    "siklus": "ITGC",
-   "segmen": "Akses, perubahan program, operasional komputer",
+   "segmen": "Pengendalian umum TI: akses, perubahan, pengembangan, dan operasi komputer",
    "pm": null,
    "depts": [
     "DIV-09",
@@ -44566,10 +48843,15 @@
    "type": "Internal Control over Financial Reporting - Non-ITGC",
    "desc": "Siklus bisnis yang menopang akun signifikan laporan keuangan konsolidasian tahun buku 2027.",
    "cycles": [
-    "KR",
-    "DJS",
-    "KA",
-    "MAT"
+    "MIK",
+    "RSM",
+    "KON",
+    "KOR",
+    "CDP",
+    "TFI",
+    "FRP",
+    "TRE",
+    "FAS"
    ],
    "active": "Aktif",
    "status": "Approved",
@@ -44598,7 +48880,7 @@
    "type": "Internal Control over Financial Reporting - ITGC",
    "desc": "Pengendalian umum TI atas aplikasi yang mendukung pelaporan keuangan.",
    "cycles": [
-    "OPS"
+    "ITG"
    ],
    "active": "Aktif",
    "status": "Approved",
@@ -44627,7 +48909,8 @@
    "type": "Internal Control over Financial Reporting - DCP",
    "desc": "Disclosure Control and Procedure atas laporan keuangan kuartalan dan tahunan.",
    "cycles": [
-    "KA"
+    "FRP",
+    "TRE"
    ],
    "active": "Aktif",
    "status": "In Review",
@@ -44649,9 +48932,14 @@
    "type": "Internal Control over Financial Reporting - Non-ITGC",
    "desc": "Siklus bisnis ICoFR Non-ITGC tahun buku 2026; dinonaktifkan setelah universe 2027 disetujui.",
    "cycles": [
-    "KR",
-    "DJS",
-    "KA"
+    "MIK",
+    "RSM",
+    "KON",
+    "KOR",
+    "CDP",
+    "TFI",
+    "FRP",
+    "TRE"
    ],
    "active": "Inactive",
    "status": "Approved",
@@ -44700,7 +48988,13 @@
     "KA-03",
     "OPS-01",
     "OPS-02",
-    "OPS-03"
+    "OPS-03",
+    "TFI-01",
+    "TFI-02",
+    "TFI-03",
+    "TFI-04",
+    "TFI-05",
+    "TFI-06"
    ],
    "projects": [
     "PRJ-2027-INT",
@@ -44804,7 +49098,13 @@
     "KA-03",
     "OPS-01",
     "OPS-02",
-    "OPS-03"
+    "OPS-03",
+    "TFI-01",
+    "TFI-02",
+    "TFI-03",
+    "TFI-04",
+    "TFI-05",
+    "TFI-06"
    ],
    "projects": [
     "PRJ-2026-INT",
@@ -44841,35 +49141,35 @@
    "step": -1,
    "history": [
     {
-     "at": "2026-11-20 16:00",
+     "at": "2025-11-20 16:00",
      "role": "SKAI",
      "user": "Bambang Sutrisno",
      "action": "Approve (Persetujuan SEVP SKAI)",
      "note": ""
     },
     {
-     "at": "2026-11-19 11:20",
+     "at": "2025-11-19 11:20",
      "role": "KDASQ",
      "user": "Ratna Wulandari",
      "action": "Approve (Manning Analysis Kadiv ASQ)",
      "note": "Kebutuhan auditor terpenuhi."
     },
     {
-     "at": "2026-11-18 10:00",
+     "at": "2025-11-18 10:00",
      "role": "KDHOA",
      "user": "Hendra Gunawan",
      "action": "Approve (Validasi Kepala Divisi HOA)",
      "note": "Tiga proyek MAPA dibentuk."
     },
     {
-     "at": "2026-11-12 13:45",
+     "at": "2025-11-12 13:45",
      "role": "KDASQ",
      "user": "Ratna Wulandari",
      "action": "Approve (Validasi Kepala Divisi ASQ)",
      "note": ""
     },
     {
-     "at": "2026-11-10 09:00",
+     "at": "2025-11-10 09:00",
      "role": "TLASQ",
      "user": "Dimas Prasetyo",
      "action": "Submit for Approval",
@@ -44908,7 +49208,13 @@
     "KA-03",
     "OPS-01",
     "OPS-02",
-    "OPS-03"
+    "OPS-03",
+    "TFI-01",
+    "TFI-02",
+    "TFI-03",
+    "TFI-04",
+    "TFI-05",
+    "TFI-06"
    ],
    "projects": [
     "PRJ-2028-INT"
@@ -44943,14 +49249,14 @@
    "step": -1,
    "history": [
     {
-     "at": "2026-11-20 16:00",
+     "at": "2027-09-10 16:00",
      "role": "SKAI",
      "user": "Bambang Sutrisno",
      "action": "Approve (Persetujuan SEVP SKAI)",
      "note": ""
     },
     {
-     "at": "2026-11-19 11:20",
+     "at": "2027-09-09 11:20",
      "role": "KDASQ",
      "user": "Ratna Wulandari",
      "action": "Approve (Manning Analysis Kadiv ASQ)",
@@ -48004,6 +52310,76 @@
    "ktas": [
     "U02",
     "U18"
+   ],
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITGC",
+     "segmen": "ITG"
+    }
    ]
   },
   {
@@ -48321,6 +52697,76 @@
    ],
    "ktas": [
     "U02"
+   ],
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITGC",
+     "segmen": "ITG"
+    }
    ]
   },
   {
@@ -48449,6 +52895,16 @@
    "project": "PRJ-2027-DCP",
    "ktas": [
     "U02"
+   ],
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "FRP"
+    }
    ]
   },
   {
@@ -48844,28 +53300,28 @@
    "step": -1,
    "history": [
     {
-     "at": "2026-12-18 14:00",
+     "at": "2025-12-18 14:00",
      "role": "KAI",
      "user": "Sri Lestari",
      "action": "Approve (Persetujuan Internal Audit Head)",
      "note": ""
     },
     {
-     "at": "2026-12-16 10:30",
+     "at": "2025-12-16 10:30",
      "role": "MA",
      "user": "Andi Saputra",
      "action": "Approve (Review Manajer Audit)",
      "note": ""
     },
     {
-     "at": "2026-12-15 09:00",
+     "at": "2025-12-15 09:00",
      "role": "KTA",
      "user": "Maya Anggraini",
      "action": "Submit for Approval",
      "note": ""
     },
     {
-     "at": "2026-08-28 16:10",
+     "at": "2025-08-28 16:10",
      "role": "KTA",
      "user": "Maya Anggraini",
      "action": "Tutup MAPA",
@@ -48952,6 +53408,76 @@
    "project": "PRJ-2026-INT",
    "ktas": [
     "U02"
+   ],
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITGC",
+     "segmen": "ITG"
+    }
    ]
   },
   {
@@ -49243,14 +53769,14 @@
    "step": -1,
    "history": [
     {
-     "at": "2027-02-26 15:30",
+     "at": "2026-02-26 15:30",
      "role": "KTA",
      "user": "Maya Anggraini",
      "action": "Tutup MAPA",
      "note": "Seluruh KKPA dan LHA proyek selesai."
     },
     {
-     "at": "2026-12-20 11:00",
+     "at": "2025-12-20 11:00",
      "role": "KTA",
      "user": "Maya Anggraini",
      "action": "Submit for Approval",
@@ -49270,6 +53796,76 @@
    "project": "PRJ-2026-YE",
    "ktas": [
     "U02"
+   ],
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITGC",
+     "segmen": "ITG"
+    }
    ]
   },
   {
@@ -49379,7 +53975,7 @@
    "step": -1,
    "history": [
     {
-     "at": "2027-03-12 10:05",
+     "at": "2026-03-12 10:05",
      "role": "KTA",
      "user": "Maya Anggraini",
      "action": "Tutup MAPA",
@@ -49406,6 +54002,16 @@
    "project": "PRJ-2026-DCP",
    "ktas": [
     "U02"
+   ],
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "FRP"
+    }
    ]
   },
   {
@@ -49738,6 +54344,76 @@
    "ktas": [
     "U02",
     "U18"
+   ],
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "MIK"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "RSM"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "CDP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TFI"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "FRP"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "TRE"
+    },
+    {
+     "jenis": "ITGC",
+     "segmen": "ITG"
+    }
    ]
   },
   {
@@ -49891,7 +54567,25 @@
    ],
    "teamUnit": {
     "U15": "WHA"
-   }
+   },
+   "lingkup": [
+    {
+     "jenis": "PLC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KOR"
+    },
+    {
+     "jenis": "PLC",
+     "segmen": "KON"
+    },
+    {
+     "jenis": "ITAC",
+     "segmen": "KON"
+    }
+   ]
   }
  ],
  "kkpa": [
@@ -64134,21 +68828,21 @@
    "kkpts": [
     "KKPT-01.1"
    ],
-   "segmen": "KR",
+   "segmen": "KOR",
    "divisi": "Divisi Manajemen Risiko Kredit",
    "objective": "Mengukur potensi salah saji CKPN akibat 37 debitur Kol-1 dengan DPD di atas 90 hari.",
    "data": "Daftar debitur, outstanding, PD/LGD per segmen.",
    "prosedur": "Hitung ulang CKPN dengan kolektibilitas berdasarkan DPD, bandingkan dengan CKPN tercatat.",
    "fin": [
     {
-     "bc": "KR",
+     "bc": "KOR",
      "ctl": "MC.KR.MIC.1",
      "fsli": "FS-02",
      "amount": 4875000000.0,
      "dir": "Understated"
     },
     {
-     "bc": "KR",
+     "bc": "KOR",
      "ctl": "MC.KR.MIC.1",
      "fsli": "FS-12",
      "amount": 4875000000.0,
@@ -64234,14 +68928,14 @@
    "kkpts": [
     "KKPT-02.1"
    ],
-   "segmen": "KR",
+   "segmen": "KOR",
    "divisi": "Divisi Manajemen Risiko Kredit",
    "objective": "Mengukur potensi salah saji CKPN kolektif bila segmentasi portofolio tidak lengkap.",
    "data": "Laporan segmentasi dan saldo outstanding per segmen.",
    "prosedur": "Bandingkan total outstanding laporan segmentasi dengan GL Kredit.",
    "fin": [
     {
-     "bc": "KR",
+     "bc": "KOR",
      "ctl": "MC.KR.CON.1",
      "fsli": "FS-02",
      "amount": 21300000000.0,
@@ -64901,10 +69595,15 @@
    ]
   ],
   "icofrSiklus": [
-   "Kredit",
+   "Mikro",
+   "Ritel SME",
+   "Konsumer",
+   "Korporasi",
    "Customer Deposit",
    "Financial Reporting",
-   "Fixed Assets",
+   "Fixed Asset",
+   "Treasury",
+   "Trade Finance",
    "ITGC"
   ],
   "cobit": [
@@ -66261,6 +70960,128 @@
    "rows": 300,
    "ok": 300,
    "gagal": 0
+  }
+ ],
+ "rcmVersions": [
+  {
+   "id": "MIK-v1",
+   "segmen": "MIK",
+   "versi": 1,
+   "nomor": "RCM/MIC/2026/01",
+   "tanggal": "2026-11-30",
+   "file": "BPM dan RCM Mikro.xlsx",
+   "status": "Berlaku",
+   "by": "Agung Pramudito",
+   "at": "2026-11-30 09:00",
+   "effectiveAt": "2026-11-30 09:00"
+  },
+  {
+   "id": "RSM-v1",
+   "segmen": "RSM",
+   "versi": 1,
+   "nomor": "RCM/RSM/2026/01",
+   "tanggal": "2026-12-01",
+   "file": "BPM dan RCM Ritel SME.xlsx",
+   "status": "Berlaku",
+   "by": "Teguh Santoso",
+   "at": "2026-12-01 09:00",
+   "effectiveAt": "2026-12-01 09:00"
+  },
+  {
+   "id": "KON-v1",
+   "segmen": "KON",
+   "versi": 1,
+   "nomor": "RCM/CON/2026/01",
+   "tanggal": "2026-11-28",
+   "file": "BPM dan RCM Konsumer.xlsx",
+   "status": "Berlaku",
+   "by": "Bima Arya",
+   "at": "2026-11-28 09:00",
+   "effectiveAt": "2026-11-28 09:00"
+  },
+  {
+   "id": "KOR-v1",
+   "segmen": "KOR",
+   "versi": 1,
+   "nomor": "RCM/COR/2026/01",
+   "tanggal": "2026-11-30",
+   "file": "BPM dan RCM Korporasi.xlsx",
+   "status": "Berlaku",
+   "by": "Sekar Ayuningtyas",
+   "at": "2026-11-30 09:00",
+   "effectiveAt": "2026-11-30 09:00"
+  },
+  {
+   "id": "CDP-v1",
+   "segmen": "CDP",
+   "versi": 1,
+   "nomor": "RCM/CDP/2026/01",
+   "tanggal": "2026-12-01",
+   "file": "BPM dan RCM Customer Deposit.xlsx",
+   "status": "Berlaku",
+   "by": "Citra Paramitha",
+   "at": "2026-12-01 09:00",
+   "effectiveAt": "2026-12-01 09:00"
+  },
+  {
+   "id": "FRP-v1",
+   "segmen": "FRP",
+   "versi": 1,
+   "nomor": "RCM/FRP/2026/01",
+   "tanggal": "2026-11-28",
+   "file": "BPM dan RCM Financial Reporting.xlsx",
+   "status": "Berlaku",
+   "by": "Agung Pramudito",
+   "at": "2026-11-28 09:00",
+   "effectiveAt": "2026-11-28 09:00"
+  },
+  {
+   "id": "FAS-v1",
+   "segmen": "FAS",
+   "versi": 1,
+   "nomor": "RCM/FAS/2026/01",
+   "tanggal": "2026-11-30",
+   "file": "BPM dan RCM Fixed Asset.xlsx",
+   "status": "Berlaku",
+   "by": "Teguh Santoso",
+   "at": "2026-11-30 09:00",
+   "effectiveAt": "2026-11-30 09:00"
+  },
+  {
+   "id": "TRE-v1",
+   "segmen": "TRE",
+   "versi": 1,
+   "nomor": "RCM/TRE/2026/01",
+   "tanggal": "2026-12-01",
+   "file": "BPM dan RCM Treasury.xlsx",
+   "status": "Berlaku",
+   "by": "Bima Arya",
+   "at": "2026-12-01 09:00",
+   "effectiveAt": "2026-12-01 09:00"
+  },
+  {
+   "id": "TFI-v1",
+   "segmen": "TFI",
+   "versi": 1,
+   "nomor": "RCM/TFI/2026/01",
+   "tanggal": "2026-11-28",
+   "file": "BPM dan RCM Trade Finance.xlsx",
+   "status": "Berlaku",
+   "by": "Sekar Ayuningtyas",
+   "at": "2026-11-28 09:00",
+   "effectiveAt": "2026-11-28 09:00"
+  },
+  {
+   "id": "ITG-v1",
+   "segmen": "ITG",
+   "versi": 1,
+   "nomor": "RCM/ITG/2026/01",
+   "tanggal": "2026-11-30",
+   "file": "BPM dan RCM ITGC.xlsx",
+   "status": "Berlaku",
+   "by": "Citra Paramitha",
+   "at": "2026-11-30 09:00",
+   "effectiveAt": "2026-11-30 09:00"
   }
  ]
 }

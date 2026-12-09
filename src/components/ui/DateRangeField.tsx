@@ -157,13 +157,22 @@ type Typed = ReturnType<typeof useTyped>
 function useTyped(value: string, withTime: boolean, fmt: (v: string) => string, commit: (v: string) => void) {
   const [text, setText] = useState(fmt(value))
   const [bad, setBad] = useState(false)
+  // A calendar pick blurs the input after the value changes but before the text resyncs; only typed text may commit.
+  const edited = useRef(false)
   useEffect(() => {
     setText(fmt(value))
     setBad(false)
+    edited.current = false
   }, [value])
+  const type = (next: string) => {
+    edited.current = true
+    setText(next)
+  }
   const done = () => {
+    if (!edited.current) return true
     const typed = text.trim()
     if (!typed) {
+      edited.current = false
       setBad(false)
       if (value) commit('')
       return true
@@ -173,12 +182,13 @@ function useTyped(value: string, withTime: boolean, fmt: (v: string) => string, 
       setBad(true)
       return false
     }
+    edited.current = false
     setBad(false)
     setText(fmt(parsed))
     if (parsed !== value) commit(parsed)
     return true
   }
-  return { text, setText, bad, done }
+  return { text, setText: type, bad, done }
 }
 
 function onKey(e: KeyboardEvent, picker: Picker, done: () => boolean) {

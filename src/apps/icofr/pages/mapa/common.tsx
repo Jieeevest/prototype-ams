@@ -13,7 +13,8 @@ import { nowStamp } from '../../../../lib/format'
 import { cx } from '../../../../lib/cx'
 import { pushHistory } from '../../../../lib/workflow'
 import { store, useData, type Data } from '../../data'
-import type { Mapa } from '../../data/types'
+import type { Control, Mapa } from '../../data/types'
+import { jenisOf, segmenOf } from '../../lookups'
 import { liniDataOf } from '../../kesiapan'
 
 export type MapaDialogReq =
@@ -67,9 +68,12 @@ export function nextId(list: Array<{ id: string }>, prefix: string, width = 3) {
   return make()
 }
 
+export const inLingkup = (d: Data, m: Mapa, c: Control) =>
+  !m.lingkup || m.lingkup.some((l) => l.segmen === segmenOf(d, c) && l.jenis === jenisOf(d, c))
+
 export const newMasterControls = (d: Data, m: Mapa, bps = m.bps) => {
   const listed = new Set(m.controls.map((c) => c.ctl))
-  return d.controls.filter((c) => bps.includes(c.bp) && !listed.has(c.id) && c.status === 'Approved' && c.active === 'Aktif')
+  return d.controls.filter((c) => bps.includes(c.bp) && !listed.has(c.id) && c.status === 'Approved' && c.active === 'Aktif' && inLingkup(d, m, c))
 }
 
 export function pullControls(d: Data, m: Mapa, bps = m.bps, limit?: number) {

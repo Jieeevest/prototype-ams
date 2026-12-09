@@ -7,6 +7,7 @@ import { formatStamp, nowStamp, relativeTime } from '../../lib/format'
 import { useReviewMode } from '../../lib/prefs'
 import { currentRole, currentUser, roleOf, store, useData } from '../../lib/store'
 import type { Comment } from '../../lib/types'
+import { entriesAt } from '../../lib/workflow'
 import { Avatar } from '../ui/Avatar'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
@@ -16,7 +17,6 @@ import { TextField } from '../ui/TextField'
 import { toast } from '../ui/Toast'
 import { findSource, Gap, SourceChips, type Source } from './Annotations'
 
-const NOTE_PAGE = /^\/icofr\/(mapa|kkpa|kkpt)\/([^/]+)$/
 const ANNOT = 'data-annot'
 const HOST = 'inline-flex flex-wrap items-center gap-1'
 
@@ -56,13 +56,13 @@ const sameMarks = (a: Mark[], b: Mark[]) => a.length === b.length && a.every((m,
 
 export function ReviewOverlay({ root }: { root: RefObject<HTMLElement | null> }) {
   const review = useReviewMode()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const d = useData()
   const [marks, setMarks] = useState<Mark[]>([])
   const [openSeg, setOpenSeg] = useState<string | null>(null)
-  const match = pathname.match(NOTE_PAGE)
-  const coll = match?.[1]
-  const rec = match?.[2]
+  const doc = pathname.startsWith('/icofr/') ? entriesAt(d, pathname, search).find((e) => !e.c.hrefField) : undefined
+  const coll = doc?.c.coll
+  const rec = doc?.rec.id
 
   useEffect(() => {
     const el = root.current
@@ -85,7 +85,7 @@ export function ReviewOverlay({ root }: { root: RefObject<HTMLElement | null> })
           h.tagName === 'H2' &&
           h.parentElement?.tagName === 'HEADER' &&
           section?.tagName === 'SECTION' &&
-          !/^Persetujuan/.test(text)
+          !/^(Persetujuan|Approval)/.test(text)
         )
           next.push({ host: noteHost(h), kind: 'note', seg: text })
       })

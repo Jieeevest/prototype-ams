@@ -103,9 +103,9 @@ function traceChain(d: Data, kkpt: Kkpt): ChainStep[] {
   const recs = d.rekomendasi.filter((r) => r.kkpt === kkpt.id)
   const aps = d.ap.filter((a) => recs.some((r) => r.id === a.rek))
   return [
-    { stage: 'Business Cycle', code: lineage.bc?.id, label: lineage.bc?.name, href: lineage.bc && `/icofr/ref/bc/${lineage.bc.id}` },
-    { stage: 'Sub-Cycle', code: lineage.sc?.id, label: lineage.sc?.name },
-    { stage: 'Business Process', code: lineage.bp?.id, label: lineage.bp?.name },
+    { stage: 'Segmen', code: lineage.bc?.id, label: lineage.bc?.name, href: lineage.bc && `/icofr/ref/bc/${lineage.bc.id}` },
+    { stage: 'Proses', code: lineage.sc?.id, label: lineage.sc?.name },
+    { stage: 'Sub-proses', code: lineage.bp?.id, label: lineage.bp?.name },
     { stage: 'Risiko', code: risk?.id, label: risk?.desc, status: risk?.level ?? undefined },
     { stage: 'Kontrol', code: ctl?.id, label: ctl?.name, href: ctl && `/icofr/ref/ctl/${ctl.id}` },
     { stage: 'MAPA', code: mapa?.nomor, label: mapa?.name, href: mapa && `/icofr/mapa/${mapa.id}`, status: mapa?.status },
@@ -177,9 +177,9 @@ const QUERIES: PresetQuery[] = [
   },
   {
     id: 'q4',
-    title: 'Kontrol per siklus bisnis',
+    title: 'Kontrol per segmen',
     sql: 'SELECT bc.name, COUNT(*) FROM ref.kontrol k JOIN ref.business_cycle bc ON ... GROUP BY bc.name',
-    head: 'Business cycle',
+    head: 'Segmen',
     run: (d) => countBy(d.controls, (r) => controlLineage(d, r.id).bc?.name),
   },
 ]
@@ -658,7 +658,7 @@ export function Trace() {
         kicker={KICKER}
         title="Traceability"
         sub={<>
-          Follow one finding from business cycle to action plan, and back.
+          Follow one finding from segmen to action plan, and back.
           {' '}
           <Gap
             ids="T-13"

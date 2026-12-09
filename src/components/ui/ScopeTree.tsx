@@ -99,14 +99,14 @@ export function ScopeTree({
           >
             <div className="flex items-center py-3 px-4 border-b border-b-line">
               <span className="flex flex-col text-16 leading-[20px] font-semibold text-ink">
-                <span className="text-12 leading-[18px] font-medium text-gray-700">Business cycle</span>
+                <span className="text-12 leading-[18px] font-medium text-gray-700">Segmen</span>
                 {bc.name}
               </span>
             </div>
             <div className="grid max-[760px]:hidden grid-cols-[minmax(0,_1fr)_minmax(0,_2.5fr)] gap-x-6 py-2 px-4 bg-canvas border-b border-b-line">
-              <ColumnLabel label="Sub-cycle" count={bc.scs.length} />
+              <ColumnLabel label="Proses" count={bc.scs.length} />
               <span className="grid grid-cols-[minmax(0,_1.5fr)_minmax(0,_1fr)] gap-x-6 pl-[calc(16px_+_2px)]">
-                <ColumnLabel label="Business process" count={bps.length} />
+                <ColumnLabel label="Sub-proses" count={bps.length} />
                 <ColumnLabel label="Application" count={apps.size} />
               </span>
             </div>
@@ -127,7 +127,7 @@ export function ScopeTree({
                 </div>
                 <ul className="flex flex-col m-0 py-0 pr-0 pl-4 max-[760px]:pt-0 max-[760px]:pb-3 list-none border-l-2 border-l-line">
                   {sc.bps.length === 0 && (
-                    <li className="py-3 text-14 leading-[20px] text-gray-700">Every business process of this sub-cycle was removed from the scope.</li>
+                    <li className="py-3 text-14 leading-[20px] text-gray-700">Every sub-proses of this proses was removed from the scope.</li>
                   )}
                   {sc.bps.map((bp) => (
                     <li
@@ -141,13 +141,13 @@ export function ScopeTree({
                         </span>
                         <span className={cx(META, 'gap-x-2')}>
                           <span className="font-sans tabular-nums">{bp.id}</span>
-                          <span className="inline-flex items-center gap-1 min-w-0" title="Business Process Owner">
+                          <span className="inline-flex items-center gap-1 min-w-0" title="Pemilik Sub-proses">
                             <Icon name="user" size={12} />
                             {bp.owner}
                           </span>
                           {bp.docs && (
                             <span
-                              title="Business Process Model and Risk Control Matrix"
+                              title="BPM dan RCM"
                               className={bp.docs.bpm === 'Terkini' && bp.docs.rcm === 'Terkini' ? 'text-green-800' : 'text-amber-600'}
                             >
                               BPM {bp.docs.bpm}, RCM {bp.docs.rcm}

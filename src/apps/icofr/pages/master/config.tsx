@@ -16,9 +16,11 @@ import { formatDate, nowStamp } from '../../../../lib/format'
 import { currentRole, currentUser } from '../../../../lib/store'
 import { store, type Data } from '../../data'
 import { keyLabel } from '../../fieldwork'
-import { PROTOTYPE_DATE } from '../../lookups'
+import { ITGC_SEGMEN, PROTOTYPE_DATE, jenisOf, segmenOf } from '../../lookups'
+import type { Control } from '../../data/types'
 import { NAV } from '../../nav'
 import { RISK_LEVELS } from '../mapa/common'
+import { RcmVersionsPanel } from '../mapa/Rcm'
 import { CheckboxField } from '../../../../components/ui/CheckboxField'
 import { asList, controlClass, controlResult, controlsOfDivision, isActive, isIcofr, itgcCoverage, inherentRating, lineageLabel, listed, nameOf, records, rupiahId, text, ITGC_DOMAINS, type Entity, type FieldDef, type MapDef, type MdKey, type MdRecord, type Opt, type SectionDef, type DraftGet, type DraftSet } from './shared'
 
@@ -273,35 +275,51 @@ function buildEntities(): Record<MdKey, Entity> {
     bc: {
       key: 'bc',
       coll: 'businessCycles',
-      title: 'Business Cycle',
+      title: 'Segmen',
       brd: 'BRD 10',
-      sop: 'SOP: Business Cycle (L1)',
-      prefix: 'BC',
+      sop: 'SOP: Segmen (L1)',
+      prefix: 'SEG',
       source: 'IRMS',
-      blank: { desc: '', sop: 'Business Cycle (L1)' },
+      blank: { desc: '', sop: 'Segmen (L1)', kode: '' },
       sections: [
         {
-          title: 'Informasi Business Cycle',
+          title: 'Informasi Segmen',
           fields: [
             nomorField,
             idField,
-            nameField('Nama Business Cycle'),
+            nameField('Nama Segmen'),
+            { k: 'kode', label: 'Kode kontrol', kind: 'text', required: true },
             activeField,
             descField('Deskripsi'),
-            { k: 'sop', label: 'Level SOP', kind: 'text', auto: true },
+            {
+              k: 'jenis',
+              label: 'Jenis Pengendalian',
+              kind: 'text',
+              auto: true,
+              view: (e) => (e.id === ITGC_SEGMEN ? 'ITGC' : 'PLC, ITAC'),
+            },
+          ],
+        },
+        {
+          title: 'Dokumen BPM & RCM',
+          fields: [
+            { k: 'rcmNomor', label: 'Nomor dokumen', kind: 'text', required: true },
+            { k: 'rcmTanggal', label: 'Tanggal RCM', kind: 'date', required: true },
+            { k: 'rcmVersi', label: 'Versi', kind: 'text' },
+            { k: 'rcmFile', label: 'File BPM & RCM', kind: 'text' },
           ],
         },
         {
           title: 'Stakeholder',
           fields: [
-            { k: 'owner', label: 'Business Cycle Owner', kind: 'select', opts: employeeNames, required: true },
-            { k: 'pic', label: 'PIC Business Cycle', kind: 'select', opts: employeeNames },
+            { k: 'owner', label: 'Pemilik Segmen', kind: 'select', opts: employeeNames, required: true },
+            { k: 'pic', label: 'PIC Segmen', kind: 'select', opts: employeeNames },
           ],
         },
         reviewSection(false),
       ],
-      maps: [mapReverse('Sub-Cycle', 'sc', 'subCycles', 'bc')],
-      children: (e, t) => [{ label: 'Sub-Cycle', ids: activeIds(e, 'subCycles', (e) => e.bc === t.id) }],
+      maps: [mapReverse('Proses', 'sc', 'subCycles', 'bc')],
+      children: (e, t) => [{ label: 'Proses', ids: activeIds(e, 'subCycles', (e) => e.bc === t.id) }],
       reuse: (e, t) => e.au.filter((e) => e.cycles.includes(t.id) && e.active === 'Aktif').length
         ? [
           `Masih dipakai di Audit Universe ${e.au.filter((e) => e.cycles.includes(t.id)).map((e) => e.nomor).join(', ')}.`,
@@ -311,43 +329,43 @@ function buildEntities(): Record<MdKey, Entity> {
     sc: {
       key: 'sc',
       coll: 'subCycles',
-      title: 'Sub-Cycle',
+      title: 'Proses',
       brd: 'BRD 11',
-      sop: 'SOP: Sub-Business Cycle (L2)',
-      prefix: 'SC',
+      sop: 'SOP: Proses (L2)',
+      prefix: 'PRS',
       source: 'IRMS',
-      blank: { bc: '', owner: '', desc: '', sop: 'Sub-Business Cycle (L2)' },
+      blank: { bc: '', owner: '', desc: '', sop: 'Proses (L2)' },
       sections: [
-        { title: 'Informasi Sub-Cycle', fields: [nomorField, idField, nameField('Nama Sub-Cycle'), activeField, descField('Deskripsi')] },
+        { title: 'Informasi Proses', fields: [nomorField, idField, nameField('Nama Proses'), activeField, descField('Deskripsi')] },
         {
           title: 'Stakeholder',
-          fields: [{ k: 'owner', label: 'Business Sub-Cycle Owner', kind: 'select', opts: divisionNames, required: true }],
+          fields: [{ k: 'owner', label: 'Pemilik Proses', kind: 'select', opts: divisionNames, required: true }],
         },
         reviewSection(false),
       ],
       maps: [
-        mapReadOnly({ title: 'Business Cycle', target: 'bc', get: (_, t) => t.bc ? [text(t.bc)] : [] }),
-        mapReverse('Business Process', 'bp', 'businessProcesses', 'sc'),
+        mapReadOnly({ title: 'Segmen', target: 'bc', get: (_, t) => t.bc ? [text(t.bc)] : [] }),
+        mapReverse('Sub-proses', 'bp', 'businessProcesses', 'sc'),
       ],
-      children: (e, t) => [{ label: 'Business Process', ids: activeIds(e, 'businessProcesses', (e) => e.sc === t.id) }],
+      children: (e, t) => [{ label: 'Sub-proses', ids: activeIds(e, 'businessProcesses', (e) => e.sc === t.id) }],
       reuse: (e, t) => e.pat.filter((e) => e.scope.includes(t.id)).map((e) => `Masuk ruang lingkup ${e.nomor ?? e.id}.`),
     },
     bp: {
       key: 'bp',
       coll: 'businessProcesses',
-      title: 'Business Process',
+      title: 'Sub-proses',
       brd: 'BRD 12',
-      sop: 'SOP: Proses (L3), asumsi pemetaan',
-      prefix: 'BP',
+      sop: 'SOP: Sub-proses (L3)',
+      prefix: 'SP',
       source: 'IRMS',
       blank: { sc: '', apps: [], desc: '', significant: 'Tidak' },
       sections: [
         {
-          title: 'Informasi Business Process',
+          title: 'Informasi Sub-proses',
           fields: [
             nomorField,
             idField,
-            nameField('Nama Business Process'),
+            nameField('Nama Sub-proses'),
             activeField,
             descField('Deskripsi'),
             {
@@ -363,14 +381,14 @@ function buildEntities(): Record<MdKey, Entity> {
         {
           title: 'Stakeholder',
           fields: [
-            { k: 'manager', label: 'Business Process Manager', kind: 'select', opts: employeeNames, required: true },
-            { k: 'bpo', label: 'Business Process Owner', kind: 'select', opts: employeeNames, required: true },
+            { k: 'manager', label: 'Manajer Sub-proses', kind: 'select', opts: employeeNames, required: true },
+            { k: 'bpo', label: 'Pemilik Sub-proses', kind: 'select', opts: employeeNames, required: true },
           ],
         },
         {
           title: 'Ruang lingkup ICoFR (Lini 2)',
           fields: [
-            yesNoField('significant', 'Business process signifikan', {
+            yesNoField('significant', 'Sub-proses signifikan', {
               auto: true,
               view: (e) => `${text(e.significant) || '-'} (hasil penentuan ruang lingkup Department ICOFR)`,
             }),
@@ -379,7 +397,7 @@ function buildEntities(): Record<MdKey, Entity> {
         reviewSection(false),
       ],
       maps: [
-        mapReadOnly({ title: 'Sub-Cycle', target: 'sc', get: (_, t) => t.sc ? [text(t.sc)] : [] }),
+        mapReadOnly({ title: 'Proses', target: 'sc', get: (_, t) => t.sc ? [text(t.sc)] : [] }),
         mapMany('Risiko', 'risk', 'risks', 'bps', { required: () => true }),
         mapList('Aplikasi', 'it', 'apps', { filter: (e) => e.assetClass === 'Aplikasi' }),
       ],
@@ -604,7 +622,7 @@ function buildEntities(): Record<MdKey, Entity> {
         reviewSection(true),
       ],
       maps: [
-        mapReadOnly({ title: 'Business Process', target: 'bp', get: (_, t) => asList(t.bps) }),
+        mapReadOnly({ title: 'Sub-proses', target: 'bp', get: (_, t) => asList(t.bps) }),
         mapMany('Kontrol', 'ctl', 'controls', 'risks', { filter: (e) => !e.additional }),
         mapList('IT Asset', 'it', 'itAssets', { when: isItRelevant }),
       ],
@@ -612,7 +630,7 @@ function buildEntities(): Record<MdKey, Entity> {
         { label: 'Kontrol', ids: controlsOf(e).filter((e) => isActive(e) && asList(e.risks).includes(t.id)).map((e) => e.id) },
       ],
       reuse: (_, t) => asList(t.bps).length > 1
-        ? [`Risiko ini dipakai di ${asList(t.bps).length} Business Process: ${asList(t.bps).join(', ')}.`]
+        ? [`Risiko ini dipakai di ${asList(t.bps).length} Sub-proses: ${asList(t.bps).join(', ')}.`]
         : [],
     },
     ctl: {
@@ -699,11 +717,17 @@ function buildEntities(): Record<MdKey, Entity> {
           fields: [
             {
               k: 'siklus',
-              label: 'Siklus ICoFR',
-              kind: 'select',
-              opts: lovOpts('icofrSiklus'),
-              required: true,
-              when: (e, t) => isIcofr(t, e),
+              label: 'Segmen',
+              kind: 'text',
+              auto: true,
+              view: (e, t) => nameOf(t, 'businessCycles')(segmenOf(t, e as unknown as Control)) || '-',
+            },
+            {
+              k: 'jenis',
+              label: 'Jenis Pengendalian',
+              kind: 'text',
+              auto: true,
+              view: (e, t) => jenisOf(t, e as unknown as Control),
             },
             { k: 'proses', label: 'Proses', kind: 'text', when: (e, t) => isIcofr(t, e) },
             { k: 'subproses', label: 'Subproses', kind: 'text', when: (e, t) => isIcofr(t, e) },
@@ -1595,11 +1619,16 @@ export function extraSections(d: Data, key: MdKey, rec: MdRecord, edit: boolean,
         <DataTable
           label="Atribut kontrol"
           rowKey={(row) => row.id}
-          rows={asList<{ id: string; desc: string }>(rec.attributes)}
+          rows={asList<{ id: string; desc: string; docs?: string[] }>(rec.attributes)}
           empty="Belum ada atribut."
           columns={[
             { id: 'id', header: 'Kode atribut', nowrap: true, cell: (row) => row.id },
             { id: 'desc', header: 'Deskripsi atribut kontrol', cell: (row) => row.desc },
+            {
+              id: 'docs',
+              header: 'Dokumen pendukung',
+              cell: (row) => (row.docs?.length ? <ol className="m-0 pl-4">{row.docs.map((doc) => <li key={doc}>{doc}</li>)}</ol> : '-'),
+            },
           ]}
         />
       </Section>
@@ -1616,6 +1645,10 @@ export function extraSections(d: Data, key: MdKey, rec: MdRecord, edit: boolean,
         <RclFlowPanel d={d} coll="controls" rec={rec} />
       </Section>
     </>
+  ) : key === 'bc' ? (
+    <Section title="Versi RCM">
+      <RcmVersionsPanel seg={rec.id} />
+    </Section>
   ) : key === 'risk' ? (
     <Section title="Alur RCL (IRMS)">
       <RclFlowPanel d={d} coll="risks" rec={rec} />

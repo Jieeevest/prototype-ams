@@ -72,6 +72,61 @@ export function docHref(c: WfCollection, rec: WfRecord) {
   return c.href.replace(/^#/, '') + id
 }
 
+export function entriesAt(d: BaseData, pathname: string, search: string) {
+  const query = new URLSearchParams(search)
+  return wfEntries(d).filter(({ c, rec }) => {
+    const [path, params] = docHref(c, rec).split('?')
+    return path === pathname && [...new URLSearchParams(params)].every(([k, v]) => query.get(k) === v)
+  })
+}
+
+export const isFinalStep = (d: BaseData, c: WfCollection, rec: WfRecord) =>
+  rec.step >= 0 && rec.step === (d.workflows[wfKey(c, rec)]?.steps.length ?? 0) - 1
+
+export function laterStep(d: BaseData, c: WfCollection, rec: WfRecord, role: string) {
+  const steps = d.workflows[wfKey(c, rec)]?.steps ?? []
+  return rec.step < 0 ? -1 : steps.findIndex((s, i) => i > rec.step && s.role === role && !s.auto)
+}
+
+export const isReviewerRole = (d: BaseData, role: string) =>
+  Object.values(d.workflows).some((wf) => wf.steps.some((s) => s.role === role && !s.auto))
+
+export function reviewCycle(history: HistoryEntry[] = []) {
+  const sent = history.findIndex((h) => /^Submit/.test(h.action))
+  const prior = history.findIndex((h, i) => i > sent && /^Submit/.test(h.action))
+  const back =
+    sent < 0 ? -1 : history.findIndex((h, i) => i > sent && (prior < 0 || i < prior) && /^Reject/.test(h.action))
+  return {
+    submit: sent >= 0 ? history[sent] : undefined,
+    decisions: history.slice(0, Math.max(sent, 0)).filter((h) => /^Approve/.test(h.action)).reverse(),
+    returned: back >= 0 ? history[back] : undefined,
+    changes: back >= 0 ? history.slice(sent + 1, back).filter((h) => !/^(Submit|Approve|Reject|Reset)/.test(h.action)) : [],
+  }
+}
+
+export function reviewDesk(d: BaseData, role = currentRole(d)) {
+  const since = (x: { rec: WfRecord }) => x.rec.history?.[0]?.at ?? ''
+  const oldest = <T extends { rec: WfRecord }>(list: T[]) => list.sort((a, b) => since(a).localeCompare(since(b)))
+  const mine = waitingOn(d, role)
+  const all = wfEntries(d)
+  return {
+    review: oldest(mine.filter((x) => !isFinalStep(d, x.c, x.rec))),
+    final: oldest(mine.filter((x) => isFinalStep(d, x.c, x.rec))),
+    upcoming: oldest(
+      all.flatMap(({ c, rec }) => {
+        const step = currentStep(d, c, rec)
+        return step && step.role !== role && laterStep(d, c, rec, role) >= 0 ? [{ c, rec, step }] : []
+      }),
+    ),
+    returned: oldest(
+      all.flatMap(({ c, rec }) => {
+        const back = rec.status === 'Rejected' ? rec.history?.find((h) => /^Reject/.test(h.action)) : undefined
+        return back?.role === role ? [{ c, rec, back }] : []
+      }),
+    ),
+  }
+}
+
 export function collectionOf(d: BaseData, coll: string, rec: WfRecord) {
   return wfEntries(d).find((e) => e.rec === rec && e.c.coll === coll)?.c
 }

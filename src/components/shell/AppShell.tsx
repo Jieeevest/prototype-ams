@@ -108,9 +108,18 @@ interface AppShellProps {
   notifications: ReactNode
   palette(d: Data): PaletteItem[]
   skeletonOf?: (path: string) => SkeletonKind
+  banner?: ReactNode
 }
 
-export function AppShell({ nav, navPath = (path) => path, brand, notifications, palette, skeletonOf = defaultSkeleton }: AppShellProps) {
+export function AppShell({
+  nav,
+  navPath = (path) => path,
+  brand,
+  notifications,
+  palette,
+  skeletonOf = defaultSkeleton,
+  banner,
+}: AppShellProps) {
   const d = useData()
   const { pathname } = useLocation()
   const navigate = useNavigate()
@@ -198,6 +207,7 @@ export function AppShell({ nav, navPath = (path) => path, brand, notifications, 
               <PageSkeleton kind={skeletonOf(pathname)} />
             ) : (
               <div key={pathname}>
+                {banner}
                 <Outlet />
               </div>
             )}

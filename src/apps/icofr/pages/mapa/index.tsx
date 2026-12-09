@@ -94,7 +94,7 @@ function submitCheck(f: ReturnType<typeof submitFacts>): SubmitCheck {
   if (missing.length) errors.push(`Required: ${missing.join(', ')}.`)
   if (!f.inisiator) errors.push('Several KTAs: pick the KTA Inisiator first.')
   if (!f.scope.length) errors.push('The MAPA has no scope yet.')
-  if (!f.controls) errors.push('The MAPA has no control in scope yet. Add a business process in Ruang Lingkup.')
+  if (!f.controls) errors.push('The MAPA has no control in scope yet. Add a sub-proses in Ruang Lingkup.')
   if (f.inactive.length) errors.push(`Inactive in Master Data: ${f.inactive.join(', ')}. Remove them from the MAPA first.`)
   if (f.pendingRemovals.length) errors.push(`Scope removal still In Review: ${f.pendingRemovals.join(', ')}.`)
   const warnings: string[] = []
@@ -236,7 +236,7 @@ export function MapaDetail() {
             id: 'scope',
             label: 'Ruang Lingkup',
             short: 'Lingkup',
-            sub: `${m.scope.length} sub-cycle, ${m.bps.length} business process`,
+            sub: `${m.scope.length} proses, ${m.bps.length} sub-proses`,
             state: mark(!facts.scope.length || !!facts.pendingRemovals.length || !!facts.outsideAu.length),
             content: (
               <Parts label="Ruang Lingkup">
