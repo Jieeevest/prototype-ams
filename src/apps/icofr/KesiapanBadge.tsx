@@ -29,7 +29,7 @@ export function KesiapanExplain({ info }: { info: KesiapanInfo }) {
       <p className="m-0">
         <b className="font-semibold">Langkah berikut:</b> {info.next}
       </p>
-      <DocLink href={info.href}>Buka Data Lini 1 & 2</DocLink>
+      <DocLink href={info.href}>Buka Checklist kesiapan</DocLink>
     </>
   )
 }

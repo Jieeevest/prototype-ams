@@ -13,17 +13,17 @@ import { FormGrid, LockedValue } from '../../../../components/ui/FormSection'
 import { TextField } from '../../../../components/ui/TextField'
 import { toast } from '../../../../components/ui/Toast'
 import { formatDate, nowStamp, rupiah } from '../../../../lib/format'
-import { currentRole, currentUser, roleOf } from '../../../../lib/store'
+import { currentUser, roleOf } from '../../../../lib/store'
 import { UPLOAD_RULES, missingFields, pushHistory, transition, uploadError } from '../../../../lib/workflow'
 import { store, useData, type Data } from '../../data'
-import type { Control, JenisPengendalian, LingkupMapa, Mapa, MapaControl, Removal, User } from '../../data/types'
+import type { Control, JenisPengendalian, LingkupMapa, Mapa, MapaControl, Removal } from '../../data/types'
 import { kesiapan } from '../../kesiapan'
 import { ITGC_SEGMEN, controlLineage, ktaNames, ktasOf, names } from '../../lookups'
 import { currentRcm, diffRcm, proposeRcm, recordsOf, stageRcm } from '../../rcm'
-import { RcmCurrent, RcmDiffCounts, RcmDiffTable } from './Rcm'
+import { RcmCurrent, RcmDiffCounts, RcmDiffTable, RcmRejected } from './Rcm'
 import { projectOfMapa } from '../../project'
 import { auSubCycleIds } from '../pat/shared'
-import { AREA_OPTIONS, ChoiceChecks, ChoiceSelect, ListSearch, StepDialog, Tracked, masterOf, matches, nextId, pullControls, reject, sampleSize, startAddendum, updateMapa, type Choice, type MapaDialogReq } from './common'
+import { ChoiceChecks, ChoiceSelect, ListSearch, StepDialog, Tracked, masterOf, matches, nextId, pullControls, reject, startAddendum, updateMapa, type Choice, type MapaDialogReq } from './common'
 import { AdendumTable } from './Info'
 
 type DialogProps = { m: Mapa; onClose: () => void }
@@ -66,8 +66,6 @@ const appsForScope = (scope: string | undefined, own: string[], itacApps: string
 
 const addendumType = (items: string[]) =>
   items.some((i) => i === 'Jadwal' || i === 'Anggaran' || i === 'Jumlah Auditor') ? 'Parameter' : 'Ruang Lingkup'
-
-const auditorUsers = (d: Data) => d.users.filter((u) => u.role === 'ATA' || u.role === 'ATA2' || u.role === 'KONS')
 
 function groupBy<T>(list: T[], keyOf: (item: T) => string) {
   const groups = new Map<string, T[]>()
@@ -277,8 +275,6 @@ function UploadField({ label, value, onChange }: { label: string; value: string;
 export function MapaDialogs({ m, dlg, onClose }: { m: Mapa; dlg: MapaDialogReq; onClose: () => void }) {
   const props = { m, onClose }
   switch (dlg.k) {
-    case 'teamAdd':
-      return <TeamAddDialog {...props} />
     case 'scopeAdd':
       return <ScopeAddDialog {...props} />
     case 'scopeRm':
@@ -289,8 +285,6 @@ export function MapaDialogs({ m, dlg, onClose }: { m: Mapa; dlg: MapaDialogReq; 
       return <ControlRemoveDialog {...props} ids={dlg.ids} />
     case 'ctlAssign':
       return <AssignAuditorDialog {...props} ids={dlg.ids} />
-    case 'ctlEdit':
-      return <ControlEditDialog {...props} i={dlg.i} />
     case 'addCtl':
       return <AdditionalControlDialog {...props} />
     case 'budget':
@@ -623,139 +617,6 @@ function RemoveAppDialog({ m, onClose, onBack }: StepProps) {
   )
 }
 
-function ControlEditDialog({ m, i, onClose }: DialogProps & { i: number }) {
-  const d = useData()
-  const n = names(d)
-  const md = masterOf(d)
-  const row = m.controls[i]
-  const role = currentRole(d)
-  const userId = currentUser(d).id
-  const isLead = ['KTA', 'HOA'].includes(role)
-  const isAssigned = !!row.auditor && row.auditor === userId
-  const master = md.ctl(row.ctl)
-  const [form, setForm] = useState({
-    auditor: row.auditor ?? '',
-    metode: row.metode ?? '',
-    contributor: row.contributor ?? '',
-    scope: row.scope ?? 'In Scope',
-    unit: row.unit ?? 'WHA',
-    populasi: row.plan?.populasi ?? '',
-    sampel: String(row.plan?.sampel ?? sampleSize(master?.frequency ?? 'Bulanan')),
-    kriteria: row.plan?.kriteria ?? '',
-    dokumen: row.plan?.dokumen ?? '',
-  })
-  const field = (key: keyof typeof form) => (value: string) => setForm({ ...form, [key]: value })
-  const save = () => {
-    if (form.auditor !== (row.auditor ?? '')) {
-      const active = activeKke(d, m, row.ctl)
-      if (active.length)
-        return reject(
-          `Refused: ${row.ctl} has an active ToD/ToE (${active.map((k) => k.id).join(', ')}). The auditor stays ${n.user(row.auditor)}.`,
-        )
-    }
-    updateMapa(m.id, (rec, data) => {
-      const target = rec.controls[i]
-      const before = `${n.user(target.auditor)} (${target.metode})`
-      Object.assign(target, {
-        auditor: form.auditor,
-        metode: form.metode,
-        contributor: form.contributor,
-        scope: form.scope,
-        unit: form.unit,
-        plan: { populasi: form.populasi, sampel: +form.sampel || undefined, kriteria: form.kriteria, dokumen: form.dokumen },
-      })
-      pushHistory(data, rec, `Ubah ${row.ctl}`, `${before} ke ${n.user(form.auditor)} (${form.metode})`)
-    })
-  }
-  const auditorOptions = [...new Set([...(m.team ?? []), ...ktasOf(m)])].map((id): [string, string] => [
-    id,
-    `${n.user(id)}${ktasOf(m).includes(id) ? ' (KTA)' : ''}`,
-  ])
-  const locked = (label: string, value: string, reason?: string) => (
-    <LockedValue label={label} reason={reason}>
-      {value || '-'}
-    </LockedValue>
-  )
-  return (
-    <StepDialog
-      title={`Ubah ${row.ctl}`}
-      wide
-      onClose={onClose}
-      action="Simpan"
-      onAction={save}
-      description={`${master?.name ?? row.ctl}. Kolom bergembok hanya bisa diubah oleh peran yang berwenang.`}
-    >
-      <Group title="Penugasan">
-        <FormGrid>
-          {isLead ? (
-            <ChoiceSelect label="Auditor" value={form.auditor} onChange={field('auditor')} options={auditorOptions} />
-          ) : (
-            locked('Auditor', n.user(form.auditor), 'Diubah oleh KTA atau HOA.')
-          )}
-          {isAssigned ? (
-            <ChoiceSelect
-              label="Metode Pengujian"
-              value={form.metode}
-              onChange={field('metode')}
-              options={['Inquiry', 'Observasi', 'Inspeksi', 'Reperformance']}
-            />
-          ) : (
-            locked('Metode Pengujian', form.metode, 'Diubah oleh auditor yang ditugaskan.')
-          )}
-          {isLead ? (
-            <TextField label="Contributor Data" size="md" value={form.contributor} onChange={field('contributor')} />
-          ) : (
-            locked('Contributor Data', form.contributor)
-          )}
-          {isLead ? (
-            <ChoiceSelect label="Unit Kerja Audit" value={form.unit} onChange={field('unit')} options={AREA_OPTIONS} />
-          ) : (
-            locked('Unit Kerja Audit', form.unit)
-          )}
-        </FormGrid>
-      </Group>
-      <Group title="Kontrol">
-        <FormGrid>
-          {isLead ? (
-            <ChoiceSelect label="In / Out Scope" value={form.scope} onChange={field('scope')} options={['In Scope', 'Out Scope']} />
-          ) : (
-            locked('In / Out Scope', form.scope)
-          )}
-          {locked('Control Owner', master?.owner ?? '-', 'Dari Master Data.')}
-        </FormGrid>
-      </Group>
-      <Group title="Program Audit (rencana)">
-        <FormGrid>
-          <TextField label="Populasi" size="md" isReadOnly={!isLead} value={form.populasi} onChange={field('populasi')} />
-          <TextField
-            label="Jumlah Sampel"
-            size="md"
-            type="number"
-            isReadOnly={!isLead}
-            value={form.sampel}
-            onChange={field('sampel')}
-            description={`SOP table for ${master?.frequency ?? '-'}`}
-          />
-          <TextField
-            label="Kriteria Pemilihan Sampel"
-            size="md"
-            isReadOnly={!isLead}
-            value={form.kriteria}
-            onChange={field('kriteria')}
-          />
-          <TextField
-            label="Dokumen yang Dibutuhkan"
-            size="md"
-            isReadOnly={!isLead}
-            value={form.dokumen}
-            onChange={field('dokumen')}
-          />
-        </FormGrid>
-      </Group>
-    </StepDialog>
-  )
-}
-
 const YES_NO_CHOICES: Array<[string, string]> = [
   ['Y', 'Y'],
   ['N', 'N'],
@@ -965,65 +826,6 @@ function AdditionalControlDialog({ m, onClose }: DialogProps) {
   )
 }
 
-function TeamAddDialog({ m, onClose }: DialogProps) {
-  const d = useData()
-  const [picked, setPicked] = useState<string[]>([])
-  const [unit, setUnit] = useState('WHA')
-  const rows = auditorUsers(d).filter((u) => !(m.team ?? []).includes(u.id))
-  return (
-    <StepDialog
-      title="Register Anggota Tim Audit"
-      wide
-      onClose={onClose}
-      action={rows.length ? 'Add' : undefined}
-      onAction={() => {
-        if (!picked.length) return reject('Pick Nama ATA.')
-        updateMapa(m.id, (rec, data) => {
-          rec.team = [...(rec.team ?? []), ...picked]
-          rec.teamUnit = { ...(rec.teamUnit ?? {}), ...Object.fromEntries(picked.map((id) => [id, unit])) }
-          pushHistory(data, rec, 'Register Anggota Tim Audit', `${picked.map((id) => names(data).user(id)).join(', ')} (${unit})`)
-        })
-        toast({ tone: 'ok', message: `${picked.length} member${picked.length > 1 ? 's' : ''} added to the team.` })
-      }}
-    >
-      {rows.length ? (
-        <>
-          <Group title="Auditor" description="Auditor yang belum menjadi anggota tim.">
-            <PickList<User>
-              label="Nama ATA"
-              rows={rows}
-              idOf={(u) => u.id}
-              value={picked}
-              onChange={setPicked}
-              columns={[
-                { id: 'name', header: 'Nama ATA', cell: (u) => bold(u.name) },
-                { id: 'jab', header: 'Jabatan', cell: (u) => u.jabatan },
-                { id: 'unit', header: 'Unit', cell: (u) => u.unit },
-              ]}
-            />
-          </Group>
-          <Group title="Unit kerja">
-            <ChoiceSelect
-              label="Unit Kerja Audit"
-              value={unit}
-              onChange={setUnit}
-              options={AREA_OPTIONS}
-              description="WHA tests head-office controls, AR regional ones (SOP Modul 4)."
-            />
-          </Group>
-          {picked.length > 0 && (
-            <Summary>
-              {plural(picked.length, 'auditor', 'auditor')} akan ditambahkan ke tim dengan unit {unit}
-            </Summary>
-          )}
-        </>
-      ) : (
-        <p className="m-0">Every auditor is already on the team.</p>
-      )}
-    </StepDialog>
-  )
-}
-
 function ScopeAddDialog({ m, onClose }: DialogProps) {
   const d = useData()
   const n = names(d)
@@ -1035,6 +837,7 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
   const [segs, setSegs] = useState<string[]>([])
   const [rcmMode, setRcmMode] = useState<Record<string, string>>({})
   const [rcmFile, setRcmFile] = useState<Record<string, string>>({})
+  const [rcmBpm, setRcmBpm] = useState<Record<string, string>>({})
   const pat = d.pat.find((p) => p.id === m.pat)
   const projectKind = projectOfMapa(d, m.id)?.kind
   const siblings = d.mapa.filter(
@@ -1056,9 +859,9 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
       for (const seg of lingkup.map((l) => l.segmen)) {
         const file = rcmMode[seg] === 'upload' ? rcmFile[seg] : ''
         if (!file) continue
-        const v = proposeRcm(data, seg, file, currentUser(data).name, rec.id)
+        const v = proposeRcm(data, seg, file, rcmBpm[seg], currentUser(data).name, rec.id)
         stageRcm(data, v)
-        pushHistory(data, rec, 'Upload ulang RCM', `${n.bc(seg)} v${v.versi} (${file})`)
+        pushHistory(data, rec, 'Upload ulang RCM', `${n.bc(seg)} v${v.versi} (${file}, ${rcmBpm[seg]})`)
       }
     })
     if (shared.length)
@@ -1159,7 +962,7 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
           if (!segs.length) return reject('Pick at least one segmen.')
           setPicked(candidates.filter((sc) => segs.includes(sc.bc)).map((sc) => sc.id))
           setStepNo(3)
-          setRcmMode(Object.fromEntries(segs.map((seg) => [seg, rcmMode[seg] ?? 'pakai'])))
+          setRcmMode(Object.fromEntries(segs.map((seg) => [seg, rcmMode[seg] ?? (currentRcm(d, seg) ? 'pakai' : 'upload')])))
           return false
         }}
       >
@@ -1200,36 +1003,38 @@ function ScopeAddDialog({ m, onClose }: DialogProps) {
         onBack={() => setStepNo(2)}
         action="Next"
         onAction={() => {
-          const missing = segs.filter((seg) => rcmMode[seg] === 'upload' && !rcmFile[seg])
-          if (missing.length) return reject(`Pilih file RCM untuk ${missing.map(n.bc).join(', ')}.`)
+          const missing = segs.filter((seg) => rcmMode[seg] === 'upload' && (!rcmFile[seg] || !rcmBpm[seg]))
+          if (missing.length) return reject(`Pilih file RCM dan BPM untuk ${missing.map(n.bc).join(', ')}.`)
           setStepNo(4)
           return false
         }}
       >
         {segs.map((seg) => {
           const cur = currentRcm(d, seg)
-          const file = rcmMode[seg] === 'upload' ? rcmFile[seg] : ''
-          const proposal = file ? proposeRcm(d, seg, file, currentUser(d).name, m.id) : undefined
+          const mode = rcmMode[seg] ?? (cur ? 'pakai' : 'upload')
+          const file = mode === 'upload' ? rcmFile[seg] : ''
+          const proposal = file && rcmBpm[seg] ? proposeRcm(d, seg, file, rcmBpm[seg], currentUser(d).name, m.id) : undefined
           const diff = proposal && diffRcm(recordsOf(d, seg), proposal.records ?? recordsOf(d, seg))
           return (
             <Group key={seg} title={`Segmen ${n.bc(seg)}`} description={<RcmCurrent d={d} seg={seg} />}>
               <ChoiceSelect
                 label={`Sumber RCM ${n.bc(seg)}`}
-                value={rcmMode[seg] ?? 'pakai'}
+                value={mode}
                 onChange={(v) => setRcmMode((x) => ({ ...x, [seg]: v }))}
-                options={[
-                  ['pakai', cur ? `Pakai RCM yang ada (v${cur.versi})` : 'Pakai data Master Data'],
-                  ['upload', 'Upload ulang RCM'],
-                ]}
+                options={cur ? [['pakai', `Pakai RCM yang ada (v${cur.versi})`], ['upload', 'Upload ulang RCM']] : [['upload', 'Upload RCM']]}
               />
-              {rcmMode[seg] === 'upload' && (
-                <UploadField label="File BPM dan RCM" value={rcmFile[seg] ?? ''} onChange={(name) => setRcmFile((x) => ({ ...x, [seg]: name }))} />
+              {mode === 'upload' && (
+                <>
+                  <UploadField label="File RCM (Excel, hanya key control)" value={rcmFile[seg] ?? ''} onChange={(name) => setRcmFile((x) => ({ ...x, [seg]: name }))} />
+                  <UploadField label="File BPM (PDF atau Visio)" value={rcmBpm[seg] ?? ''} onChange={(name) => setRcmBpm((x) => ({ ...x, [seg]: name }))} />
+                </>
               )}
               {diff && proposal && (
                 <>
                   <span className="flex flex-wrap items-center gap-2 font-sans text-14 leading-[20px]">
                     Usulan v{proposal.versi} dibanding RCM berlaku: <RcmDiffCounts changes={diff.changes} />
                   </span>
+                  <RcmRejected count={proposal.rejected} />
                   <RcmDiffTable {...diff} />
                 </>
               )}

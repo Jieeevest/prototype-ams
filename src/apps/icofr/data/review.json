@@ -312,12 +312,6 @@
    "sev": "Rendah",
    "src": "03_MAPA p.32 #15"
   },
-  "BRD-MAPA-11": {
-   "desc": "Rincian Temuan Audit must list only KKPT with status \"Belum Memadai\"",
-   "impl": "Filter on remediation status not adequate, or label the list as all findings and note the BRD rule",
-   "sev": "Sedang",
-   "src": "03_MAPA p.88 Lampiran note"
-  },
   "BRD-MAPA-12": {
    "desc": "Latar Belakang, Tujuan and Sumber Informasi must default from the PAT (rich text, editable)",
    "impl": "Copy `p.latar`, the PAT tujuan and `p.sumber` into the new MAPA",
@@ -1098,12 +1092,6 @@
    "sev": "Sedang",
    "src": "MAPA!C113; 03_MAPA p.46-47, p.32"
   },
-  "MAPA-13": {
-   "desc": "Rincian Temuan Audit: UI pakai \"Nama Auditee\", BRD pakai \"Nama Client\". Hyperlink di UI ada di Nomor KKPT, sedangkan BRD punya tombol terpisah \"Lihat KKPT Detail\".",
-   "impl": "Pilih satu istilah (BRD: Nama Client). Link di nomor KKPT tidak masalah.",
-   "sev": "Rendah",
-   "src": "MAPA!C310; 03_MAPA p.88"
-  },
   "MAPA-14": {
    "desc": "Tabel kontrol belum punya \"pelaksana kontrol (contributor data)\" (BRD #15). Dokumen MAPA juga harus memuat Reliance Audit, Inscope/Outscope, Justifikasi, Versi Aplikasi, dan Sub Major Process.",
    "impl": "Tambah kolom Contributor Data, plus kolom In Scope/Out Scope dan Reliance. Ini perlu karena perhitungan manning cuma menghitung business process yang \"In Scope\" (hal. 43).",
@@ -1616,7 +1604,7 @@
   },
   "WP-11": {
    "desc": "Additional inputs register: documentation gaps and improvement proposals (types 1.1 to 1.3, Key to Non-Key and back, new controls) with Lini 2 response (Absorbed / Not Absorbed) and status; recommendations not agreed are \"Tidak Terkonfirmasi\" and carried to the next phase",
-   "impl": "A \"Masukan Tambahan\" list per MAPA with type, control, proposal, Lini 2 response, status; feeds L5 and the next PAT",
+   "impl": "A \"Masukan Tambahan\" list per MAPA with type, control, proposal, Lini 2 response, status; feeds L5 and the next PAT. Dihapus dari MAPA atas keputusan user (2026-12-09).",
    "sev": "Sedang",
    "src": "L5, Tambahan Dokumentasi, Summary, Gap Dokumentasi, Gap Identified; Tambahan Rekomendasi deck slides 1-3"
   },
@@ -1764,11 +1752,11 @@
    "sev": "Sedang",
    "src": "04_KKPA #28b; SR 500"
   },
-  "SEL-1": {
-   "desc": "BRD 04 and SR 500 do not define which Lini 2-tested controls Lini 3 must retest. The prototype assumes: mandatory for high-risk key controls, new or changed controls, open gaps or remediation, fraud risk, ineffective Lini 1/2 results and missing Lini data; the rest are covered by a random/rotation sample (default 10%, 2-year rotation) and otherwise rely on Lini 2.",
-   "impl": "BRI to confirm the mandatory criteria, the sample percentage and rotation period, and whether reliance on Lini 2 needs a separate sign-off in the LHA.",
+  "SR500-KEY": {
+   "desc": "SR 500 Danantara requires every key control to be tested by Lini 3. The RCM lists key controls only, so every control in a MAPA is a key control and the Lini 3 selection by risk and rotation is not used. The BRD and the MAPA 3.5 guide still describe readiness from Lini 1 and Lini 2 data.",
+   "impl": "Readiness mode in Master Data, set by the Admin BRISMA. SR 500 (default): every In Scope control is Siap TOD until its ToD exists. Checklist kesiapan: the MAPA 3.5 decision table applies, without the key control check.",
    "sev": "Tinggi",
-   "src": "Assumption (user request 2026-12-07)"
+   "src": "SR 500 Danantara; user decision 2026-12-09"
   },
   "NP-ERL": {
    "desc": "The BRD has no Non-PAT project. The prototype makes every project reference one Scoping Evaluation (ERL): PAT projects through their PAT, Non-PAT projects through an ERL picked at creation (default: the ERL used by the PAT of the same fiscal year, else the latest Approved one). OM/PM from that ERL is the reference for KKPE and PTD.",
@@ -2568,7 +2556,7 @@
     "sheet": "UI Audit Engagement (MAPA)",
     "band": "Rincian Temuan Audit"
    },
-   "note": "Tidak ada baris fungsi; BRD Lampiran 1 sub-section 'Rincian Temuan Audit'"
+   "note": "Dihapus dari MAPA atas keputusan user (2026-12-09). Temuan terbuka tetap di Matriks Defisiensi."
   },
   {
    "route": "/icofr/mapa/:id",

@@ -1,27 +1,23 @@
 import type { ReactNode } from 'react'
-import { Button as AriaButton, CheckboxGroup, Label, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components'
-import { Avatar } from '../../../../components/ui/Avatar'
+import { CheckboxGroup, Label } from 'react-aria-components'
 import { Button } from '../../../../components/ui/Button'
 import { Checkbox } from '../../../../components/ui/Checkbox'
 import { Dialog } from '../../../../components/ui/Dialog'
 import { Icon } from '../../../../components/ui/Icon'
 import { Select } from '../../../../components/ui/Select'
-import { Tag } from '../../../../components/ui/Tag'
 import { toast } from '../../../../components/ui/Toast'
 import type { useDraft } from '../../../../lib/draft'
 import { nowStamp } from '../../../../lib/format'
 import { cx } from '../../../../lib/cx'
 import { pushHistory } from '../../../../lib/workflow'
-import { store, useData, type Data } from '../../data'
+import { store, type Data } from '../../data'
 import type { Control, Mapa } from '../../data/types'
 import { jenisOf, segmenOf } from '../../lookups'
-import { liniDataOf } from '../../kesiapan'
 
 export type MapaDialogReq =
-  | { k: 'teamAdd' | 'scopeAdd' | 'scopeRm' | 'ctlAdd' | 'addCtl' | 'adendum' }
+  | { k: 'scopeAdd' | 'scopeRm' | 'ctlAdd' | 'addCtl' | 'adendum' }
   | { k: 'ctlRm'; ids?: string[] }
   | { k: 'ctlAssign'; ids: string[] }
-  | { k: 'ctlEdit'; i: number }
   | { k: 'budget'; kind: string }
 
 export type OpenDialog = (req: MapaDialogReq) => void
@@ -79,13 +75,11 @@ export const newMasterControls = (d: Data, m: Mapa, bps = m.bps) => {
 export function pullControls(d: Data, m: Mapa, bps = m.bps, limit?: number) {
   const pulled = newMasterControls(d, m, bps).slice(0, limit)
   pulled.forEach((c) => {
-    const outOfScope = liniDataOf(d, m.id, c.id)?.key === 'Tidak'
     m.controls.push({
       ctl: c.id,
       auditor: '',
       metode: c.testMethods?.[0] || 'Inspeksi',
-      scope: outOfScope ? 'Out Scope' : 'In Scope',
-      justifikasi: outOfScope ? 'Bukan key control menurut Data Lini 1 & 2: tidak diuji' : undefined,
+      scope: 'In Scope',
       contributor: '-',
       unit: 'WHA',
     })
@@ -239,80 +233,6 @@ export function ChoiceChecks({
 export const Tracked = (text: ReactNode) => <span className="tracking-[.03em] font-medium">{text}</span>
 
 export const SMALL_SECONDARY = { size: 'sm', variant: 'secondary' } as const
-
-export function PeoplePicker({
-  roles,
-  noun,
-  value,
-  onChange,
-  badge,
-}: {
-  roles: string[]
-  noun: string
-  value: string[]
-  onChange: (next: string[]) => void
-  badge?: { id: string; label: string }
-}) {
-  const d = useData()
-  const users = d.users.filter((u) => roles.includes(u.role))
-  const rest = users.filter((u) => !value.includes(u.id))
-  const nameOf = (id: string) => d.users.find((u) => u.id === id)?.name ?? id
-  return (
-    <div className="flex flex-wrap items-center gap-2 min-w-0">
-      {value.length > 0 && (
-        <ul aria-label={`${noun} terpilih`} className="contents">
-          {value.map((id) => (
-            <li key={id} className="inline-flex items-center gap-2 h-9 pl-1 pr-1 rounded-full border border-line bg-white text-14 leading-[20px] text-ink">
-              <Avatar name={nameOf(id)} size="sm" />
-              <span className="whitespace-nowrap">{nameOf(id)}</span>
-              {badge?.id === id && <Tag label={badge.label} tone="blue" size="sm" />}
-              <AriaButton
-                aria-label={`Hapus ${nameOf(id)}`}
-                onPress={() => onChange(value.filter((x) => x !== id))}
-                className={({ isHovered, isFocusVisible }) =>
-                  cx(
-                    'grid place-items-center w-6 h-6 m-0 p-0 border-0 bg-transparent rounded text-gray-500 cursor-pointer outline-none',
-                    isHovered && 'text-ink',
-                    isFocusVisible && 'outline-2 outline-brand-600',
-                  )
-                }
-              >
-                <Icon name="x" size={14} />
-              </AriaButton>
-            </li>
-          ))}
-        </ul>
-      )}
-      <MenuTrigger>
-        <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} isDisabled={!rest.length}>
-          {rest.length ? `${value.length ? 'Tambah' : 'Pilih'} ${noun}` : `Semua ${noun} sudah dipilih`}
-        </Button>
-        <Popover
-          placement="bottom start"
-          offset={6}
-          className="min-w-[240px] bg-white border border-line-strong rounded-xl shadow-pop outline-none data-entering:[animation:ams-drop-in-scale_200ms_var(--ease-emph)] motion-reduce:data-entering:[animation:none]"
-        >
-          <Menu aria-label={`Tambah ${noun}`} onAction={(key) => onChange([...value, String(key)])} className="flex flex-col p-1.5 max-h-[50vh] overflow-auto font-sans outline-none">
-            {rest.map((u) => (
-              <MenuItem
-                key={u.id}
-                id={u.id}
-                textValue={u.name}
-                className={({ isFocused }) => cx('flex items-center gap-2.5 py-1.5 px-2 rounded-lg text-ink cursor-pointer outline-none', isFocused && 'bg-canvas')}
-              >
-                <Avatar name={u.name} size="sm" />
-                <span className="flex flex-col min-w-0">
-                  <span className="text-14 leading-[20px]">{u.name}</span>
-                  <span className="text-12 leading-[18px] text-gray-700">{u.jabatan}</span>
-                </span>
-              </MenuItem>
-            ))}
-          </Menu>
-        </Popover>
-      </MenuTrigger>
-    </div>
-  )
-}
 
 export const matches = (q: string, ...fields: Array<string | undefined>) => {
   const needle = q.trim().toLowerCase()

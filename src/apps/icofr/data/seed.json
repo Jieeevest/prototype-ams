@@ -748,18 +748,6 @@
      "onApprove": "Approved"
     }
    ]
-  },
-  "seleksi": {
-   "maker": [
-    "KTA"
-   ],
-   "steps": [
-    {
-     "role": "MA",
-     "label": "Persetujuan Manajer Audit",
-     "onApprove": "Approved"
-    }
-   ]
   }
  },
  "wfCollections": [
@@ -942,12 +930,6 @@
    "label": "Berita Acara Kesepakatan Defisiensi",
    "href": "#/icofr/kkpt?matriks=",
    "hrefField": "mapa"
-  },
-  {
-   "coll": "seleksi",
-   "type": "seleksi",
-   "label": "Pemilihan Kontrol Uji Lini 3",
-   "href": "#/icofr/kesiapan?seleksi="
   }
  ],
  "businessCycles": [
@@ -5759,7 +5741,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-0001",
@@ -5903,7 +5885,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-0002",
@@ -6053,7 +6035,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-0003",
@@ -6956,7 +6938,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-0010",
@@ -7099,7 +7081,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-0011",
@@ -8313,7 +8295,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1001",
@@ -8443,7 +8425,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1002",
@@ -8571,7 +8553,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1003",
@@ -9413,7 +9395,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1010",
@@ -9544,7 +9526,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1011",
@@ -10361,7 +10343,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1018",
@@ -10491,7 +10473,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1019",
@@ -10619,7 +10601,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1020",
@@ -11462,7 +11444,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1027",
@@ -11592,7 +11574,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1028",
@@ -12409,7 +12391,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1035",
@@ -12539,7 +12521,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1036",
@@ -12668,7 +12650,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1037",
@@ -13512,7 +13494,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1044",
@@ -13642,7 +13624,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1045",
@@ -14459,7 +14441,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1052",
@@ -14589,7 +14571,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1053",
@@ -14718,7 +14700,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1054",
@@ -15561,7 +15543,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1061",
@@ -15691,7 +15673,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1062",
@@ -16508,7 +16490,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1069",
@@ -16638,7 +16620,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1070",
@@ -16767,7 +16749,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1071",
@@ -17608,7 +17590,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1078",
@@ -17739,7 +17721,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1079",
@@ -18555,7 +18537,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1086",
@@ -18685,7 +18667,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1087",
@@ -18814,7 +18796,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1088",
@@ -19657,7 +19639,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1095",
@@ -19788,7 +19770,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1096",
@@ -20605,7 +20587,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1103",
@@ -20734,7 +20716,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1104",
@@ -20862,7 +20844,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1105",
@@ -21706,7 +21688,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1112",
@@ -21837,7 +21819,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1113",
@@ -22653,7 +22635,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1120",
@@ -22783,7 +22765,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1121",
@@ -22912,7 +22894,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1122",
@@ -23754,7 +23736,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1129",
@@ -23885,7 +23867,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1130",
@@ -24701,7 +24683,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1137",
@@ -24831,7 +24813,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1138",
@@ -24960,7 +24942,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1139",
@@ -25803,7 +25785,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1146",
@@ -25934,7 +25916,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1147",
@@ -26750,7 +26732,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1154",
@@ -26879,7 +26861,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1155",
@@ -27008,7 +26990,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1156",
@@ -27851,7 +27833,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1163",
@@ -27982,7 +27964,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1164",
@@ -28798,7 +28780,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1171",
@@ -28928,7 +28910,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1172",
@@ -29057,7 +29039,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1173",
@@ -29901,7 +29883,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1180",
@@ -30032,7 +30014,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1181",
@@ -30848,7 +30830,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1188",
@@ -30978,7 +30960,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1189",
@@ -31107,7 +31089,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1190",
@@ -31949,7 +31931,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1197",
@@ -32079,7 +32061,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1198",
@@ -32895,7 +32877,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1205",
@@ -33025,7 +33007,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1206",
@@ -33154,7 +33136,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1207",
@@ -33998,7 +33980,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1214",
@@ -34129,7 +34111,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1215",
@@ -34946,7 +34928,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1222",
@@ -35076,7 +35058,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1223",
@@ -35204,7 +35186,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1224",
@@ -36046,7 +36028,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1231",
@@ -36177,7 +36159,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1232",
@@ -36994,7 +36976,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1239",
@@ -37124,7 +37106,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1240",
@@ -37253,7 +37235,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1241",
@@ -38096,7 +38078,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1248",
@@ -38227,7 +38209,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1249",
@@ -39044,7 +39026,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1256",
@@ -39174,7 +39156,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1257",
@@ -39303,7 +39285,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1258",
@@ -40147,7 +40129,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1265",
@@ -40278,7 +40260,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Tinggi",
    "rclChange": "Minor",
    "nomor": "KTR-1266",
@@ -41095,7 +41077,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1273",
@@ -41224,7 +41206,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1274",
@@ -41353,7 +41335,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1275",
@@ -42197,7 +42179,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1282",
@@ -42328,7 +42310,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1283",
@@ -43144,7 +43126,7 @@
     1,
     1
    ],
-   "rrAmount": 9400000000.0,
+   "rrAmount": 9400000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1290",
@@ -43274,7 +43256,7 @@
     2,
     2
    ],
-   "rrAmount": 18500000000.0,
+   "rrAmount": 18500000000,
    "riskRating": "Sedang",
    "rclChange": "Minor",
    "nomor": "KTR-1291",
@@ -43403,7 +43385,7 @@
     3,
     3
    ],
-   "rrAmount": 61000000000.0,
+   "rrAmount": 61000000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1292",
@@ -44246,7 +44228,7 @@
     2,
     3
    ],
-   "rrAmount": 30500000000.0,
+   "rrAmount": 30500000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1299",
@@ -44377,7 +44359,7 @@
     2,
     1
    ],
-   "rrAmount": 2600000000.0,
+   "rrAmount": 2600000000,
    "riskRating": "Rendah",
    "rclChange": "Minor",
    "nomor": "KTR-1300",
@@ -48130,7 +48112,7 @@
   {
    "siklus": "Mikro",
    "segmen": "Kredit mikro di unit kerja: prakarsa, pencairan, dan pemantauan",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-01",
     "DIV-02",
@@ -48145,7 +48127,7 @@
   {
    "siklus": "Ritel SME",
    "segmen": "Kredit ritel dan SME: prakarsa, putusan, dan pemantauan kolektibilitas",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-01",
     "DIV-02",
@@ -48160,7 +48142,7 @@
   {
    "siklus": "Konsumer",
    "segmen": "Kredit konsumer: KPR, kendaraan, dan kredit tanpa agunan",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-01",
     "DIV-02",
@@ -48175,7 +48157,7 @@
   {
    "siklus": "Korporasi",
    "segmen": "Kredit korporasi: analisis, putusan, CKPN, dan restrukturisasi",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-01",
     "DIV-02",
@@ -48190,7 +48172,7 @@
   {
    "siklus": "Customer Deposit",
    "segmen": "Simpanan nasabah: giro, tabungan, deposito, dan transfer dana",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-04",
     "DIV-05"
@@ -48203,7 +48185,7 @@
   {
    "siklus": "Financial Reporting",
    "segmen": "Penutupan buku, rekonsiliasi GL, dan penyusunan laporan keuangan",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-06",
     "DIV-07",
@@ -48217,7 +48199,7 @@
   {
    "siklus": "Fixed Asset",
    "segmen": "Pengadaan, kapitalisasi, dan penyusutan aset tetap",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-08"
    ],
@@ -48228,7 +48210,7 @@
   {
    "siklus": "Treasury",
    "segmen": "Transaksi treasury, valuta asing, dan surat berharga",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-06",
     "DIV-07",
@@ -48242,7 +48224,7 @@
   {
    "siklus": "Trade Finance",
    "segmen": "Fasilitas trade finance: LC, SKBDN, bank garansi, dan SCF",
-   "pm": 820000000000.0,
+   "pm": 820000000000,
    "depts": [
     "DIV-04",
     "DIV-05"
@@ -48290,11 +48272,11 @@
    "ma": "U03",
    "materialitas": {
     "basisLabel": "Laba sebelum pajak konsolidasian, disetahunkan",
-    "basis": 48900000000000.0,
+    "basis": 48900000000000,
     "omPct": 5,
     "pmPct": 50,
-    "omL2": 2445000000000.0,
-    "pmL2": 1222000000000.0
+    "omL2": 2445000000000,
+    "pmL2": 1222000000000
    },
    "obs": [
     {
@@ -48303,8 +48285,8 @@
      "kriteria": "OM ditetapkan dari laba sebelum pajak; PM sebagian dari OM.",
      "prosedur": "Menghitung ulang OM dan PM dari laporan keuangan per tanggal data.",
      "hasil": "Lini 2 memakai laba sebelum pajak sebelum penyesuaian kuartal III, sehingga OM sedikit lebih rendah dari hitungan ulang SKAI.",
-     "nilaiL2": 2600000000000.0,
-     "nilaiSkai": 2620000000000.0,
+     "nilaiL2": 2600000000000,
+     "nilaiSkai": 2620000000000,
      "analisis": "Selisih kecil dan ke arah konservatif; tidak menambah risiko salah saji yang tidak terdeteksi.",
      "rekomendasi": "Dokumentasikan dasar laba sebelum pajak dan penyesuaian yang dipakai.",
      "berulang": "Tidak",
@@ -48434,11 +48416,11 @@
    "ma": "U03",
    "materialitas": {
     "basisLabel": "Laba sebelum pajak konsolidasian, disetahunkan",
-    "basis": 52400000000000.0,
+    "basis": 52400000000000,
     "omPct": 5,
     "pmPct": 50,
-    "omL2": 2600000000000.0,
-    "pmL2": 1300000000000.0
+    "omL2": 2600000000000,
+    "pmL2": 1300000000000
    },
    "obs": [
     {
@@ -48447,8 +48429,8 @@
      "kriteria": "OM ditetapkan dari laba sebelum pajak; PM sebagian dari OM.",
      "prosedur": "Menghitung ulang OM dan PM dari laporan keuangan per tanggal data.",
      "hasil": "Lini 2 memakai laba sebelum pajak sebelum penyesuaian kuartal III, sehingga OM sedikit lebih rendah dari hitungan ulang SKAI.",
-     "nilaiL2": 2600000000000.0,
-     "nilaiSkai": 2620000000000.0,
+     "nilaiL2": 2600000000000,
+     "nilaiSkai": 2620000000000,
      "analisis": "Selisih kecil dan ke arah konservatif; tidak menambah risiko salah saji yang tidak terdeteksi.",
      "rekomendasi": "Dokumentasikan dasar laba sebelum pajak dan penyesuaian yang dipakai.",
      "berulang": "Tidak",
@@ -48578,11 +48560,11 @@
    "ma": "U03",
    "materialitas": {
     "basisLabel": "Laba sebelum pajak konsolidasian, disetahunkan",
-    "basis": 55100000000000.0,
+    "basis": 55100000000000,
     "omPct": 5,
     "pmPct": 50,
-    "omL2": 2755000000000.0,
-    "pmL2": 1378000000000.0
+    "omL2": 2755000000000,
+    "pmL2": 1378000000000
    },
    "obs": [
     {
@@ -48591,8 +48573,8 @@
      "kriteria": "OM ditetapkan dari laba sebelum pajak; PM sebagian dari OM.",
      "prosedur": "Menghitung ulang OM dan PM dari laporan keuangan per tanggal data.",
      "hasil": "Lini 2 memakai laba sebelum pajak sebelum penyesuaian kuartal III, sehingga OM sedikit lebih rendah dari hitungan ulang SKAI.",
-     "nilaiL2": 2600000000000.0,
-     "nilaiSkai": 2620000000000.0,
+     "nilaiL2": 2600000000000,
+     "nilaiSkai": 2620000000000,
      "analisis": "Selisih kecil dan ke arah konservatif; tidak menambah risiko salah saji yang tidak terdeteksi.",
      "rekomendasi": "Dokumentasikan dasar laba sebelum pajak dan penyesuaian yang dipakai.",
      "berulang": "Tidak",
@@ -48722,11 +48704,11 @@
    "ma": "U03",
    "materialitas": {
     "basisLabel": "Laba sebelum pajak konsolidasian, disetahunkan",
-    "basis": 56300000000000.0,
+    "basis": 56300000000000,
     "omPct": 5,
     "pmPct": 50,
-    "omL2": 2815000000000.0,
-    "pmL2": 1408000000000.0
+    "omL2": 2815000000000,
+    "pmL2": 1408000000000
    },
    "obs": [
     {
@@ -48735,8 +48717,8 @@
      "kriteria": "OM ditetapkan dari laba sebelum pajak; PM sebagian dari OM.",
      "prosedur": "Menghitung ulang OM dan PM dari laporan keuangan per tanggal data.",
      "hasil": "Lini 2 memakai laba sebelum pajak sebelum penyesuaian kuartal III, sehingga OM sedikit lebih rendah dari hitungan ulang SKAI.",
-     "nilaiL2": 2600000000000.0,
-     "nilaiSkai": 2620000000000.0,
+     "nilaiL2": 2600000000000,
+     "nilaiSkai": 2620000000000,
      "analisis": "Selisih kecil dan ke arah konservatif; tidak menambah risiko salah saji yang tidak terdeteksi.",
      "rekomendasi": "Dokumentasikan dasar laba sebelum pajak dan penyesuaian yang dipakai.",
      "berulang": "Tidak",
@@ -49659,7 +49641,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X011",
@@ -49668,7 +49650,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X012",
@@ -49685,7 +49667,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X014",
@@ -49718,7 +49700,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KR.X018",
@@ -49831,7 +49813,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X032",
@@ -49856,7 +49838,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KR.X035",
@@ -49905,7 +49887,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X041",
@@ -49914,7 +49896,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X042",
@@ -49931,7 +49913,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X044",
@@ -49948,7 +49930,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X046",
@@ -50101,7 +50083,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X065",
@@ -50198,7 +50180,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITAC.DJS.X077",
@@ -50311,7 +50293,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X091",
@@ -50432,7 +50414,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KR.X106",
@@ -50513,7 +50495,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X116",
@@ -50546,7 +50528,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KR.X120",
@@ -50603,7 +50585,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X127",
@@ -50628,7 +50610,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X130",
@@ -50773,7 +50755,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITAC.KA.X148",
@@ -50806,7 +50788,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X152",
@@ -50831,7 +50813,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITAC.KR.X155",
@@ -50856,7 +50838,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KR.X158",
@@ -50881,7 +50863,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X161",
@@ -50890,7 +50872,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X162",
@@ -50907,7 +50889,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X164",
@@ -50932,7 +50914,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X167",
@@ -51037,7 +51019,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X180",
@@ -51086,7 +51068,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X186",
@@ -51103,7 +51085,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITAC.KR.X188",
@@ -51152,7 +51134,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITAC.DJS.X194",
@@ -51177,7 +51159,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X197",
@@ -51210,7 +51192,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X201",
@@ -51275,7 +51257,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KR.X209",
@@ -51332,7 +51314,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X216",
@@ -51445,7 +51427,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X230",
@@ -51718,7 +51700,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X264",
@@ -51775,7 +51757,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X271",
@@ -51872,7 +51854,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.KA.X283",
@@ -51921,7 +51903,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITGC.OPS.X289",
@@ -51954,7 +51936,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "ITAC.KR.X293",
@@ -51971,7 +51953,7 @@
      "scope": "Out Scope",
      "contributor": "-",
      "unit": "WHA",
-     "justifikasi": "Bukan key control menurut Data Lini 1 & 2: tidak diuji"
+     "justifikasi": "Di luar ruang lingkup pengujian MAPA"
     },
     {
      "ctl": "MC.DJS.X295",
@@ -52088,19 +52070,19 @@
     "rencana": [
      {
       "tipe": "Biaya Perjalanan Dinas",
-      "jumlah": 48000000.0,
+      "jumlah": 48000000,
       "catatan": "Uji petik 3 kantor cabang"
      },
      {
       "tipe": "Biaya Selama Kegiatan",
-      "jumlah": 12500000.0,
+      "jumlah": 12500000,
       "catatan": "Konsumsi entrance dan exit meeting"
      }
     ],
     "realisasi": [
      {
       "tipe": "Biaya Perjalanan Dinas",
-      "jumlah": 16200000.0,
+      "jumlah": 16200000,
       "tanggal": "2027-04-15",
       "catatan": "Kunjungan KC Bandung Asia Afrika"
      }
@@ -52654,7 +52636,7 @@
     "rencana": [
      {
       "tipe": "Biaya Selama Kegiatan",
-      "jumlah": 9000000.0,
+      "jumlah": 9000000,
       "catatan": "Konsumsi entrance, exit meeting, dan rapat pembahasan temuan di Kantor Pusat"
      }
     ],
@@ -53180,19 +53162,19 @@
     "rencana": [
      {
       "tipe": "Biaya Perjalanan Dinas",
-      "jumlah": 48000000.0,
+      "jumlah": 48000000,
       "catatan": "Uji petik 3 kantor cabang"
      },
      {
       "tipe": "Biaya Selama Kegiatan",
-      "jumlah": 12500000.0,
+      "jumlah": 12500000,
       "catatan": "Konsumsi entrance dan exit meeting"
      }
     ],
     "realisasi": [
      {
       "tipe": "Biaya Perjalanan Dinas",
-      "jumlah": 16200000.0,
+      "jumlah": 16200000,
       "tanggal": "2026-04-15",
       "catatan": "Kunjungan KC Bandung Asia Afrika"
      }
@@ -53752,7 +53734,7 @@
     "rencana": [
      {
       "tipe": "Biaya Selama Kegiatan",
-      "jumlah": 9000000.0,
+      "jumlah": 9000000,
       "catatan": "Konsumsi entrance, exit meeting, dan rapat pembahasan temuan di Kantor Pusat"
      }
     ],
@@ -54287,12 +54269,12 @@
     "rencana": [
      {
       "tipe": "Biaya Perjalanan Dinas",
-      "jumlah": 48000000.0,
+      "jumlah": 48000000,
       "catatan": "Uji petik 3 kantor cabang"
      },
      {
       "tipe": "Biaya Selama Kegiatan",
-      "jumlah": 12500000.0,
+      "jumlah": 12500000,
       "catatan": "Konsumsi entrance dan exit meeting"
      }
     ],
@@ -54902,7 +54884,6 @@
  "liniData": [
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -54929,7 +54910,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -54956,7 +54936,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -54983,7 +54962,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55010,7 +54988,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55037,7 +55014,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55064,7 +55040,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55091,7 +55066,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55118,7 +55092,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -55145,7 +55118,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Ya",
    "csa": "",
    "csaHasil": "",
@@ -55172,7 +55144,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55199,7 +55170,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55227,7 +55197,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55255,7 +55224,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55283,7 +55251,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55311,7 +55278,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55339,7 +55305,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Tidak",
    "csaHasil": "",
@@ -55367,7 +55332,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Tidak",
    "csaHasil": "",
@@ -55395,7 +55359,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55423,7 +55386,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -55451,7 +55413,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Ya",
    "csa": "",
    "csaHasil": "",
@@ -55479,7 +55440,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55507,7 +55467,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55534,7 +55493,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Tidak",
    "csaHasil": "",
@@ -55561,7 +55519,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -55588,7 +55545,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55615,7 +55571,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55642,7 +55597,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55669,7 +55623,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55696,7 +55649,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55723,7 +55675,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55750,7 +55701,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55777,7 +55727,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55804,7 +55753,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -55831,7 +55779,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -55858,7 +55805,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Ya",
    "csa": "",
    "csaHasil": "",
@@ -55885,7 +55831,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55912,7 +55857,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55939,7 +55883,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55966,7 +55909,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -55993,7 +55935,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -56020,7 +55961,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -56047,7 +55987,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56074,7 +56013,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -56101,7 +56039,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "",
    "csaHasil": "",
@@ -56128,7 +56065,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -56155,7 +56091,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Ya",
    "csa": "",
    "csaHasil": "",
@@ -56182,7 +56117,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56209,7 +56143,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56236,7 +56169,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56263,7 +56195,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56290,7 +56221,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56317,7 +56247,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56344,7 +56273,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56371,7 +56299,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56398,7 +56325,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56425,7 +56351,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56452,7 +56377,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -56479,7 +56403,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56506,7 +56429,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56533,7 +56455,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56560,7 +56481,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56587,7 +56507,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56614,7 +56533,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56641,7 +56559,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56668,7 +56585,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56695,7 +56611,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56722,7 +56637,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56749,7 +56663,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56776,7 +56689,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56803,7 +56715,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56830,7 +56741,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56857,7 +56767,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56884,7 +56793,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56911,7 +56819,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56938,7 +56845,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56965,7 +56871,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -56992,7 +56897,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57019,7 +56923,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57046,7 +56949,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57073,7 +56975,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57100,7 +57001,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57127,7 +57027,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57154,7 +57053,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57181,7 +57079,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57208,7 +57105,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57235,7 +57131,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57262,7 +57157,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57289,7 +57183,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57316,7 +57209,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57343,7 +57235,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57370,7 +57261,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57397,7 +57287,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57424,7 +57313,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57451,7 +57339,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57478,7 +57365,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57505,7 +57391,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57532,7 +57417,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57559,7 +57443,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57586,7 +57469,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57613,7 +57495,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57640,7 +57521,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57667,7 +57547,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57694,7 +57573,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57721,7 +57599,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57748,7 +57625,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57775,7 +57651,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57802,7 +57677,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57829,7 +57703,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -57856,7 +57729,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57883,7 +57755,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57910,7 +57781,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57937,7 +57807,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57964,7 +57833,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -57991,7 +57859,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58018,7 +57885,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58045,7 +57911,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58072,7 +57937,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58099,7 +57963,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58126,7 +57989,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58153,7 +58015,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58180,7 +58041,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58207,7 +58067,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58234,7 +58093,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58261,7 +58119,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58288,7 +58145,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58315,7 +58171,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58342,7 +58197,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58369,7 +58223,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58396,7 +58249,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58423,7 +58275,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58450,7 +58301,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58477,7 +58327,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58504,7 +58353,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58531,7 +58379,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58558,7 +58405,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58585,7 +58431,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58612,7 +58457,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58639,7 +58483,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58666,7 +58509,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58693,7 +58535,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58720,7 +58561,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58747,7 +58587,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -58774,7 +58613,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58801,7 +58639,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58828,7 +58665,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58855,7 +58691,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58882,7 +58717,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58909,7 +58743,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58936,7 +58769,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58963,7 +58795,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -58990,7 +58821,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59017,7 +58847,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59044,7 +58873,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59071,7 +58899,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59098,7 +58925,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59125,7 +58951,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59152,7 +58977,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59179,7 +59003,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59206,7 +59029,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59233,7 +59055,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59260,7 +59081,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -59287,7 +59107,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59314,7 +59133,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59341,7 +59159,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59368,7 +59185,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59395,7 +59211,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59422,7 +59237,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59449,7 +59263,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59476,7 +59289,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59503,7 +59315,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59530,7 +59341,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59557,7 +59367,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59584,7 +59393,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59611,7 +59419,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59638,7 +59445,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59665,7 +59471,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59692,7 +59497,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59719,7 +59523,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59746,7 +59549,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59773,7 +59575,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59800,7 +59601,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59827,7 +59627,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59854,7 +59653,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59881,7 +59679,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59908,7 +59705,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59935,7 +59731,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59962,7 +59757,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -59989,7 +59783,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60016,7 +59809,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60043,7 +59835,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60070,7 +59861,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60097,7 +59887,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60124,7 +59913,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60151,7 +59939,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60178,7 +59965,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60205,7 +59991,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60232,7 +60017,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60259,7 +60043,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60286,7 +60069,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60313,7 +60095,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60340,7 +60121,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60367,7 +60147,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60394,7 +60173,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60421,7 +60199,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60448,7 +60225,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60475,7 +60251,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60502,7 +60277,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60529,7 +60303,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60556,7 +60329,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60583,7 +60355,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60610,7 +60381,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60637,7 +60407,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60664,7 +60433,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60691,7 +60459,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60718,7 +60485,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60745,7 +60511,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60772,7 +60537,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60799,7 +60563,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60826,7 +60589,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60853,7 +60615,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60880,7 +60641,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60907,7 +60667,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60934,7 +60693,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60961,7 +60719,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -60988,7 +60745,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61015,7 +60771,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61042,7 +60797,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61069,7 +60823,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61096,7 +60849,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61123,7 +60875,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61150,7 +60901,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61177,7 +60927,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61204,7 +60953,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -61231,7 +60979,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61258,7 +61005,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61285,7 +61031,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61312,7 +61057,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61339,7 +61083,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61366,7 +61109,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61393,7 +61135,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61420,7 +61161,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61447,7 +61187,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61474,7 +61213,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61501,7 +61239,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61528,7 +61265,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -61555,7 +61291,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61582,7 +61317,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61609,7 +61343,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61636,7 +61369,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61663,7 +61395,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61690,7 +61421,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61717,7 +61447,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61744,7 +61473,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61771,7 +61499,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61798,7 +61525,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61825,7 +61551,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61852,7 +61577,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61879,7 +61603,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61906,7 +61629,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61933,7 +61655,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61960,7 +61681,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -61987,7 +61707,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62014,7 +61733,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62041,7 +61759,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62068,7 +61785,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62095,7 +61811,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62122,7 +61837,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62149,7 +61863,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62176,7 +61889,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62203,7 +61915,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -62230,7 +61941,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62257,7 +61967,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62284,7 +61993,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62311,7 +62019,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62338,7 +62045,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62365,7 +62071,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62392,7 +62097,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62419,7 +62123,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62446,7 +62149,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62473,7 +62175,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62500,7 +62201,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62527,7 +62227,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62554,7 +62253,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62581,7 +62279,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62608,7 +62305,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62635,7 +62331,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62662,7 +62357,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62689,7 +62383,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -62716,7 +62409,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62743,7 +62435,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62770,7 +62461,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62797,7 +62487,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62824,7 +62513,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62851,7 +62539,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62878,7 +62565,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62905,7 +62591,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62932,7 +62617,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -62959,7 +62643,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -62986,7 +62669,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63013,7 +62695,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63040,7 +62721,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63067,7 +62747,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63094,7 +62773,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63121,7 +62799,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63148,7 +62825,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63175,7 +62851,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63202,7 +62877,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63229,7 +62903,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63256,7 +62929,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63283,7 +62955,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63310,7 +62981,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63337,7 +63007,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63364,7 +63033,6 @@
   },
   {
    "klasifikasi": "Baru",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63391,7 +63059,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63418,7 +63085,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63445,7 +63111,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63472,7 +63137,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63499,7 +63163,6 @@
   },
   {
    "klasifikasi": "Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63526,7 +63189,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63553,7 +63215,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Tidak Efektif",
@@ -63580,7 +63241,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63607,7 +63267,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63634,7 +63293,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63661,7 +63319,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63688,7 +63345,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63715,7 +63371,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63742,7 +63397,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63769,7 +63423,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63796,7 +63449,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63823,7 +63475,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63850,7 +63501,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63877,7 +63527,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63904,7 +63553,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63931,7 +63579,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63958,7 +63605,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -63985,7 +63631,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64012,7 +63657,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64039,7 +63683,6 @@
   },
   {
    "klasifikasi": "Remediasi",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64066,7 +63709,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64093,7 +63735,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64120,7 +63761,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Tidak",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64147,7 +63787,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64174,7 +63813,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64201,7 +63839,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64228,7 +63865,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64255,7 +63891,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -64282,7 +63917,6 @@
   },
   {
    "klasifikasi": "Tidak Berubah",
-   "key": "Ya",
    "siklusBaru": "Tidak",
    "csa": "Ya",
    "csaHasil": "Efektif",
@@ -68140,8 +67774,8 @@
      "Keuangan",
      "Kepatuhan"
     ],
-    "totalKerugian": 150000000.0,
-    "pendapatan": 4000000000.0,
+    "totalKerugian": 150000000,
+    "pendapatan": 4000000000,
     "upahPokok": 0,
     "skorFin": "Sedang",
     "skorNonFin": "Rendah",
@@ -68172,7 +67806,7 @@
    "natureGroup": "Pelaksanaan tidak akurat",
    "judulObservasi": "Selisih kolektibilitas terhadap DPD tidak ditindaklanjuti",
    "akunTerkait": "FS-02",
-   "nilaiTerdampak": 4875000000.0,
+   "nilaiTerdampak": 4875000000,
    "fungsiTerkait": "Monitoring kolektibilitas",
    "pelakuPengendali": "Officer Monitoring Kolektibilitas",
    "berulang3": "Tidak",
@@ -68240,8 +67874,8 @@
      "Keuangan",
      "Reputasi"
     ],
-    "totalKerugian": 600000000.0,
-    "pendapatan": 8000000000.0,
+    "totalKerugian": 600000000,
+    "pendapatan": 8000000000,
     "upahPokok": 0,
     "skorFin": "Tinggi",
     "skorNonFin": "Sedang",
@@ -68274,7 +67908,7 @@
    "natureGroup": "Rancangan pengendalian tidak memadai",
    "judulObservasi": "Validasi IPE laporan segmentasi CKPN belum diatur",
    "akunTerkait": "FS-02",
-   "nilaiTerdampak": 21300000000.0,
+   "nilaiTerdampak": 21300000000,
    "fungsiTerkait": "Perhitungan CKPN",
    "pelakuPengendali": "Department Head Model & Parameter",
    "berulang3": "Ya",
@@ -68791,10 +68425,10 @@
    "nomor": "PTD/2027/001",
    "mapa": "MAPA-2027-002",
    "desc": "Penentuan tingkat defisiensi Year-End 2027 siklus Perkreditan.",
-   "om": 150000000000.0,
-   "pm": 75000000000.0,
-   "priorExposure": 18000000000.0,
-   "bizExposure": 2500000000.0,
+   "om": 150000000000,
+   "pm": 75000000000,
+   "priorExposure": 18000000000,
+   "bizExposure": 2500000000,
    "bizLevel": "CD",
    "bizNote": "Potensi keputusan kredit lanjutan atas debitur bermasalah.",
    "lini2": [
@@ -68802,7 +68436,7 @@
      "judul": "Kuantifikasi Lini 2 atas restrukturisasi tanpa flag (ilustrasi)",
      "fsli": "FS-02",
      "dir": "Understated",
-     "amount": 3200000000.0
+     "amount": 3200000000
     }
    ],
    "status": "New",
@@ -68838,14 +68472,14 @@
      "bc": "KOR",
      "ctl": "MC.KR.MIC.1",
      "fsli": "FS-02",
-     "amount": 4875000000.0,
+     "amount": 4875000000,
      "dir": "Understated"
     },
     {
      "bc": "KOR",
      "ctl": "MC.KR.MIC.1",
      "fsli": "FS-12",
-     "amount": 4875000000.0,
+     "amount": 4875000000,
      "dir": "Understated"
     }
    ],
@@ -68856,7 +68490,7 @@
     "desc": "Selisih DPD tidak ditindaklanjuti",
     "remediated": "Tidak",
     "periode": "Maret 2027",
-    "eksposur": 4875000000.0
+    "eksposur": 4875000000
    },
    "tema": "TD-01",
    "coso": "Control Activities",
@@ -68938,7 +68572,7 @@
      "bc": "KOR",
      "ctl": "MC.KR.CON.1",
      "fsli": "FS-02",
-     "amount": 21300000000.0,
+     "amount": 21300000000,
      "dir": "Understated"
     }
    ],
@@ -68949,7 +68583,7 @@
     "desc": "IPE tidak divalidasi",
     "remediated": "Tidak",
     "periode": "Januari - Juni 2027",
-    "eksposur": 21300000000.0
+    "eksposur": 21300000000
    },
    "tema": "TD-01",
    "coso": "Information and Communication",
@@ -70756,184 +70390,6 @@
      "user": "Bayu Firmansyah",
      "action": "Create",
      "note": "Exit meeting DCP MAPA/2027/ICOFR/003"
-    }
-   ]
-  }
- ],
- "seleksi": [
-  {
-   "id": "SEL-2027-001",
-   "nomor": "SEL/2027/ICOFR/001",
-   "mapa": "MAPA-2027-001",
-   "project": "PRJ-2027-INT",
-   "acakPct": 10,
-   "rotasiTahun": 2,
-   "pilih": {
-    "MC.KR.X004": {
-     "uji": "Ya",
-     "alasan": "Kontrol baru dipakai untuk pelaporan triwulan; diuji meski tidak masuk usulan sistem."
-    },
-    "ITAC.DJS.X008": {
-     "uji": "Ya",
-     "alasan": "Permintaan Komite Audit atas proses ini."
-    }
-   },
-   "approved": [
-    "ITAC.KR.MIC.1",
-    "MC.KR.MIC.1",
-    "MC.KR.CON.1",
-    "MC.KR.CON.2",
-    "ITAC.KR.COR.1",
-    "ITAC.DJS.SIM.1",
-    "MC.DJS.SIM.1",
-    "MC.DJS.TRF.1",
-    "MC.KA.GL.1",
-    "MC.KA.GL.2",
-    "MC.KA.LK.1"
-   ],
-   "status": "In Review",
-   "step": 0,
-   "history": [
-    {
-     "at": "2027-02-12 16:30",
-     "role": "KTA",
-     "user": "Maya Anggraini",
-     "action": "Submit for Approval",
-     "note": "Usulan pemilihan kontrol uji setelah Data Lini 2 Interim 2027 diunggah."
-    },
-    {
-     "at": "2027-02-09 15:00",
-     "role": "MA",
-     "user": "Andi Saputra",
-     "action": "Approve (Persetujuan Manajer Audit)",
-     "note": ""
-    },
-    {
-     "at": "2027-02-09 09:00",
-     "role": "KTA",
-     "user": "Maya Anggraini",
-     "action": "Submit for Approval",
-     "note": "11 kontrol awal dipilih untuk diuji Lini 3"
-    }
-   ]
-  },
-  {
-   "id": "SEL-2027-002",
-   "nomor": "SEL/2027/ICOFR/002",
-   "mapa": "MAPA-2027-002",
-   "project": "PRJ-2027-YE",
-   "acakPct": 10,
-   "rotasiTahun": 2,
-   "pilih": {},
-   "approved": [
-    "MC.KR.MIC.1",
-    "ITAC.KR.MIC.1",
-    "MC.KR.CON.1",
-    "MC.KR.CON.2",
-    "ITAC.KR.COR.1",
-    "ITAC.DJS.SIM.1",
-    "MC.DJS.SIM.1",
-    "MC.DJS.TRF.1",
-    "MC.KA.GL.1",
-    "MC.KA.GL.2",
-    "MC.KA.LK.1"
-   ],
-   "status": "Approved",
-   "step": -1,
-   "history": [
-    {
-     "at": "2027-02-09 15:00",
-     "role": "MA",
-     "user": "Andi Saputra",
-     "action": "Approve (Persetujuan Manajer Audit)",
-     "note": ""
-    },
-    {
-     "at": "2027-02-09 09:00",
-     "role": "KTA",
-     "user": "Maya Anggraini",
-     "action": "Submit for Approval",
-     "note": "11 kontrol dipilih untuk diuji Lini 3"
-    }
-   ]
-  },
-  {
-   "id": "SEL-2026-001",
-   "nomor": "SEL/2026/ICOFR/001",
-   "mapa": "MAPA-2026-001",
-   "project": "PRJ-2026-INT",
-   "acakPct": 10,
-   "rotasiTahun": 2,
-   "pilih": {},
-   "approved": [
-    "ITAC.KR.MIC.1",
-    "MC.KR.MIC.1",
-    "MC.KR.CON.1",
-    "MC.KR.CON.2",
-    "ITAC.KR.COR.1",
-    "ITAC.DJS.SIM.1",
-    "MC.DJS.SIM.1",
-    "MC.DJS.TRF.1",
-    "MC.KA.GL.1",
-    "MC.KA.GL.2",
-    "MC.KA.LK.1"
-   ],
-   "status": "Approved",
-   "step": -1,
-   "history": [
-    {
-     "at": "2026-01-10 15:00",
-     "role": "MA",
-     "user": "Andi Saputra",
-     "action": "Approve (Persetujuan Manajer Audit)",
-     "note": ""
-    },
-    {
-     "at": "2026-01-10 09:00",
-     "role": "KTA",
-     "user": "Maya Anggraini",
-     "action": "Submit for Approval",
-     "note": "11 kontrol dipilih untuk diuji Lini 3"
-    }
-   ]
-  },
-  {
-   "id": "SEL-2026-002",
-   "nomor": "SEL/2026/ICOFR/002",
-   "mapa": "MAPA-2026-002",
-   "project": "PRJ-2026-YE",
-   "acakPct": 10,
-   "rotasiTahun": 2,
-   "pilih": {},
-   "approved": [
-    "ITAC.KR.MIC.1",
-    "MC.KR.MIC.1",
-    "MC.KR.CON.1",
-    "MC.KR.CON.2",
-    "ITAC.KR.COR.1",
-    "ITAC.DJS.SIM.1",
-    "MC.DJS.SIM.1",
-    "MC.DJS.TRF.1",
-    "MC.KA.GL.1",
-    "MC.KA.GL.2",
-    "MC.KA.LK.1"
-   ],
-   "status": "Approved",
-   "step": -1,
-   "history": [
-    {
-     "at": "2026-01-10 15:00",
-     "role": "MA",
-     "user": "Andi Saputra",
-     "action": "Approve (Persetujuan Manajer Audit)",
-     "note": ""
-    },
-    {
-     "at": "2026-01-10 09:00",
-     "role": "KTA",
-     "user": "Maya Anggraini",
-     "action": "Submit for Approval",
-     "note": "11 kontrol dipilih untuk diuji Lini 3"
     }
    ]
   }

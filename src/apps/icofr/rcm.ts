@@ -86,7 +86,7 @@ export function diffRcm(now: RcmRecords, next: RcmRecords) {
 
 export const countOf = (changes: RcmChange[], change: RcmChange['change']) => changes.filter((c) => c.change === change).length
 
-function simulateFile(d: Data, seg: string, versi: number): RcmRecords {
+function simulateFile(d: Data, seg: string, versi: number): { records: RcmRecords; rejected: number } {
   const next = structuredClone(recordsOf(d, seg))
   const kode = d.businessCycles.find((b) => b.id === seg)?.kode ?? seg
   const ctls = next.controls.filter((c) => c.nature !== 'Pengendalian Otomatis')
@@ -128,13 +128,16 @@ function simulateFile(d: Data, seg: string, versi: number): RcmRecords {
       changeStatus: 'Baru',
     } as Control)
   }
-  return next
+  const rejected = next.controls.filter((c) => c.key !== 'Ya').length
+  next.controls = next.controls.filter((c) => c.key === 'Ya')
+  return { records: next, rejected }
 }
 
-export function proposeRcm(d: Data, seg: string, file: string, by: string, mapa?: string): RcmVersion {
+export function proposeRcm(d: Data, seg: string, file: string, bpm: string, by: string, mapa?: string): RcmVersion {
   const cur = currentRcm(d, seg)
   const versi = Math.max(0, ...versionsOf(d, seg).map((v) => v.versi)) + 1
   const kode = d.businessCycles.find((b) => b.id === seg)?.kode ?? seg
+  const sim = simulateFile(d, seg, versi)
   return {
     id: `${seg}-v${versi}`,
     segmen: seg,
@@ -142,12 +145,14 @@ export function proposeRcm(d: Data, seg: string, file: string, by: string, mapa?
     nomor: `RCM/${kode}/${PROTOTYPE_DATE.slice(0, 4)}/${String(versi).padStart(2, '0')}`,
     tanggal: PROTOTYPE_DATE,
     file,
+    bpm,
+    rejected: sim.rejected,
     status: 'Usulan',
     by,
     at: nowStamp(),
     mapa,
     base: cur?.versi,
-    records: simulateFile(d, seg, versi),
+    records: sim.records,
   }
 }
 
@@ -179,7 +184,19 @@ function apply(d: Data, version: RcmVersion) {
   version.effectiveAt = nowStamp()
   delete version.records
   const bc = d.businessCycles.find((b) => b.id === seg)
-  if (bc) Object.assign(bc, { rcmNomor: version.nomor, rcmTanggal: version.tanggal, rcmVersi: `v${version.versi}`, rcmFile: version.file })
+  if (bc) Object.assign(bc, { rcmNomor: version.nomor, rcmTanggal: version.tanggal, rcmVersi: `v${version.versi}`, rcmFile: version.file, rcmBpm: version.bpm })
+}
+
+export function fillRcmBpm(d: Data) {
+  for (const v of d.rcmVersions ?? []) {
+    if (v.bpm) continue
+    const kode = d.businessCycles.find((b) => b.id === v.segmen)?.kode ?? v.segmen
+    v.bpm = `BPM-${kode}-v${v.versi}.pdf`
+  }
+  for (const b of d.businessCycles) {
+    const cur = currentRcm(d, b.id)
+    if (cur && !b.rcmBpm) b.rcmBpm = cur.bpm
+  }
 }
 
 export function applyPendingRcm(d: Data, mapa: Mapa) {

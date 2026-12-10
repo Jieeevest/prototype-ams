@@ -25,6 +25,7 @@ export function RcmCurrent({ d, seg }: { d: Data; seg: string }) {
   return (
     <>
       Berlaku <b>{rcmLabel(v)}</b>, tanggal RCM {formatDate(v.tanggal)}, diperbarui {formatStamp(v.effectiveAt ?? v.at)} oleh {v.by}
+      {v.bpm && <>, BPM {v.bpm}</>}
     </>
   )
 }
@@ -37,6 +38,11 @@ export function RcmDiffCounts({ changes }: { changes: RcmChange[] }) {
       ))}
     </span>
   )
+}
+
+export function RcmRejected({ count }: { count?: number }) {
+  if (!count) return null
+  return <Callout tone="warn">{count} kontrol non-key ditolak dari file RCM. RCM hanya berisi key control.</Callout>
 }
 
 export function RcmDiffTable({ changes, same }: { changes: RcmChange[]; same: number }) {
@@ -104,6 +110,7 @@ export function MapaRcmTable({ m, segs, canEdit }: { m: Mapa; segs: string[]; ca
                   <span className="block text-12 leading-[18px] text-gray-700">
                     Tanggal RCM {formatDate(v.tanggal)}, diperbarui {formatStamp(v.effectiveAt ?? v.at)}
                   </span>
+                  {v.bpm && <span className="block text-12 leading-[18px] text-gray-700">BPM {v.bpm}</span>}
                 </>
               ) : (
                 '-'
@@ -121,6 +128,7 @@ export function MapaRcmTable({ m, segs, canEdit }: { m: Mapa; segs: string[]; ca
                   <span>
                     v{v.versi}, menunggu approval MAPA
                   </span>
+                  {v.bpm && <span className="text-12 leading-[18px] text-gray-700">BPM {v.bpm}</span>}
                   <RcmDiffCounts changes={pendingDiff(d, v).changes} />
                 </span>
               )
@@ -171,7 +179,11 @@ export function MapaRcmTable({ m, segs, canEdit }: { m: Mapa; segs: string[]; ca
             <p className="m-0 font-sans text-14 leading-[20px]">
               <RcmCurrent d={d} seg={view.segmen} />.
             </p>
+            <p className="m-0 font-sans text-14 leading-[20px]">
+              Usulan v{view.versi}: RCM {view.file}, BPM {view.bpm ?? '-'}.
+            </p>
             <BaseWarning d={d} v={view} />
+            <RcmRejected count={view.rejected} />
             <RcmDiffTable {...pendingDiff(d, view)} />
           </div>
         </Dialog>
@@ -183,17 +195,18 @@ export function MapaRcmTable({ m, segs, canEdit }: { m: Mapa; segs: string[]; ca
 function RcmUploadDialog({ m, seg, onClose }: { m: Mapa; seg: string; onClose: () => void }) {
   const d = useData()
   const [file, setFile] = useState('')
+  const [bpm, setBpm] = useState('')
   const user = currentUser(d).name
-  const proposal = file ? proposeRcm(d, seg, file, user, m.id) : undefined
+  const proposal = file && bpm ? proposeRcm(d, seg, file, bpm, user, m.id) : undefined
   const diff = proposal && diffRcm(recordsOf(d, seg), proposal.records ?? recordsOf(d, seg))
   const name = d.businessCycles.find((b) => b.id === seg)?.name ?? seg
   const save = () => {
     let opened: number | undefined
     updateMapa(m.id, (rec, data) => {
       opened = startAddendum(data, rec, `Upload ulang RCM ${name}`)
-      const v = proposeRcm(data, seg, file, user, rec.id)
+      const v = proposeRcm(data, seg, file, bpm, user, rec.id)
       stageRcm(data, v)
-      pushHistory(data, rec, 'Upload ulang RCM', `${name} v${v.versi} (${file})`)
+      pushHistory(data, rec, 'Upload ulang RCM', `${name} v${v.versi} (${file}, ${bpm})`)
     })
     toast({ tone: 'ok', message: `RCM ${name} disimpan sebagai usulan; berlaku setelah MAPA Approved${opened ? `. Versi ${opened} dibuka sebagai adendum` : ''}.` })
     onClose()
@@ -209,7 +222,7 @@ function RcmUploadDialog({ m, seg, onClose }: { m: Mapa; seg: string; onClose: (
           <Button variant="secondary" onPress={close}>
             Cancel
           </Button>
-          <Button icon={<Icon name="upload" size={18} />} isDisabled={!file} onPress={save}>
+          <Button icon={<Icon name="upload" size={18} />} isDisabled={!file || !bpm} onPress={save}>
             Simpan usulan
           </Button>
         </>
@@ -219,12 +232,14 @@ function RcmUploadDialog({ m, seg, onClose }: { m: Mapa; seg: string; onClose: (
         <p className="m-0 font-sans text-14 leading-[20px]">
           <RcmCurrent d={d} seg={seg} />.
         </p>
-        <FileField label="File BPM dan RCM" accept={['.xlsx', '.xls']} onChange={(names) => setFile(names[0] ?? '')} />
+        <FileField label="File RCM (Excel, hanya key control)" accept={['.xlsx', '.xls']} onChange={(names) => setFile(names[0] ?? '')} />
+        <FileField label="File BPM (PDF atau Visio)" accept={['.pdf', '.vsd', '.vsdx']} onChange={(names) => setBpm(names[0] ?? '')} />
         {diff && proposal && (
           <>
             <span className="flex flex-wrap items-center gap-2 font-sans text-14 leading-[20px]">
               Usulan v{proposal.versi} dibanding RCM berlaku: <RcmDiffCounts changes={diff.changes} />
             </span>
+            <RcmRejected count={proposal.rejected} />
             <RcmDiffTable {...diff} />
             <Callout>RCM baru masuk Master Data setelah MAPA Approved. Semua project lalu memakai versi ini.</Callout>
           </>
@@ -259,7 +274,7 @@ export function RcmVersionsPanel({ seg }: { seg: string }) {
         columns={[
           { id: 'versi', header: 'Versi', nowrap: true, cell: (v) => <><b>v{v.versi}</b>{v.note && <span className="block text-12 leading-[18px] text-gray-700">{v.note}</span>}</> },
           { id: 'status', header: 'Status', nowrap: true, cell: (v) => <StatusPill label={v.status} tone={VERSION_TONE[v.status]} size="sm" /> },
-          { id: 'nomor', header: 'Nomor dan file', cell: (v) => <>{v.nomor}<span className="block text-12 leading-[18px] text-gray-700">{v.file}</span></> },
+          { id: 'nomor', header: 'Nomor dan file', cell: (v) => <>{v.nomor}<span className="block text-12 leading-[18px] text-gray-700">RCM {v.file}</span>{v.bpm && <span className="block text-12 leading-[18px] text-gray-700">BPM {v.bpm}</span>}</> },
           { id: 'tanggal', header: 'Tanggal RCM', nowrap: true, cell: (v) => formatDate(v.tanggal) },
           { id: 'by', header: 'Diunggah', cell: (v) => <>{v.by}<span className="block text-12 leading-[18px] text-gray-700">{formatStamp(v.at)}</span></> },
           { id: 'eff', header: 'Berlaku sejak', nowrap: true, cell: (v) => (v.effectiveAt ? formatStamp(v.effectiveAt) : v.status === 'Usulan' ? `Menunggu approval ${v.mapa ?? ''}` : '-') },

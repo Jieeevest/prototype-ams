@@ -1,11 +1,11 @@
 import { useState, type ReactNode } from 'react'
-import { Button as AriaButton, Checkbox as AriaCheckbox, CheckboxGroup, Label, Radio, RadioGroup } from 'react-aria-components'
+import { Button as AriaButton, Radio, RadioGroup } from 'react-aria-components'
 import { Avatar } from '../../../../components/ui/Avatar'
 import { Button } from '../../../../components/ui/Button'
 import { DataTable, NameCode, PickTable } from '../../../../components/ui/DataTable'
 import { DateField, type DateRangeValue } from '../../../../components/ui/DateRangeField'
 import { Dialog } from '../../../../components/ui/Dialog'
-import { FormField, FormGrid, LockedValue } from '../../../../components/ui/FormSection'
+import { FormGrid } from '../../../../components/ui/FormSection'
 import { FileField } from '../../../../components/ui/FileField'
 import { Icon } from '../../../../components/ui/Icon'
 import { Callout } from '../../../../components/ui/Panels'
@@ -23,17 +23,17 @@ import type { Mapa, Pat, Project, ProjectDasar } from '../../data/types'
 import type { Data } from '../../data'
 import { PROTOTYPE_DATE, names, nextNo } from '../../lookups'
 import { nextLiniId } from '../../kesiapan'
+import { DCP_REPORTS } from '../../kke'
 import { NON_PAT_KIND, PROJECT_KINDS, defaultScoping, mapaOfProject } from '../../project'
 import { DONE_REMEDIATION } from '../../workflow'
 import { UploadDialog } from '../au/UploadDialog'
-import { PeoplePicker } from '../mapa/common'
+import { AtaList, GroupLabel, KtaList, MaList, RadioDot } from '../mapa/PersonList'
 import {
   REMOVAL_KIND,
   SUBCYCLE_COLUMNS,
   isItgcProcess,
   scopingStale,
   subCyclesOf,
-  userOptions,
 } from './shared'
 
 export function ScopeDialog({ pat, create, onClose }: { pat: Pat; create: boolean; onClose: () => void }) {
@@ -279,7 +279,7 @@ const STEP_LABEL: Record<StepId, string> = { source: 'Source', project: 'Project
 const KIND_TEXT: Record<string, string> = {
   Interim: 'Uji rancangan (ToD) dan efektivitas operasi (ToE) selama tahun berjalan.',
   'Year-End': 'Roll-forward sampai 31 Desember dan PTD, melanjutkan data Interim.',
-  DCP: 'Pengujian Disclosure Controls and Procedures.',
+  DCP: 'Pengujian Disclosure Controls and Procedures, satu project per laporan.',
 }
 
 const radioCard = ({ isSelected, isHovered, isFocusVisible, isDisabled }: { isSelected: boolean; isHovered: boolean; isFocusVisible: boolean; isDisabled: boolean }) =>
@@ -289,71 +289,6 @@ const radioCard = ({ isSelected, isHovered, isFocusVisible, isDisabled }: { isSe
     !isDisabled && (isSelected ? 'border-brand-600 bg-brand-50' : isHovered ? 'border-gray-400 bg-white' : 'border-line bg-white'),
     isFocusVisible ? 'shadow-focus' : !isDisabled && (isHovered ? 'shadow-[0_6px_16px_#181c211f]' : 'shadow-[0_2px_6px_#181c2114]'),
   )
-
-function RadioDot({ on }: { on: boolean }) {
-  return (
-    <span aria-hidden className={cx('shrink-0 mt-0.5 grid place-items-center w-4 h-4 rounded-full border', on ? 'border-brand-600' : 'border-gray-400 bg-white')}>
-      {on && <span className="w-2 h-2 rounded-full bg-brand-600" />}
-    </span>
-  )
-}
-
-function CheckMark({ on }: { on: boolean }) {
-  return (
-    <span aria-hidden className={cx('shrink-0 mt-0.5 grid place-items-center w-4 h-4 rounded-sm border text-white', on ? 'border-brand-600 bg-brand-600' : 'border-gray-400 bg-white')}>
-      {on && <Icon name="check" size={12} />}
-    </span>
-  )
-}
-
-function AtaPicker({ value, onChange, period }: { value: string[]; onChange: (ids: string[]) => void; period: DateRangeValue }) {
-  const d = useData()
-  const atas = d.users.filter((u) => ['ATA', 'ATA2'].includes(u.role))
-  const busyOf = (uid: string) =>
-    d.mapa
-      .filter((m) => m.status !== 'Closed' && m.team.includes(uid))
-      .map((m) => ({ m, clash: !!period.start && !!period.end && !!m.start && !!m.end && m.start <= period.end && m.end >= period.start }))
-  return (
-    <CheckboxGroup value={value} onChange={onChange} aria-label="Anggota Tim Audit" className="grid grid-cols-2 max-[640px]:grid-cols-1 gap-2">
-      {atas.map((u) => {
-        const busy = busyOf(u.id)
-        const clashes = busy.filter((b) => b.clash).length
-        return (
-          <AriaCheckbox key={u.id} value={u.id} className={radioCard}>
-            {({ isSelected }) => (
-              <>
-                <CheckMark on={isSelected} />
-                <span className="flex-1 flex flex-col gap-2 min-w-0">
-                  <span className="flex items-center gap-2.5 min-w-0">
-                    <Avatar name={u.name} size="sm" />
-                    <span className="flex flex-col min-w-0">
-                      <b className="text-14 leading-[20px] font-semibold text-ink truncate">{u.name}</b>
-                      <span className="text-12 leading-[18px] text-gray-700">{u.jabatan}</span>
-                    </span>
-                    <span className="ml-auto shrink-0">
-                      <Tag label={busy.length ? `${busy.length} project aktif` : 'Tersedia'} tone={!busy.length ? 'green' : clashes ? 'amber' : 'grey'} size="sm" />
-                    </span>
-                  </span>
-                  {busy.length > 0 && (
-                    <ul className="m-0 p-0 list-none flex flex-col gap-1 pt-2 border-t border-line">
-                      {busy.map(({ m, clash }) => (
-                        <li key={m.id} className="flex items-baseline justify-between gap-3 text-12 leading-[18px]">
-                          <span className="text-ink truncate">{m.name}</span>
-                          <span className={cx('shrink-0 tabular-nums', clash ? 'text-amber-600 font-medium' : 'text-gray-700')}>{formatRange(m.start, m.end)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {clashes > 0 && <span className="text-12 leading-[18px] font-medium text-amber-600">Jadwal beririsan dengan {clashes} project.</span>}
-                </span>
-              </>
-            )}
-          </AriaCheckbox>
-        )
-      })}
-    </CheckboxGroup>
-  )
-}
 
 function Choice({ value, title, text, isDisabled, children }: { value: string; title: ReactNode; text?: ReactNode; isDisabled?: boolean; children?: ReactNode }) {
   return (
@@ -370,10 +305,6 @@ function Choice({ value, title, text, isDisabled, children }: { value: string; t
       )}
     </Radio>
   )
-}
-
-function GroupLabel({ children }: { children: ReactNode }) {
-  return <Label className="text-14 leading-[20px] font-medium text-ink font-sans">{children}</Label>
 }
 
 function SummaryCard({ title, onEdit, children }: { title: string; onEdit: () => void; children: ReactNode }) {
@@ -412,6 +343,7 @@ function formFor(pat: Pat | undefined, taken: Set<string>) {
   return {
     kind: pat ? (PROJECT_KINDS.find((k) => !taken.has(k)) ?? PROJECT_KINDS[0]) : NON_PAT_KIND,
     dari: '',
+    laporan: '',
     name: '',
     tahun: pat?.periode ?? String(THIS_YEAR),
     erl: '',
@@ -450,6 +382,8 @@ export function CreateProjectDialog({
   const set = <K extends keyof ProjectForm>(key: K) => (value: ProjectForm[K]) => setF((x) => ({ ...x, [key]: value }))
   const setDasar = (key: keyof ProjectDasar) => (value: string) => setF((x) => ({ ...x, dasar: { ...x.dasar, [key]: value } }))
   const setKtas = (ktas: string[]) => setF((x) => ({ ...x, ktas, inisiator: ktas.includes(x.inisiator) ? x.inisiator : '' }))
+  const me = currentUser(d).id
+  const inisiator = f.ktas.includes(f.inisiator) ? f.inisiator : f.ktas.includes(me) ? me : (f.ktas[0] ?? '')
   const pickSource = (src: 'PAT' | 'Non-PAT', id: string) => {
     const next = src === 'PAT' ? d.pat.find((p) => p.id === id) : undefined
     setSource(src)
@@ -468,15 +402,20 @@ export function CreateProjectDialog({
   const reversed = !!f.period.start && !!f.period.end && f.period.end < f.period.start
   const same = pat ? countOf(pat, kind) : 0
   const npSeq = d.projects.filter((p) => !p.pat && p.tahun === tahun).length + 1
-  const projectName = pat
-    ? `ICoFR ${kind} ${tahun}${same ? ` ${same + 1}` : ''}`
-    : `ICoFR ${kind} ${tahun}${npSeq > 1 ? ` NP-${String(npSeq).padStart(2, '0')}` : ''}`
+  const report = pat && kind === 'DCP' ? DCP_REPORTS.find((r) => r.id === f.laporan) : undefined
+  const reportProject = (id: string) => (pat ? d.projects.find((p) => p.pat === pat.id && p.kind === 'DCP' && p.laporan === id) : undefined)
+  const projectName = report
+    ? `ICoFR DCP ${report.short} ${tahun}`
+    : pat
+      ? `ICoFR ${kind} ${tahun}${same ? ` ${same + 1}` : ''}`
+      : `ICoFR ${kind} ${tahun}${npSeq > 1 ? ` NP-${String(npSeq).padStart(2, '0')}` : ''}`
   const missingOf = (s: StepId): string[] =>
     s === 'source'
       ? source === 'PAT' && !pat ? ['PAT'] : []
       : s === 'project'
         ? [
             !kind && 'jenis project',
+            pat && kind === 'DCP' && !report && 'laporan yang diuji',
             !f.name.trim() && 'nama project',
             !pat && !Object.values(f.dasar).every((v) => v.trim()) && 'dasar penugasan',
             !f.period.start && 'tanggal mulai',
@@ -484,13 +423,12 @@ export function CreateProjectDialog({
             reversed && 'tanggal selesai sebelum tanggal mulai',
           ].filter((x): x is string => !!x)
         : s === 'team'
-          ? [!f.ma && 'MA', !f.ktas.length && 'KTA', f.ktas.length > 1 && !f.inisiator && 'KTA Inisiator'].filter((x): x is string => !!x)
+          ? [!f.ma && 'MA', !f.ktas.length && 'KTA'].filter((x): x is string => !!x)
           : []
   const missing = missingOf(step)
   const ready = steps.every((s) => !missingOf(s).length)
   const create = (close: () => void) => {
     const { dasar, period, ma, ktas, team } = f
-    const inisiator = ktas.length === 1 ? ktas[0] : f.inisiator
     let nomor = ''
     let carried: ReturnType<typeof carryFromInterim> | undefined
     store.update((x) => {
@@ -511,6 +449,7 @@ export function CreateProjectDialog({
           tahun,
           name: f.name.trim(),
           ...(kind === 'Year-End' && interim ? { dari: interim.id } : {}),
+          ...(report ? { laporan: report.id } : {}),
         }
       } else {
         const seq = x.projects.filter((p) => !p.pat && p.tahun === tahun).length + 1
@@ -683,6 +622,17 @@ export function CreateProjectDialog({
           </div>
         </RadioGroup>
       ) : null}
+      {pat && kind === 'DCP' ? (
+        <RadioGroup value={f.laporan || null} onChange={set('laporan')} className="flex flex-col gap-2">
+          <GroupLabel>Laporan yang diuji</GroupLabel>
+          <div className="grid grid-cols-2 max-[640px]:grid-cols-1 gap-2">
+            {DCP_REPORTS.map((r) => {
+              const used = reportProject(r.id)
+              return <Choice key={r.id} value={r.id} title={r.nama} text={used ? `Sudah ada project: ${used.name}` : `Penanggung jawab: ${r.pjd}`} isDisabled={!!used} />
+            })}
+          </div>
+        </RadioGroup>
+      ) : null}
       {pat && kind === 'Year-End' && interims.length > 1 ? (
         <Select
           label="Interim asal"
@@ -723,36 +673,15 @@ export function CreateProjectDialog({
   const teamStep = (
     <>
       <Part title="Penanggung jawab">
-        <FormGrid>
-          <Select label="Manajer Audit (MA)" isRequired size="md" placeholder="Pilih Manajer Audit" items={userOptions(d, ['MA']).map(([id, label]) => ({ id, label }))} value={f.ma || null} onChange={(k) => set('ma')(String(k ?? ''))} />
-          {f.ktas.length > 1 ? (
-            <Select
-              label="KTA Inisiator"
-              isRequired
-              size="md"
-              placeholder="Pilih KTA Inisiator"
-              items={f.ktas.map((id) => ({ id, label: n.user(id) }))}
-              value={f.inisiator || null}
-              onChange={(k) => set('inisiator')(String(k ?? ''))}
-            />
-          ) : (
-            <LockedValue label="KTA Inisiator" reason="Satu KTA otomatis menjadi KTA Inisiator.">
-              {f.ktas[0] ? n.user(f.ktas[0]) : '-'}
-            </LockedValue>
-          )}
-        </FormGrid>
-        <FormField label="Ketua Tim Audit (KTA)" required hint="Satu atau lebih KTA.">
-          <PeoplePicker roles={['KTA']} noun="KTA" value={f.ktas} onChange={setKtas} badge={f.ktas.length > 1 && f.inisiator ? { id: f.inisiator, label: 'Inisiator' } : undefined} />
-        </FormField>
+        <MaList value={f.ma} onChange={set('ma')} period={f.period} />
+        <KtaList value={f.ktas} inisiator={inisiator} onChange={setKtas} onInisiator={set('inisiator')} period={f.period} />
       </Part>
       <Part title="Anggota Tim Audit (ATA)">
-        <span className="-mt-1 text-12 leading-[18px] text-gray-700">
-          {f.team.length ? `${f.team.length} ATA dipilih.` : 'Opsional, bisa ditambah nanti di MAPA.'} Project aktif dan jadwalnya tampil di tiap kartu.
-        </span>
-        <AtaPicker value={f.team} onChange={set('team')} period={f.period} />
+        <AtaList value={f.team} onChange={set('team')} period={f.period} />
       </Part>
     </>
   )
+
   const days = f.period.start && f.period.end ? Math.round((Date.parse(f.period.end) - Date.parse(f.period.start)) / 864e5) + 1 : 0
   const person = (id: string, tag?: string) => (
     <span key={id} className="inline-flex items-center gap-2 min-w-0">
@@ -779,13 +708,14 @@ export function CreateProjectDialog({
         <SummaryCard title="Project" onEdit={() => setAt(steps.indexOf('project'))}>
           <SummaryRow label="Sumber">{pat ? pat.nomor : `Non-PAT (${NON_PAT_KIND})`}</SummaryRow>
           <SummaryRow label="Jenis">{kind}</SummaryRow>
+          {report ? <SummaryRow label="Laporan">{report.nama}</SummaryRow> : null}
           <SummaryRow label="Tahun buku">{tahun}</SummaryRow>
           {kind === 'Year-End' && interimOf ? <SummaryRow label="Interim asal">{interimOf.name}</SummaryRow> : null}
         </SummaryCard>
         <SummaryCard title="Team" onEdit={() => setAt(steps.indexOf('team'))}>
           <SummaryRow label="MA">{f.ma ? person(f.ma) : '-'}</SummaryRow>
           <SummaryRow label="KTA">
-            <span className="flex flex-col gap-1.5 min-w-0">{f.ktas.map((u) => person(u, f.ktas.length > 1 && u === f.inisiator ? 'Inisiator' : undefined))}</span>
+            <span className="flex flex-col gap-1.5 min-w-0">{f.ktas.map((u) => person(u, f.ktas.length > 1 && u === inisiator ? 'Inisiator' : undefined))}</span>
           </SummaryRow>
           <SummaryRow label="ATA">
             {f.team.length ? <span className="flex flex-col gap-1.5 min-w-0">{f.team.map((u) => person(u))}</span> : <span className="text-gray-500">Belum ada</span>}

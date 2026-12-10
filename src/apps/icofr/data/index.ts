@@ -1,7 +1,9 @@
 import { configureStore, store as baseStore, useData as useBaseData, type Store } from '../../../lib/store'
 import type { BaseData, Session } from '../../../lib/types'
+import { DCP_REPORTS, dcpLaporan, dcpReportOf, syncKkpa } from '../kke'
+import { fillRcmBpm } from '../rcm'
 import seedJson from './seed.json'
-import type { LingkupMapa, Pat, SeedData } from './types'
+import type { LingkupMapa, Pat, SeedData, Settings } from './types'
 
 export type Data = SeedData & { session?: Session }
 
@@ -113,12 +115,50 @@ function planningDates(data: BaseData) {
     if (m.id.startsWith('MAPA-2026-')) for (const h of (m as { history?: Array<{ at: string }> }).history ?? []) if (h.at < '2027-04') h.at = shiftYear(h.at, -1)
 }
 
+const OUT_OF_KEY_REASON = 'Bukan key control menurut Data Lini 1 & 2: tidak diuji'
+
+function everyControlIsKey(data: BaseData) {
+  const d = data as unknown as Omit<Data, 'settings'> & { settings?: Settings; seleksi?: unknown }
+  delete d.seleksi
+  for (const l of d.liniData) delete (l as { key?: string }).key
+  for (const m of d.mapa)
+    for (const c of m.controls) if (c.justifikasi === OUT_OF_KEY_REASON) c.justifikasi = 'Di luar ruang lingkup pengujian MAPA'
+  // settings is not in the seed, so data without it predates SR 500: its Approved MAPAs get working papers for every In Scope control once.
+  if (d.settings) return
+  d.settings = { kesiapanMode: 'SR500' }
+  for (const m of d.mapa) if (m.status === 'Approved') syncKkpa(d as Data, m)
+}
+
+// One DCP project per report per PAT: a project without a report, or repeating one, takes the first free report.
+// Cells of a report a working paper drops stay in kke.dcp.cells, so switching back shows them again.
+function dcpOneReport(data: BaseData) {
+  const d = data as unknown as Data
+  const taken = new Set<string>()
+  for (const p of d.projects) {
+    if (p.kind !== 'DCP') continue
+    const key = (id?: string) => `${p.pat ?? ''}|${id}`
+    if (!p.laporan || taken.has(key(p.laporan))) p.laporan = (DCP_REPORTS.find((r) => !taken.has(key(r.id))) ?? DCP_REPORTS[0]).id
+    taken.add(key(p.laporan))
+  }
+  for (const k of d.kke) {
+    if (!k.dcp) continue
+    const mapa = d.mapa.find((m) => m.id === d.kkpa.find((x) => x.id === k.kkpa)?.mapa)
+    const report = dcpReportOf(d, mapa?.id)
+    if (k.dcp.laporan.length === 1 && k.dcp.laporan[0].id === report.id) continue
+    const year = d.projects.find((p) => p.id === mapa?.project)?.tahun ?? ''
+    k.dcp.laporan = [k.dcp.laporan.find((l) => l.id === report.id) ?? dcpLaporan(report, year)]
+  }
+}
+
 function migrate(data: BaseData) {
   onePatPerYear(data)
   cyclesToSegments(data)
   tradeFinance(data)
   rcmVersions(data)
+  fillRcmBpm(data as unknown as Data)
   planningDates(data)
+  everyControlIsKey(data)
+  dcpOneReport(data)
 }
 
 configureStore({

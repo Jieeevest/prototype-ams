@@ -51,7 +51,7 @@ export function stages(d: Data, project: Project, mapa?: Mapa): Stage[] {
       value: inScope.length ? `${ready} of ${inScope.length} ready` : 'No controls yet',
       pct: pctOf(ready, inScope.length),
       state: ratioState(ready, inScope.length),
-      href: '/icofr/kesiapan',
+      href: mapa ? `/icofr/mapa/${mapa.id}?step=kesiapan` : '/icofr/projects',
     },
     {
       id: 'kkpa',

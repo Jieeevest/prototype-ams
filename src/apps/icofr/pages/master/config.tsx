@@ -306,7 +306,8 @@ function buildEntities(): Record<MdKey, Entity> {
             { k: 'rcmNomor', label: 'Nomor dokumen', kind: 'text', required: true },
             { k: 'rcmTanggal', label: 'Tanggal RCM', kind: 'date', required: true },
             { k: 'rcmVersi', label: 'Versi', kind: 'text' },
-            { k: 'rcmFile', label: 'File BPM & RCM', kind: 'text' },
+            { k: 'rcmFile', label: 'File RCM', kind: 'text' },
+            { k: 'rcmBpm', label: 'File BPM', kind: 'text' },
           ],
         },
         {

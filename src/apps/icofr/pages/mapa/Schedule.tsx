@@ -13,6 +13,7 @@ import { PeriodKpis } from '../../../../components/plan/Resources'
 import { DAY_MS, ScheduleGantt, dayNumber } from '../../../../components/plan/Gantt'
 import { useData } from '../../data'
 import type { Mapa, MapaMilestone } from '../../data/types'
+import { dcpReportOf } from '../../kke'
 import { PROTOTYPE_DATE, ktasOf, names } from '../../lookups'
 import { SMALL_SECONDARY, updateMapa, type OpenDialog } from './common'
 
@@ -20,11 +21,11 @@ const MILESTONE_COLUMNS = 'grid-cols-[minmax(120px,1fr)_minmax(260px,320px)_64px
 
 function MilestoneEditor({
   milestones,
-  dcp,
+  dcpMilestone,
   onChange,
 }: {
   milestones: MapaMilestone[]
-  dcp: boolean
+  dcpMilestone?: string
   onChange: (index: number, range: { start: string; end: string }) => void
 }) {
   const starts = milestones.map((x) => x.start).filter(Boolean).sort()
@@ -63,7 +64,7 @@ function MilestoneEditor({
             <span className="flex flex-col gap-0.5 min-w-0">
               <span className="text-14 leading-[20px] font-medium text-ink">{x.name}</span>
               {dcpOnly && (
-                <span className="text-12 leading-[18px] text-gray-700">{dcp ? 'Khusus MAPA DCP' : 'Khusus MAPA DCP, tidak wajib'}</span>
+                <span className="text-12 leading-[18px] text-gray-700">{x.name === dcpMilestone ? 'Khusus MAPA DCP' : 'Khusus MAPA DCP, tidak wajib'}</span>
               )}
             </span>
             <span className="@max-[820px]/section:col-[1/-1] @max-[820px]/section:order-3 min-w-0">
@@ -143,10 +144,10 @@ export function MapaPeriodBar({ m }: { m: Mapa }) {
 function scheduleErrors(
   items: MapaMilestone[],
   saved: MapaMilestone[],
-  ctx: { today: string; patStart?: string; patEnd?: string; dcp: boolean },
+  ctx: { today: string; patStart?: string; patEnd?: string; dcpMilestone?: string },
 ) {
   const errors: string[] = []
-  const missing = items.filter((x) => (ctx.dcp || !/DCP/.test(x.name)) && (!x.start || !x.end))
+  const missing = items.filter((x) => (x.name === ctx.dcpMilestone || !/DCP/.test(x.name)) && (!x.start || !x.end))
   if (missing.length) errors.push(`Dates are required for ${missing.map((x) => x.name).join(', ')}.`)
   const reversed = items.filter((x) => x.start && x.end && x.end < x.start)
   if (reversed.length) errors.push(`End date before start date on ${reversed.map((x) => x.name).join(', ')}.`)
@@ -180,12 +181,13 @@ export function MapaScheduleSection({ m, edit }: { m: Mapa; edit?: boolean }) {
   const setRange = (index: number, range: { start: string; end: string }) =>
     setItems((list) => list.map((x, i) => (i === index ? { ...x, ...range } : x)))
   const pat = d.pat.find((p) => p.id === m.pat)
+  const dcpMilestone = m.tipePengujian === 'DCP' ? dcpReportOf(d, m.id).milestone : undefined
   const save = () => {
     const errors = scheduleErrors(items, m.milestones, {
       today: PROTOTYPE_DATE,
       patStart: pat?.start,
       patEnd: pat?.end,
-      dcp: m.tipePengujian === 'DCP',
+      dcpMilestone,
     })
     if (errors.length) return toast({ tone: 'err', title: 'Jadwal not saved', message: errors.join(' ') })
     const changes = scheduleChanges(items, m.milestones)
@@ -209,11 +211,11 @@ export function MapaScheduleSection({ m, edit }: { m: Mapa; edit?: boolean }) {
         )
       }
     >
-      {edit ? <MilestoneEditor milestones={items} dcp={m.tipePengujian === 'DCP'} onChange={setRange} /> : <ScheduleGantt items={m.milestones} />}
+      {edit ? <MilestoneEditor milestones={items} dcpMilestone={dcpMilestone} onChange={setRange} /> : <ScheduleGantt items={m.milestones} />}
       <MutedText>
         The MAPA Start Date and End Date follow the earliest and the latest milestone, inside the PAT period{' '}
-        {pat ? `${formatDate(pat.start)} to ${formatDate(pat.end)}` : ''}. Every milestone is required; the DCP milestones only
-        for a DCP MAPA. A changed date cannot be before today ({formatDate(PROTOTYPE_DATE)}).
+        {pat ? `${formatDate(pat.start)} to ${formatDate(pat.end)}` : ''}. Every milestone is required, except a DCP milestone,
+        which only the DCP MAPA of that report needs. A changed date cannot be before today ({formatDate(PROTOTYPE_DATE)}).
       </MutedText>
     </Section>
   )

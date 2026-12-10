@@ -3,7 +3,7 @@ import { Button as AriaButton, Disclosure, DisclosurePanel, type Key } from 'rea
 import type { Kke, KkePopulasiRow, KkeSample } from '../../data/types'
 import { fail, pickColumn, SubHeading } from '../../fieldwork'
 import { KesiapanBadge } from '../../KesiapanBadge'
-import { explanationText, isBlocked, kesiapan, liniDataOf, liniDisagreement, samplesBeforeEffective, toeBlockReason } from '../../kesiapan'
+import { explanationText, isBlocked, isSr500, kesiapan, liniDataOf, liniDisagreement, samplesBeforeEffective, toeBlockReason } from '../../kesiapan'
 import { RISK_LEVELS } from '../mapa/common'
 import { Gap } from '../../../../components/review/Annotations'
 import { Button } from '../../../../components/ui/Button'
@@ -981,17 +981,22 @@ export function LiniPanel({ ctx, mapaId }: { ctx: KkeCtx; mapaId: string }) {
   const disagree = n.kind === 'ToD' ? liniDisagreement(d, mapaId, n.ctl, n.hasil) : undefined
   const noToe = n.kind === 'ToD' && n.status === 'Approved' ? toeBlockReason(n) : undefined
   const early = samplesBeforeEffective(d, n)
+  const sr500 = isSr500(d)
   const a = (ya?: string, hasil?: string) => (ya ? <StatusPill label={ya === 'Ya' ? `Ya, ${hasil || '-'}` : ya} size="sm" /> : <MutedText>Belum ada</MutedText>)
   return (
     <>
       <FieldGrid
         fields={[
-          { label: 'Klasifikasi kontrol', value: l?.klasifikasi || <MutedText>Belum ada</MutedText> },
-          { label: 'CSA Lini 1', value: a(l?.csa, l?.csaHasil) },
-          { label: 'Test of One Lini 2', value: a(l?.too, l?.tooHasil) },
-          { label: 'TOD Lini 2', value: a(l?.tod, l?.todHasil) },
-          { label: 'Gap / remediasi', value: l && l.gap !== 'Tidak ada' ? `${l.gap}, ${l.remediasi || '-'}` : 'Tidak ada gap' },
-          { label: 'Tanggal efektif', value: l?.tanggalEfektif ? formatDate(l.tanggalEfektif) : '-' },
+          ...(sr500
+            ? []
+            : [
+              { label: 'Klasifikasi kontrol', value: l?.klasifikasi || <MutedText>Belum ada</MutedText> },
+              { label: 'CSA Lini 1', value: a(l?.csa, l?.csaHasil) },
+              { label: 'Test of One Lini 2', value: a(l?.too, l?.tooHasil) },
+              { label: 'TOD Lini 2', value: a(l?.tod, l?.todHasil) },
+              { label: 'Gap / remediasi', value: l && l.gap !== 'Tidak ada' ? `${l.gap}, ${l.remediasi || '-'}` : 'Tidak ada gap' },
+              { label: 'Tanggal efektif', value: l?.tanggalEfektif ? formatDate(l.tanggalEfektif) : '-' },
+            ]),
           { label: 'Kesiapan uji', value: <KesiapanBadge info={info} ctl={n.ctl} /> },
           ...(n.kind === 'ToD'
             ? [
@@ -1025,9 +1030,11 @@ export function LiniPanel({ ctx, mapaId }: { ctx: KkeCtx; mapaId: string }) {
           Sampel {early.refs.join(', ')} diambil sebelum tanggal efektif kontrol ({formatDate(early.efektif)}). Sampel itu tidak mewakili kontrol yang berlaku.
         </Callout>
       )}
-      <MutedText>
-        Dicatat ATA di Data Lini 1 & 2 MAPA{l?.verifiedBy ? `, diverifikasi KTA ${l.verifiedAt}` : ', belum diverifikasi KTA'}.
-      </MutedText>
+      {!sr500 && (
+        <MutedText>
+          Dicatat ATA di checklist kesiapan MAPA{l?.verifiedBy ? `, diverifikasi KTA ${l.verifiedAt}` : ', belum diverifikasi KTA'}.
+        </MutedText>
+      )}
     </>
   )
 }
@@ -1296,20 +1303,9 @@ export function DcpPanel({ ctx }: { ctx: KkeCtx }) {
     : '-'
   return (
     <>
-      <SubHeading>Populasi: laporan yang diuji</SubHeading>
+      <SubHeading>Atribut kontrol pada {i.laporan.map((e) => e.nama).join(', ')}</SubHeading>
       <DataTable
-        label="Laporan DCP"
-        rowKey={(e) => e.id}
-        rows={i.laporan}
-        columns={[
-          { id: 'id', header: 'Kode', nowrap: true, cell: (e) => e.id },
-          { id: 'n', header: 'Laporan', isRowHeader: true, cell: (e) => e.nama },
-          { id: 'pjd', header: 'PJD (penanggung jawab)', cell: (e) => e.pjd },
-        ]}
-      />
-      <SubHeading>Atribut kontrol per laporan</SubHeading>
-      <DataTable
-        label="Atribut kontrol per laporan"
+        label="Atribut kontrol"
         rowKey={(e) => e.id}
         rows={a}
         empty="No control attribute yet."
@@ -1317,7 +1313,7 @@ export function DcpPanel({ ctx }: { ctx: KkeCtx }) {
           { id: 'a', header: 'Atribut', isRowHeader: true, cell: (e) => e.desc },
           ...i.laporan.map((e) => ({
             id: e.id,
-            header: e.id,
+            header: 'Hasil',
             cell: (t: Attribute) => (
               <EditSelect
                 edit={edit}

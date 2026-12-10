@@ -22,8 +22,8 @@ import { mapaOfProject, projectOfMapa, useProjectFilter } from '../../project'
 import { masterOf, type MapaDialogReq } from './common'
 import { MapaControlsSection, MapaProgramSection } from './Controls'
 import { MapaDialogs, MapaDocument } from './Dialogs'
-import { MapaFindingsSection, MapaInputsSection } from './Findings'
 import { MapaAssignmentSection, MapaInfoSection, MapaTeamSection, MapaVersionSection } from './Info'
+import { MapaLiniSection, RetestProposals } from './LiniData'
 import { MapaBudgetSection, MapaPeriodBar, MapaScheduleSection, shiftPeriod } from './Schedule'
 import { MapaRemovalsSection, MapaScopeSection } from './Scope'
 
@@ -68,6 +68,7 @@ function submitFacts(d: Data, m: Mapa) {
     inisiator: !needsInisiator(m),
     scope: m.scope,
     controls: inScope.length,
+    unassigned: inScope.filter((c) => !c.auditor).length,
     inactive: stale,
     outsideAu: m.scope.filter((id) => !auCycles.has(md.sc(id)?.bc ?? '') || (pat && !pat.scope.includes(id))),
     missingMd: md
@@ -95,15 +96,18 @@ function submitCheck(f: ReturnType<typeof submitFacts>): SubmitCheck {
   if (!f.inisiator) errors.push('Several KTAs: pick the KTA Inisiator first.')
   if (!f.scope.length) errors.push('The MAPA has no scope yet.')
   if (!f.controls) errors.push('The MAPA has no control in scope yet. Add a sub-proses in Ruang Lingkup.')
+  if (f.unassigned) errors.push(`${f.unassigned} kontrol belum ditugaskan auditor. Tugaskan di langkah Penugasan.`)
   if (f.inactive.length) errors.push(`Inactive in Master Data: ${f.inactive.join(', ')}. Remove them from the MAPA first.`)
   if (f.pendingRemovals.length) errors.push(`Scope removal still In Review: ${f.pendingRemovals.join(', ')}.`)
   const warnings: string[] = []
   if (f.outsideAu.length) warnings.push(`Not in the Audit Universe of the PAT: ${f.outsideAu.join(', ')}.`)
-  if (f.missingMd.length) warnings.push(`${f.missingMd.length} kontrol baru di Master Data belum ditarik ke MAPA. Tarik lewat Pull new controls di langkah Kontrol.`)
+  if (f.missingMd.length) warnings.push(`${f.missingMd.length} kontrol baru di Master Data belum ditarik ke MAPA. Tarik lewat Pull new controls di langkah Ruang Lingkup dan Kontrol.`)
   return { errors, warnings }
 }
 
 export const mapaChecks = (d: Data, m: Mapa) => submitCheck(submitFacts(d, m))
+
+const stepOf = (id: string | null) => (id === 'ctl' ? 'scope' : id)
 
 export function MapaDetail() {
   const { id } = useParams()
@@ -112,8 +116,8 @@ export function MapaDetail() {
   const dr = useDraft(m)
   const [dialog, setDialog] = useState<MapaDialogReq | null>(null)
   const [params] = useSearchParams()
-  const [step, setStep] = useState(params.get('step') ?? 'info')
-  const stepParam = params.get('step')
+  const stepParam = stepOf(params.get('step'))
+  const [step, setStep] = useState(stepParam ?? 'info')
   useEffect(() => {
     if (stepParam) setStep(stepParam)
   }, [stepParam])
@@ -233,60 +237,64 @@ export function MapaDetail() {
             ),
           },
           {
+            id: 'tim',
+            label: 'Tim',
+            sub: `${(m.team ?? []).length} ATA, ${ktasOf(m).length} KTA`,
+            state: mark(!facts.ma || !facts.ktas.length || !facts.inisiator || !(m.team ?? []).length),
+            content: <MapaTeamSection m={m} edit={edit} dr={dr} />,
+          },
+          {
             id: 'scope',
-            label: 'Ruang Lingkup',
+            label: 'Ruang Lingkup dan Kontrol',
             short: 'Lingkup',
-            sub: `${m.scope.length} proses, ${m.bps.length} sub-proses`,
-            state: mark(!facts.scope.length || !!facts.pendingRemovals.length || !!facts.outsideAu.length),
+            sub: `${m.scope.length} proses, ${m.controls.length} kontrol`,
+            state: mark(!facts.scope.length || !facts.controls || !!facts.pendingRemovals.length || !!facts.outsideAu.length || !!facts.inactive.length || !!facts.missingMd.length),
             content: (
-              <Parts label="Ruang Lingkup">
+              <Parts label="Ruang Lingkup dan Kontrol">
                 <MapaScopeSection m={m} edit={edit} open={open} />
                 <MapaRemovalsSection m={m} />
-                <MapaFindingsSection m={m} />
-              </Parts>
-            ),
-          },
-          {
-            id: 'ctl',
-            label: 'Kontrol',
-            sub: `${m.controls.length} kontrol`,
-            state: mark(!facts.controls || !!facts.inactive.length || !!facts.missingMd.length),
-            content: (
-              <Parts label="Kontrol">
                 <MapaControlsSection m={m} open={open} />
                 <MapaProgramSection m={m} />
-                <MapaInputsSection m={m} />
               </Parts>
             ),
           },
           {
-            id: 'tim',
-            label: 'Tim dan Penugasan',
-            short: 'Tim',
-            sub: `${(m.team ?? []).length} ATA, ${unassigned ? `${unassigned} kontrol belum ditugaskan` : 'semua kontrol ditugaskan'}`,
-            state: mark(!(m.team ?? []).length || unassigned > 0),
+            id: 'tugas',
+            label: 'Penugasan',
+            sub: unassigned ? `${unassigned} kontrol belum ditugaskan` : 'Semua kontrol ditugaskan',
+            state: mark(unassigned > 0),
+            content: <MapaAssignmentSection m={m} edit={edit} open={open} />,
+          },
+          {
+            id: 'kesiapan',
+            label: 'Kesiapan Uji',
+            short: 'Kesiapan',
+            sub: 'Checklist per kontrol',
             content: (
-              <Parts label="Tim dan Penugasan">
-                <MapaTeamSection m={m} edit={edit} open={open} />
-                <MapaAssignmentSection m={m} edit={edit} open={open} />
-              </Parts>
+              <>
+                <MapaLiniSection m={m} />
+                <RetestProposals mapaId={m.id} />
+              </>
             ),
           },
           {
             id: 'jadwal',
-            label: 'Jadwal dan Anggaran',
-            short: 'Jadwal',
-            sub: 'Milestone dan anggaran',
+            label: 'Jadwal',
+            sub: 'Milestone audit',
             state: doneIfApproved,
             content: (
               <>
                 <MapaPeriodBar m={m} />
-                <Parts label="Jadwal dan Anggaran">
-                  <MapaScheduleSection m={m} edit={edit} />
-                  <MapaBudgetSection m={m} edit={edit} open={open} />
-                </Parts>
+                <MapaScheduleSection m={m} edit={edit} />
               </>
             ),
+          },
+          {
+            id: 'anggaran',
+            label: 'Anggaran',
+            sub: 'Anggaran audit',
+            state: doneIfApproved,
+            content: <MapaBudgetSection m={m} edit={edit} open={open} />,
           },
           {
             id: 'dokumen',

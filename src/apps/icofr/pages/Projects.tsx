@@ -16,7 +16,6 @@ import { useData } from '../data'
 import type { Project } from '../data/types'
 import { elapsedPercent, ktaNames, names } from '../lookups'
 import { NON_PAT_KIND, mapaOfProject, scopingOfProject, useActiveProject } from '../project'
-import { needsSelection, seleksiOf } from '../seleksi'
 import { CreateProjectDialog } from './pat/dialogs'
 
 const KIND_ORDER = ['Interim', 'Year-End', 'DCP', NON_PAT_KIND]
@@ -33,7 +32,6 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
   const mapa = mapaOfProject(d, project.id)
   const scoping = scopingOfProject(d, project)
   const kkpa = d.kkpa.find((k) => k.mapa === mapa?.id)
-  const sel = seleksiOf(d, mapa?.id)
   const ptd = d.ptd.find((x) => x.mapa === mapa?.id)
   const lha = d.lha.find((x) => x.mapa === mapa?.id)
   const deficiencies = d.kkpt.filter((t) => !!mapa && t.mapa === mapa.id).length
@@ -44,7 +42,6 @@ function ProjectCard({ project, active }: { project: Project; active: boolean })
   const finished = ['Approved', 'Closed']
   const stages: Array<[string, StageState]> = [
     ['MAPA', stateOf(mapa?.status, finished)],
-    ...(mapa && !needsSelection(mapa) ? [] : [['Pemilihan uji', stateOf(sel?.status, finished)] as [string, StageState]]),
     [wpTotal ? `WP ${wpDone}/${wpTotal}` : 'Working paper', !wpTotal ? 'todo' : wpDone === wpTotal ? 'done' : 'current'],
     ...(project.kind === 'Year-End' ? [['PTD', stateOf(ptd?.status, finished)] as [string, StageState]] : []),
     ['LHA', stateOf(lha?.status, finished)],

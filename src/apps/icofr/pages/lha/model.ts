@@ -1,3 +1,4 @@
+import { dcpReportOf } from '../../kke'
 import { kkpeLevel, type DeficiencyLevel } from '../../ptd'
 import type { Data } from '../../data'
 import type { Ap, Kkpa, Kke, Kkpe, Kkpt, Lha, Mapa } from '../../data/types'
@@ -294,7 +295,7 @@ export function newLha(d: Data, mapa: Mapa, tipe: string, id: string, code: stri
     tahap: 'Draft',
     nomor: `LHA/${year}/ICOFR/${mapa.nomor.split('/').pop()}-${code}`,
     sections: {
-      ruangLingkup: `Pengujian ${tipe === 'DCP' ? 'disclosure control and procedure' : 'efektivitas rancangan dan operasi'} periode ${tipe} ${year} atas ${ctls.length} pengendalian.\nProses bisnis: ${bps.join('; ') || '-'}.\nPengendalian: ${ctls.join(', ') || '-'}.`,
+      ruangLingkup: `Pengujian ${tipe === 'DCP' ? `disclosure control and procedure untuk ${dcpReportOf(d, mapa.id).nama}` : `efektivitas rancangan dan operasi periode ${tipe}`} ${year} atas ${ctls.length} pengendalian.\nProses bisnis: ${bps.join('; ') || '-'}.\nPengendalian: ${ctls.join(', ') || '-'}.`,
       pendekatan:
         tipe === 'DCP'
           ? 'Penelusuran angka pengungkapan ke laporan sumber dan reviu checklist pengungkapan sesuai SOP Modul 4 Bagian 6.'

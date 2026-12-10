@@ -39,6 +39,7 @@ export interface BusinessCycle {
   rcmTanggal?: string
   rcmVersi?: string
   rcmFile?: string
+  rcmBpm?: string
 }
 
 export interface SubCycle {
@@ -166,6 +167,8 @@ export interface RcmVersion {
   nomor: string
   tanggal: string
   file: string
+  bpm?: string
+  rejected?: number
   status: RcmStatus
   by: string
   at: string
@@ -481,6 +484,7 @@ export interface Project {
   dari?: string
   dasar?: ProjectDasar
   scoping?: string
+  laporan?: string
 }
 
 export interface MapaControlPlan {
@@ -696,7 +700,6 @@ export interface Kkpa {
 
 export interface LiniData {
   klasifikasi: string
-  key: string
   siklusBaru: string
   csa: string
   csaHasil: string
@@ -1402,18 +1405,8 @@ export interface ExitMeeting {
   history: HistoryEntry[]
 }
 
-export interface Seleksi {
-  id: string
-  nomor: string
-  mapa: string
-  project: string
-  acakPct: number
-  rotasiTahun: number
-  pilih?: Record<string, { uji: string; alasan: string }>
-  approved: string[]
-  status: string
-  step: number
-  history: HistoryEntry[]
+export interface Settings {
+  kesiapanMode: 'SR500' | 'Checklist'
 }
 
 export interface LiniUpload {
@@ -1475,7 +1468,7 @@ export interface SeedData {
   lov: Lov
   letters: Letter[]
   exitMeetings: ExitMeeting[]
-  seleksi: Seleksi[]
+  settings: Settings
   liniUploads: LiniUpload[]
   rcmVersions: RcmVersion[]
 }

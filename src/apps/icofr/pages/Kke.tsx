@@ -4,13 +4,13 @@ import { useNavigate, useParams } from 'react-router'
 import { useData } from '../data'
 import type { Kke } from '../data/types'
 import { fail, keyLabel, lockNote, SubHeading } from '../fieldwork'
-import { controlOf, isEffective, isTester, TESTER_ONLY, workingPaperOf } from '../kke'
+import { controlOf, dcpReportOf, isEffective, isTester, TESTER_ONLY, workingPaperOf } from '../kke'
 import { isBlocked, kesiapan, liniDisagreement, todGateMessage, toeBlockReason } from '../kesiapan'
 import { controlLineage, names } from '../lookups'
 import { Gap, ProposalNote } from '../../../components/review/Annotations'
 import { Button } from '../../../components/ui/Button'
 import { DetailPage, DocLink, LinkList, MutedText, NotFound } from '../../../components/ui/Detail'
-import { FactList, FlowSteps } from '../../../components/ui/Doc'
+import { FactList } from '../../../components/ui/Doc'
 import { EditDateRange, EditSelect, EditText, SaveDraftButton } from '../../../components/ui/Editable'
 import { FieldGrid } from '../../../components/ui/FieldGrid'
 import { Icon } from '../../../components/ui/Icon'
@@ -256,7 +256,6 @@ export function KkeDetail() {
       ? '1 sampai 2 (pengujian remediasi)'
       : isAutomated(f) ? `${Math.max(1, r.skenario?.length ?? 0)} (1 per skenario)` : '1'
     const a = [
-      { label: 'Jumlah Populasi', value: S('populasi', 'Jumlah Populasi', { type: 'number' }) },
       {
         label: 'Jumlah Sampel',
         value: (
@@ -270,7 +269,6 @@ export function KkeDetail() {
         ),
       },
       { label: 'Uraian Pengambilan Populasi', value: S('uraianPopulasi', 'Uraian Pengambilan Populasi', { rows: 2 }) },
-      { label: 'Penyesuaian Jumlah Sampel', value: S('adjust', 'Penyesuaian Jumlah Sampel', { type: 'number' }) },
       {
         label: 'Periode Populasi',
         value: (
@@ -285,10 +283,6 @@ export function KkeDetail() {
             }}
           />
         ),
-      },
-      {
-        label: 'Uraian Penyesuaian Jumlah Sampel',
-        value: S('adjustJust', 'Uraian Penyesuaian Jumlah Sampel', { rows: 2 }),
       },
       { label: 'Periode Sampel (opsional)', value: S('periodeSampel', 'Periode Sampel', { type: 'date' }) },
       { label: 'Teknik Pengujian', full: true, value: C('teknik', 'Teknik Pengujian', g.testTech, 'Inspeksi') },
@@ -603,21 +597,6 @@ export function KkeDetail() {
         value: S('uraianTambah', 'Uraian Kebutuhan Penambahan Sampel', { rows: 2 }),
       },
     ]
-    const u = (
-      <div className="flex flex-col gap-4 font-sans">
-        {le}
-        <InfoGroup label="Populasi dan sampel">
-          <FlowSteps
-            steps={[
-              { label: 'Populasi', value: String(r.populasi ?? '-') },
-              { label: `Sampel (${String(r.teknikSampling || 'teknik belum dipilih')})`, value: e.rencana },
-              { label: 'Diuji', value: n.sampel },
-              { label: 'Bermasalah', value: n.bermasalah, tone: n.bermasalah ? 'bad' : 'ok' },
-            ]}
-          />
-        </InfoGroup>
-      </div>
-    )
     const d = [
       { label: 'Jumlah Populasi', value: S('populasi', 'Jumlah Populasi', { type: 'number' }) },
       {
@@ -728,24 +707,35 @@ export function KkeDetail() {
       r.hasil === 'Belum Diuji' && 'Kesimpulan ToE',
       r.hasil === 'Tidak Efektif' && !v.length && 'Matriks Defisiensi',
     ].filter(Boolean) as string[]
-    if (r.dcp)
+    if (r.dcp) {
+      const lap = r.dcp.laporan[0]
+      const dcpFields = [s[0], { label: 'Laporan yang diuji', value: lap.nama }, ...s.slice(1).filter((x) => !/Populasi|Sampel/.test(x.label))]
+      const dcpView = (
+        <div className="flex flex-col gap-4 font-sans">
+          {le}
+          <InfoGroup label="Laporan yang diuji">
+            <FactList items={[{ label: 'Laporan', value: lap.nama }, { label: 'Penanggung jawab', value: lap.pjd }]} />
+          </InfoGroup>
+        </div>
+      )
       return [
         {
           id: 'prep',
           label: 'Persiapan',
           sub: r.ctl,
-          content: <Section title="Kontrol yang diuji">{p ? <FieldGrid fields={s} /> : u}</Section>,
+          content: <Section title="Kontrol yang diuji">{p ? <FieldGrid fields={dcpFields} /> : dcpView}</Section>,
         },
         {
           id: 'dcp',
           label: 'Kertas Kerja DCP',
           short: 'DCP',
-          sub: `${(r.dcp.laporan ?? []).length} laporan`,
+          sub: dcpReportOf(t, t.kkpa.find((e) => e.id === r.kkpa)?.mapa).short,
           content: <Section title="Pengujian Disclosure Control and Procedure"><DcpPanel ctx={w} /></Section>,
         },
         conclusion(conclMiss, <StatusPill label={r.hasil ?? 'Belum Diuji'} />),
         te,
       ]
+    }
     const prepMiss = [
       !r.divisiPelaksana && 'Divisi pelaksana kontrol',
       !r.namaPelaksana && 'Nama pelaksana kontrol',

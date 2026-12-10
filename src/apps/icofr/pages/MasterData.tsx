@@ -7,9 +7,11 @@ import { FieldGrid } from '../../../components/ui/FieldGrid'
 import { Callout, Section } from '../../../components/ui/Panels'
 import { Select } from '../../../components/ui/Select'
 import { StatusPill } from '../../../components/ui/StatusPill'
+import { toast } from '../../../components/ui/Toast'
 import { formatDate } from '../../../lib/format'
-import { roleOf } from '../../../lib/store'
-import type { Data } from '../data'
+import { currentRole, roleOf } from '../../../lib/store'
+import { store, useData, type Data } from '../data'
+import { KESIAPAN_MODES, type KesiapanMode } from '../kesiapan'
 import { keyLabel } from '../fieldwork'
 import type { Control } from '../data/types'
 import { ITGC_SEGMEN, jenisOf } from '../lookups'
@@ -469,25 +471,64 @@ function masterLists(e: Data): Record<MdKey, ListSpec> {
 }
 
 
+function KesiapanModeSetting() {
+  const d = useData()
+  const mode = KESIAPAN_MODES.find((m) => m.id === d.settings.kesiapanMode) ?? KESIAPAN_MODES[0]
+  const change = (id: KesiapanMode) => {
+    if (currentRole(d) !== 'ADM') return toast({ tone: 'err', message: 'Only the Admin BRISMA changes the readiness mode. Switch role in the top bar.' })
+    store.update((x) => {
+      x.settings.kesiapanMode = id
+    })
+    toast({ tone: 'ok', message: `Kesiapan uji now follows ${KESIAPAN_MODES.find((m) => m.id === id)?.label}.` })
+  }
+  return (
+    <Section
+      title="Mode kesiapan uji"
+      actions={
+        <Gap
+          ids="SR500-KEY"
+          note="Design decision: SR 500 Danantara requires every key control to be tested, and the RCM lists key controls only, so SR 500 is the default mode. The checklist mode keeps the MAPA 3.5 guide decision table."
+        />
+      }
+    >
+      <div className="max-w-80">
+        <Select
+          label="Kesiapan uji mengikuti"
+          size="md"
+          items={KESIAPAN_MODES.map((m) => ({ id: m.id, label: m.label }))}
+          value={mode.id}
+          onChange={(v) => change(String(v) as KesiapanMode)}
+          description={mode.description}
+        />
+      </div>
+    </Section>
+  )
+}
+
 export function MasterData() {
   return (
-    <MasterListPage
-      order={MD_ORDER}
-      lists={masterLists}
-      notes={NOTES}
-      tabGaps={TAB_GAPS}
-      sourceLabel={(e) => SOURCE_LABELS[e] ?? e}
-      headGap={<Gap
-        ids="BRD-MD-1"
-        note="BRI must confirm whether BRISMA maintains master data or only reads it from IRMS and HR. The forms, Lookup mappings, deactivation and approval here follow the BRD; the sync button simulates the read-only option."
-      />}
-      extraTab={{
-        id: LIBRARY_TAB,
-        label: 'Library ICoFR',
-        sub: 'Library ICoFR: Segmen, Proses, Sub-proses (RCM) dengan lineage BPA dari IRMS, dan Process Summary per segmen',
-        render: (e: Data) => <LibraryTab d={e} />,
-      }}
-    />
+    <>
+      <MasterListPage
+        order={MD_ORDER}
+        lists={masterLists}
+        notes={NOTES}
+        tabGaps={TAB_GAPS}
+        sourceLabel={(e) => SOURCE_LABELS[e] ?? e}
+        headGap={<Gap
+          ids="BRD-MD-1"
+          note="BRI must confirm whether BRISMA maintains master data or only reads it from IRMS and HR. The forms, Lookup mappings, deactivation and approval here follow the BRD; the sync button simulates the read-only option."
+        />}
+        extraTab={{
+          id: LIBRARY_TAB,
+          label: 'Library ICoFR',
+          sub: 'Library ICoFR: Segmen, Proses, Sub-proses (RCM) dengan lineage BPA dari IRMS, dan Process Summary per segmen',
+          render: (e: Data) => <LibraryTab d={e} />,
+        }}
+      />
+      <div className="pt-6">
+        <KesiapanModeSetting />
+      </div>
+    </>
   )
 }
 

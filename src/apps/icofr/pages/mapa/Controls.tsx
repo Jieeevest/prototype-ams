@@ -14,12 +14,12 @@ import { Pager } from '../../../../components/list/parts'
 import { StatusPill } from '../../../../components/ui/StatusPill'
 import { toast } from '../../../../components/ui/Toast'
 import { cx } from '../../../../lib/cx'
-import { currentRole, currentUser } from '../../../../lib/store'
+import { currentRole } from '../../../../lib/store'
 import { pushHistory } from '../../../../lib/workflow'
 import { useData } from '../../data'
 import type { Mapa } from '../../data/types'
 import { KesiapanBadge } from '../../KesiapanBadge'
-import { kesiapan, liniDataOf } from '../../kesiapan'
+import { kesiapan } from '../../kesiapan'
 import { controlLineage, isKeyControl, names } from '../../lookups'
 import { ListSearch, SMALL_SECONDARY, masterOf, matches, newMasterControls, pullControls, riskLevel, sampleSize, startAddendum, updateMapa, type OpenDialog } from './common'
 
@@ -102,7 +102,6 @@ const controlSortValue = (e: ControlRow, key: string) =>
 function ControlScope({
   rows,
   actions,
-  onEdit,
   bulk,
   notice,
   children,
@@ -110,7 +109,6 @@ function ControlScope({
   notice?: ReactNode
   rows: ControlRow[]
   actions?: ReactNode
-  onEdit?: (index: number) => void
   bulk?: (ids: string[]) => ReactNode
   children?: ReactNode
 }) {
@@ -149,7 +147,7 @@ function ControlScope({
         {notice}
         {!rows.length && (
           <p className="m-0 text-14 leading-[20px] text-gray-700">
-            Belum ada kontrol. Kontrol ditarik otomatis dari Master Data saat sub-proses ditambahkan di langkah Ruang Lingkup.
+            Belum ada kontrol. Kontrol ditarik otomatis dari Master Data saat sub-proses ditambahkan di bagian Ruang Lingkup.
           </p>
         )}
         {rows.length > 0 && (
@@ -209,7 +207,6 @@ function ControlScope({
             <p className="m-0 py-6 px-4 text-center text-14 leading-[20px] text-gray-700">No control matches "{q.trim()}".</p>
           )}
           {page.map((e) => {
-            const index = rows.indexOf(e)
             const expanded = openId === e.id
             return (
               <div key={e.id} className="border-t first:border-t-0 border-t-line">
@@ -275,11 +272,6 @@ function ControlScope({
                     </dl>
                     <span className="flex flex-col items-end gap-2">
                       {e.href && <DocLink href={e.href}>Lihat MD Kontrol</DocLink>}
-                      {onEdit && (
-                        <Button size="sm" variant="secondary" onPress={() => onEdit(index)}>
-                          Ubah
-                        </Button>
-                      )}
                     </span>
                   </div>
                 )}
@@ -299,8 +291,9 @@ function ControlScope({
 
 const RISK_TONE = { Tinggi: 'red', Sedang: 'amber', Rendah: 'green' } as const
 
-const PROGRAM_GRID =
-  'grid grid-cols-[20px_minmax(160px,_1.1fr)_minmax(200px,_2fr)_96px_64px_minmax(110px,_.8fr)] items-center gap-4 w-full py-3 px-4 [box-sizing:border-box]'
+const PROGRAM_GRID = 'grid items-center gap-4 w-full py-3 px-4 [box-sizing:border-box]'
+const PROGRAM_COLS = 'grid-cols-[20px_minmax(160px,_1.1fr)_minmax(200px,_2fr)_96px_64px_minmax(110px,_.8fr)]'
+const PROGRAM_COLS_DCP = 'grid-cols-[20px_minmax(160px,_1.1fr)_minmax(200px,_2fr)_96px_minmax(110px,_.8fr)]'
 
 export function MapaProgramSection({ m }: { m: Mapa }) {
   const d = useData()
@@ -317,6 +310,8 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
     cycles.set(bcId, cycle)
   })
   const inScope = m.controls.filter((c) => c.scope === 'In Scope')
+  const dcp = m.tipePengujian === 'DCP'
+  const cols = dcp ? PROGRAM_COLS_DCP : PROGRAM_COLS
   return (
     <Section title="Program Audit">
       <div
@@ -353,6 +348,7 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
             aria-hidden
             className={cx(
               PROGRAM_GRID,
+              cols,
               'py-2 bg-gray-25 text-12 leading-[18px] font-medium text-gray-700 border-b border-b-line',
             )}
           >
@@ -360,7 +356,7 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
             <span>Kontrol</span>
             <span>Risiko ICoFR</span>
             <span>Tingkat</span>
-            <span className="text-end">Sampel</span>
+            {!dcp && <span className="text-end">Sampel</span>}
             <span>Metode</span>
           </div>
           {inScope.map((c) => {
@@ -380,6 +376,7 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
                       className={({ isHovered, isFocusVisible }) =>
                         cx(
                           PROGRAM_GRID,
+                          cols,
                           'border-0 font-sans text-14 leading-[20px] text-ink text-start cursor-pointer outline-none',
                           isHovered ? 'bg-canvas' : 'bg-transparent',
                           isFocusVisible && 'shadow-focus',
@@ -406,7 +403,7 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
                       <span>
                         <StatusPill label={level} tone={RISK_TONE[level as keyof typeof RISK_TONE]} size="sm" />
                       </span>
-                      <span className="text-end tabular-nums font-semibold">{sample}</span>
+                      {!dcp && <span className="text-end tabular-nums font-semibold">{sample}</span>}
                       <span className="text-12 leading-[18px] text-ink">{c.metode ?? '-'}</span>
                     </AriaButton>
                     <DisclosurePanel>
@@ -416,9 +413,9 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
                           fields={[
                             { label: 'Risiko ICoFR', value: risk?.desc ?? '-', full: true },
                             { label: 'Unit Kerja Audit', value: c.unit ?? '-' },
-                            { label: 'Populasi', value: c.plan?.populasi || '-' },
+                            ...(dcp ? [] : [{ label: 'Populasi', value: c.plan?.populasi || '-' }]),
                             { label: 'Frekuensi', value: ctl?.frequency ?? '-' },
-                            { label: 'Kriteria Pemilihan Sampel', value: c.plan?.kriteria || '-' },
+                            ...(dcp ? [] : [{ label: 'Kriteria Pemilihan Sampel', value: c.plan?.kriteria || '-' }]),
                             { label: 'Dokumen', value: c.plan?.dokumen || '-' },
                             { label: 'Atribut', value: attributes || '-' },
                             { label: 'Aplikasi', value: apps || '-', full: true },
@@ -433,9 +430,11 @@ export function MapaProgramSection({ m }: { m: Mapa }) {
           })}
         </div>
       )}
-      <MutedText>
-        Jumlah Sampel defaults to the SOP table by frequency and risk; the KTA adjusts the plan per control under Ubah.
-      </MutedText>
+      {!dcp && (
+        <MutedText>
+          Jumlah sampel mengikuti tabel SOP berdasarkan frekuensi dan risiko.
+        </MutedText>
+      )}
     </Section>
   )
 }
@@ -445,7 +444,6 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
   const nm = names(d)
   const md = masterOf(d)
   const role = currentRole(d)
-  const userId = currentUser(d).id
   const canManage = ['KTA', 'HOA'].includes(role) && m.status !== 'In Review'
   const [uploading, setUploading] = useState(false)
   const fresh = newMasterControls(d, m)
@@ -490,8 +488,6 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
       key: isKeyControl(ctl?.key),
     }
   })
-  const canEditRow = (i: number) =>
-    canManage || (!!m.controls[i].auditor && m.controls[i].auditor === userId && m.status !== 'In Review')
   return (
     <ControlScope
       rows={rows}
@@ -508,14 +504,6 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
             </span>
           </Callout>
         )
-      }
-      onEdit={
-        open && (canManage || m.controls.some((c) => c.auditor === userId))
-          ? (i) =>
-              canEditRow(i)
-                ? open({ k: 'ctlEdit', i })
-                : toast({ tone: 'err', message: 'Only the assigned auditor changes Metode Pengujian on this control.' })
-          : undefined
       }
       bulk={
         canManage && open
@@ -534,7 +522,7 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
           <>
             <Gap
               ids={['WP-2']}
-              note="Kesiapan uji follows the MAPA 3.5 guide decision table; BRI to confirm it."
+              note="Kesiapan uji follows SR 500 by default; the MAPA 3.5 guide decision table is the optional checklist mode. BRI to confirm it."
             />
             <Gap
               ids={['WP-2']}
@@ -571,14 +559,13 @@ export function MapaControlsSection({ m, open }: { m: Mapa; open?: OpenDialog })
                 { id: 'id', header: 'Kode Kontrol', nowrap: true, cell: (c) => c.id },
                 { id: 'name', header: 'Nama', isRowHeader: true, cell: (c) => c.name },
                 { id: 'key', header: 'Key', cell: (c) => c.key },
-                { id: 'scope', header: 'In/Out Scope', cell: (c) => (liniDataOf(d, m.id, c.id)?.key === 'Tidak' ? 'Out Scope' : 'In Scope') },
               ]}
             />
           )}
         />
       )}
       <MutedText>
-        KTA assigns the auditor; the assigned auditor changes Metode Pengujian; Lini 1 and Lini 2 data are uploaded and verified in Kesiapan Uji. A change to an Approved MAPA opens the next version.
+        KTA assigns the auditor; the assigned auditor changes Metode Pengujian; the checklist kesiapan is filled and verified in the Kesiapan Uji step. A change to an Approved MAPA opens the next version.
       </MutedText>
     </ControlScope>
   )

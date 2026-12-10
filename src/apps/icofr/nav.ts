@@ -29,7 +29,6 @@ export const navFor = (projectKind?: string, picker?: ReactNode, badges: Record<
         picker,
         children: [
           { href: '/icofr/mapa', label: 'MAPA', full: 'Memorandum Analisis Perencanaan Audit', icon: 'nv-memo', meaning: 'Planning memo' },
-          { href: '/icofr/kesiapan', label: 'Kesiapan Uji', full: 'Cek Kesiapan Pengujian Kontrol', icon: 'nv-gauge', meaning: 'Test readiness' },
           { href: '/icofr/kkpa', label: 'KKPA', full: 'Kertas Kerja Pelaksanaan Audit', icon: 'nv-test', meaning: 'Control testing' },
           { href: '/icofr/kkpt', label: 'Matriks Defisiensi', full: 'Matriks Defisiensi dan RPM', icon: 'nv-finding', meaning: 'Deficiency matrix and RPM' },
           ...(!projectKind || projectKind === 'Year-End'

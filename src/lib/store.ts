@@ -29,7 +29,7 @@ function configured() {
   return settings
 }
 
-function merge(saved: Record<string, unknown>): BaseData {
+function merge(saved: object): BaseData {
   const { seed, config, migrate } = configured()
   const source = seed as unknown as Record<string, unknown>
   const out: Record<string, unknown> = { ...saved }
@@ -52,7 +52,7 @@ function load(): BaseData {
   } catch {
     // Unreadable storage falls back to the sample data.
   }
-  return clone(seed)
+  return merge(clone(seed))
 }
 
 const read = () => (state ??= load())
@@ -154,7 +154,7 @@ export const store: Store = {
     commit({ ...d, session: { ...d.session, role } })
   },
   reset() {
-    commit(clone(configured().seed))
+    commit(merge(clone(configured().seed)))
   },
 }
 

@@ -1,20 +1,30 @@
 import type { Tone } from '../../lib/tones'
 import type { Data } from './data'
-import type { Kke, LiniData } from './data/types'
+import type { Kke, LiniData, Mapa } from './data/types'
 
-export type KesiapanStatus = 'Siap TOD' | 'Siap TOE' | 'Ditunda' | 'Tidak diuji' | 'Kuantifikasi'
+export type KesiapanStatus = 'Siap TOD' | 'Siap TOE' | 'Ditunda' | 'Kuantifikasi'
 
-export const KESIAPAN_STATUSES: KesiapanStatus[] = ['Siap TOD', 'Siap TOE', 'Ditunda', 'Tidak diuji', 'Kuantifikasi']
+export const KESIAPAN_STATUSES: KesiapanStatus[] = ['Siap TOD', 'Siap TOE', 'Ditunda', 'Kuantifikasi']
+
+export type KesiapanMode = 'SR500' | 'Checklist'
+
+export const KESIAPAN_MODES: Array<{ id: KesiapanMode; label: string; description: string }> = [
+  { id: 'SR500', label: 'SR 500', description: 'Setiap key control diuji. Kontrol siap ToD sampai ToD-nya ada; checklist kesiapan tidak menentukan kesiapan.' },
+  { id: 'Checklist', label: 'Checklist kesiapan', description: 'Kesiapan mengikuti checklist kesiapan: klasifikasi, CSA, TOO, TOD Lini 2, gap dan remediasi.' },
+]
+
+export const isSr500 = (d: Data) => d.settings.kesiapanMode !== 'Checklist'
+
+export const inScopeOf = (m: Mapa) => m.controls.filter((c) => (c.scope ?? 'In Scope') === 'In Scope').map((c) => c.ctl)
 
 export const KESIAPAN_TONE: Record<KesiapanStatus, Tone> = {
   'Siap TOD': 'blue',
   'Siap TOE': 'green',
   Ditunda: 'amber',
-  'Tidak diuji': 'grey',
   Kuantifikasi: 'orange',
 }
 
-export const BLOCKED_STATUSES: KesiapanStatus[] = ['Ditunda', 'Tidak diuji', 'Kuantifikasi']
+export const BLOCKED_STATUSES: KesiapanStatus[] = ['Ditunda', 'Kuantifikasi']
 
 export const KLASIFIKASI = ['Baru', 'Berubah', 'Tidak Berubah', 'Remediasi']
 export const YES_NO = ['Ya', 'Tidak']
@@ -40,7 +50,6 @@ export const blankLini = (mapa: string, ctl: string): LiniData => ({
   mapa,
   ctl,
   klasifikasi: '',
-  key: '',
   siklusBaru: '',
   csa: '',
   csaHasil: '',
@@ -81,10 +90,9 @@ const dash = (v?: string) => v || '-'
 const test = (done: string, hasil: string) => (done === 'Ya' ? `Ya, ${dash(hasil)}` : dash(done))
 
 function position(l: LiniData | undefined, tod: Kke | undefined): KesiapanInfo['position'] {
-  if (!l) return [{ label: 'Data Lini 1 & 2', value: 'belum diinput' }]
+  if (!l) return [{ label: 'Checklist kesiapan', value: 'belum diinput' }]
   return [
     { label: 'Klasifikasi', value: dash(l.klasifikasi) },
-    { label: 'Key control', value: dash(l.key) },
     { label: 'Siklus baru', value: dash(l.siklusBaru) },
     { label: 'CSA Lini 1', value: test(l.csa, l.csaHasil) },
     { label: 'TOO Lini 2', value: test(l.too, l.tooHasil) },
@@ -96,23 +104,42 @@ function position(l: LiniData | undefined, tod: Kke | undefined): KesiapanInfo['
   ]
 }
 
+function afterTod(tod: Kke | undefined): Omit<KesiapanInfo, 'position' | 'href'> | undefined {
+  if (tod?.status !== 'Approved') return undefined
+  if (isEffective(tod.hasil))
+    return {
+      status: 'Siap TOE',
+      rule: `ToD ${tod.id} sudah Approved dan efektif.`,
+      missing: [],
+      next: 'Kerjakan subform ToE di working paper yang sama (terbuka otomatis).',
+    }
+  return {
+    status: 'Kuantifikasi',
+    rule: `ToD ${tod.id} Approved dengan hasil ${tod.hasil}. ToE hanya dilakukan atas ToD yang efektif.`,
+    missing: [],
+    next: 'Buat Matriks Defisiensi dan kuantifikasi defisiensi desain. ToE tidak dilakukan.',
+  }
+}
+
+function decideSr500(tod: Kke | undefined): Omit<KesiapanInfo, 'position' | 'href'> {
+  return (
+    afterTod(tod) ?? {
+      status: 'Siap TOD',
+      rule: 'SR 500: setiap key control diuji, jadi kontrol siap ToD.',
+      missing: [],
+      next: 'Kerjakan subform ToD; ToE terbuka bila ToD efektif.',
+    }
+  )
+}
+
 function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInfo, 'position' | 'href'> {
   const wait = (rule: string, missing: string[], next: string) => ({ status: 'Ditunda' as const, rule, missing, next })
   if (!l)
     return wait(
-      'Data Lini 1 & 2 untuk kontrol ini belum ada, sehingga kesiapan uji tidak bisa dinilai.',
-      ['Seluruh data Lini 1 & 2'],
-      'ATA menginput data Lini 1 & 2 di Kesiapan Uji, KTA memverifikasi.',
+      'Checklist kesiapan untuk kontrol ini belum ada, sehingga kesiapan uji tidak bisa dinilai.',
+      ['Seluruh checklist kesiapan'],
+      'ATA mengisi checklist kesiapan di MAPA, KTA memverifikasi.',
     )
-  if (l.key !== 'Ya' && l.key !== 'Tidak')
-    return wait('Key control belum ditetapkan.', ['Key control (Ya/Tidak)'], 'ATA mengisi Key control di Data Lini 1 & 2.')
-  if (l.key === 'Tidak')
-    return {
-      status: 'Tidak diuji',
-      rule: 'Kontrol bukan key control, sehingga tidak diuji oleh Lini 3.',
-      missing: [],
-      next: 'Tidak ada pengujian. Ubah Key control bila penetapannya keliru.',
-    }
   const remediated = l.remediasi === 'Completed' || l.remediasi === 'Done'
   if (hasGap(l) && !remediated)
     return {
@@ -121,21 +148,8 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
       missing: ['Status remediasi Completed atau Done'],
       next: 'Kuantifikasi defisiensi (PTD). Uji kembali setelah remediasi selesai.',
     }
-  if (tod?.status === 'Approved') {
-    if (isEffective(tod.hasil))
-      return {
-        status: 'Siap TOE',
-        rule: `ToD ${tod.id} sudah Approved dan efektif.`,
-        missing: [],
-        next: 'Kerjakan subform ToE di working paper yang sama (terbuka otomatis).',
-      }
-    return {
-      status: 'Kuantifikasi',
-      rule: `ToD ${tod.id} Approved dengan hasil ${tod.hasil}. ToE hanya dilakukan atas ToD yang efektif.`,
-      missing: [],
-      next: 'Buat Matriks Defisiensi dan kuantifikasi defisiensi desain. ToE tidak dilakukan.',
-    }
-  }
+  const after = afterTod(tod)
+  if (after) return after
   if (hasGap(l) || l.klasifikasi === 'Remediasi') {
     const missing = [
       l.remediasi !== 'Completed' && 'Status remediasi Completed',
@@ -202,17 +216,15 @@ function decide(l: LiniData | undefined, tod: Kke | undefined): Omit<KesiapanInf
           'Lini 1 melakukan CSA; ATA memperbarui data, KTA memverifikasi.',
         )
   }
-  return wait('Klasifikasi kontrol belum diisi.', ['Klasifikasi'], 'ATA mengisi klasifikasi di Data Lini 1 & 2.')
+  return wait('Klasifikasi kontrol belum diisi.', ['Klasifikasi'], 'ATA mengisi klasifikasi di checklist kesiapan.')
 }
 
 export function kesiapan(d: Data, mapaId: string, ctl: string): KesiapanInfo {
-  const l = liniDataOf(d, mapaId, ctl)
   const tod = todOf(d, mapaId, ctl)
-  return {
-    ...decide(l, tod),
-    position: position(l, tod),
-    href: '/icofr/kesiapan',
-  }
+  const href = `/icofr/mapa/${mapaId}?step=kesiapan`
+  if (isSr500(d)) return { ...decideSr500(tod), position: [{ label: 'ToD Lini 3', value: tod ? `${tod.id}, ${tod.status}, ${tod.hasil}` : 'belum ada' }], href }
+  const l = liniDataOf(d, mapaId, ctl)
+  return { ...decide(l, tod), position: position(l, tod), href }
 }
 
 export const isBlocked = (k: KesiapanInfo) => BLOCKED_STATUSES.includes(k.status)
@@ -233,7 +245,7 @@ export function todGateMessage(d: Data, mapaId: string, ctl: string) {
 }
 
 export function liniDisagreement(d: Data, mapaId: string, ctl: string, hasil?: string) {
-  const l = liniDataOf(d, mapaId, ctl)
+  const l = isSr500(d) ? undefined : liniDataOf(d, mapaId, ctl)
   if (!l || !HASIL.includes(hasil ?? '')) return undefined
   const lini2 = l.too === 'Ya' && HASIL.includes(l.tooHasil) ? { test: 'TOO', hasil: l.tooHasil } : l.tod === 'Ya' && HASIL.includes(l.todHasil) ? { test: 'TOD', hasil: l.todHasil } : undefined
   return lini2 && lini2.hasil !== hasil ? lini2 : undefined
@@ -255,7 +267,7 @@ export function retestProposals(d: Data, mapaId: string) {
 
 export function samplesBeforeEffective(d: Data, kke: Kke) {
   const mapaId = d.kkpa.find((k) => k.id === kke.kkpa)?.mapa
-  const efektif = mapaId ? liniDataOf(d, mapaId, kke.ctl)?.tanggalEfektif : ''
+  const efektif = mapaId && !isSr500(d) ? liniDataOf(d, mapaId, kke.ctl)?.tanggalEfektif : ''
   if (!efektif) return { efektif: '', refs: [] as string[] }
   return {
     efektif,

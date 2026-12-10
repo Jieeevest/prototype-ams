@@ -101,7 +101,7 @@ export function MapaScopeSection({ m, edit, open }: { m: Mapa; edit?: boolean; o
       {cycles.length > 0 && (
         <div className="flex flex-col gap-2 min-w-0">
           <h3 className="m-0 font-sans text-14 leading-[20px] font-semibold text-ink">RCM per segmen</h3>
-          <MapaRcmTable m={m} segs={cycles} canEdit={canChange && (!!edit || m.status === 'Approved')} />
+          <MapaRcmTable m={m} segs={cycles} canEdit={role === 'KTA' && (!!edit || m.status === 'Approved')} />
         </div>
       )}
       {uploading && (

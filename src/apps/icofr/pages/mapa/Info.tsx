@@ -7,8 +7,7 @@ import { Button } from '../../../../components/ui/Button'
 import { DataTable } from '../../../../components/ui/DataTable'
 import { DateField } from '../../../../components/ui/DateRangeField'
 import { DocLink } from '../../../../components/ui/Detail'
-import { EditSelect, EditText } from '../../../../components/ui/Editable'
-import { FieldGrid } from '../../../../components/ui/FieldGrid'
+import { EditText } from '../../../../components/ui/Editable'
 import { FormField, FormGrid, FormSection, LockedValue } from '../../../../components/ui/FormSection'
 import { Icon } from '../../../../components/ui/Icon'
 import { ChipList, InfoGroup, InfoNote, InfoPair, InfoTile, InfoTiles, PeopleList, PeriodBar, breakSlashes } from '../../../../components/ui/Info'
@@ -23,8 +22,10 @@ import { store, useData } from '../../data'
 import type { Mapa } from '../../data/types'
 import { SubHeading } from '../../fieldwork'
 import { controlLineage, ktaNames, ktasOf, names, needsInisiator } from '../../lookups'
+import { dcpReportOf } from '../../kke'
 import { ProjectScoping, projectOfMapa } from '../../project'
-import { AREA_OPTIONS, PeoplePicker, SMALL_SECONDARY, Tracked, updateMapa, type MapaDraft, type OpenDialog } from './common'
+import { AREA_OPTIONS, SMALL_SECONDARY, Tracked, updateMapa, type MapaDraft, type OpenDialog } from './common'
+import { AtaList, KtaList, MaList } from './PersonList'
 
 interface InfoFacts {
   nomor: string
@@ -139,7 +140,7 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
             status: m.status,
             kind: `${m.kind}${m.adendumType ? ` (${m.adendumType})` : ''}`,
             version: m.version,
-            tipe: String(m.tipePengujian ?? '-'),
+            tipe: m.tipePengujian === 'DCP' ? `DCP ${dcpReportOf(d, m.id).short}` : String(m.tipePengujian ?? '-'),
             pat: pat && { id: pat.id, nomor: pat.nomor ?? pat.id },
             patRef: m.pat ?? '-',
             dasar: projectOfMapa(d, m.id)?.dasar?.nomor,
@@ -157,7 +158,7 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
         <ProjectScoping project={projectOfMapa(d, m.id)} />
         {needsInisiator(m) && (
           <Callout tone="warn">
-            This MAPA has {ktasOf(m).length} KTAs ({ktaNames(d, m)}). Pick the KTA Inisiator, who drafts and submits the MAPA, in the Informasi step. Submit is blocked until then.
+            This MAPA has {ktasOf(m).length} KTAs ({ktaNames(d, m)}). Pick the KTA Inisiator, who drafts and submits the MAPA, in the Tim step. Submit is blocked until then.
           </Callout>
         )}
         {currentRole(d) === 'MA' && ktasOf(m).length > 1 && !['Approved', 'Closed', 'Canceled'].includes(m.status) && (
@@ -191,71 +192,25 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
       </Section>
     )
   }
-  const ktas = (dr.draft.ktas as string[] | undefined) ?? ktasOf(m)
-  const initNow = dr.get('ktaInisiator')
-  const setKtas = (next: string[]) => {
-    const init = next.length === 1 ? next[0] : next.includes(initNow) ? initNow : ''
-    dr.set('ktas', next)
-    dr.set('ktaInisiator', init)
-    dr.set('kta', init || next[0] || '')
-  }
-  const usersOf = (role: string): Array<[string, string]> => d.users.filter((u) => u.role === role).map((u) => [u.id, u.name])
   return (
     <Section title="Memorandum Analisis Perencanaan Audit Information">
-      <FieldGrid
-        columns="auto"
-        fields={[
-          { label: 'Nomor MAPA', value: Tracked(m.nomor) },
-          pat
-            ? { label: 'Nomor PAT', value: <DocLink href={`/icofr/pat/${pat.id}`}>{pat.nomor}</DocLink> }
-            : { label: 'Dasar penugasan', value: projectOfMapa(d, m.id)?.dasar?.nomor ?? '-' },
-          { label: 'Jenis MAPA', value: `${m.kind}${m.adendumType ? ` (${m.adendumType})` : ''}` },
-          { label: 'Versi', value: String(m.version) },
-        ]}
-      />
       <FormSection title="Identitas">
         <FormGrid>
+          <LockedValue label="Nomor MAPA">{Tracked(m.nomor)}</LockedValue>
+          {pat ? (
+            <LockedValue label="Nomor PAT">
+              <DocLink href={`/icofr/pat/${pat.id}`}>{pat.nomor}</DocLink>
+            </LockedValue>
+          ) : (
+            <LockedValue label="Dasar penugasan">{projectOfMapa(d, m.id)?.dasar?.nomor ?? '-'}</LockedValue>
+          )}
+          <LockedValue label="Versi">
+            {m.kind === 'Adendum MAPA' ? `${m.version} (Adendum${m.adendumType ? ` ${m.adendumType}` : ''})` : String(m.version)}
+          </LockedValue>
           <FormField label="Nama project" required>
             <EditText edit={edit} label="Nama project" value={dr.get('name')} onChange={(v) => dr.set('name', v)} />
           </FormField>
-          <FormField label="Tipe pengujian" required hint="DCP menambah milestone dan kontrol khusus DCP.">
-            <EditSelect
-              edit={edit}
-              label="Tipe Pengujian"
-              value={dr.get('tipePengujian')}
-              options={['Non-DCP', 'DCP']}
-              onChange={(v) => dr.set('tipePengujian', v)}
-            />
-          </FormField>
-        </FormGrid>
-      </FormSection>
-      <FormSection title="Penanggung jawab">
-        <FormGrid>
-          <FormField label="Manajer Audit (MA)" required>
-            <EditSelect edit={edit} label="Nama MA" value={dr.get('ma')} options={usersOf('MA')} onChange={(v) => dr.set('ma', v)} view={nm.user(m.ma)} />
-          </FormField>
-          {ktas.length > 1 ? (
-            <FormField label="KTA Inisiator" required hint="Dipilih dari KTA di bawah; menyusun dan mengajukan MAPA.">
-              <EditSelect
-                edit={edit}
-                label="KTA Inisiator"
-                value={ktas.includes(initNow) ? initNow : ''}
-                options={ktas.map((id): [string, string] => [id, nm.user(id)])}
-                onChange={(v) => {
-                  dr.set('ktaInisiator', v)
-                  dr.set('kta', v)
-                }}
-                view={ktas.includes(initNow) ? nm.user(initNow) : 'Belum dipilih'}
-              />
-            </FormField>
-          ) : (
-            <LockedValue label="KTA Inisiator" reason="Satu KTA: otomatis menjadi KTA Inisiator.">
-              {ktas[0] ? nm.user(ktas[0]) : '-'}
-            </LockedValue>
-          )}
-          <FormField label="Ketua Tim Audit (KTA)" required full hint="Satu atau lebih KTA.">
-            <PeoplePicker roles={['KTA']} noun="KTA" value={ktas} badge={ktas.length > 1 ? { id: initNow, label: 'Inisiator' } : undefined} onChange={setKtas} />
-          </FormField>
+          {m.tipePengujian === 'DCP' && <LockedValue label="Laporan yang diuji">{dcpReportOf(d, m.id).nama}</LockedValue>}
         </FormGrid>
       </FormSection>
       <FormSection
@@ -267,23 +222,23 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
         }
       >
         <FormGrid>
-          <FormField label="Start date" required>
+          <FormField label="Tanggal mulai" required>
             {edit ? (
-              <DateField label="Start date" labelHidden size="md" isRequired value={dr.get('start')} onChange={(v) => dr.set('start', v)} />
+              <DateField label="Tanggal mulai" labelHidden size="md" isRequired value={dr.get('start')} onChange={(v) => dr.set('start', v)} />
             ) : (
               formatDate(m.start) || '-'
             )}
           </FormField>
-          <FormField label="End date" required>
+          <FormField label="Tanggal selesai" required>
             {edit ? (
               <DateField
-                label="End date"
+                label="Tanggal selesai"
                 labelHidden
                 size="md"
                 isRequired
                 value={dr.get('end')}
                 onChange={(v) => dr.set('end', v)}
-                errorMessage={dr.get('start') && dr.get('end') && dr.get('end') < dr.get('start') ? 'Must be after the start date.' : undefined}
+                errorMessage={dr.get('start') && dr.get('end') && dr.get('end') < dr.get('start') ? 'Harus setelah tanggal mulai.' : undefined}
               />
             ) : (
               formatDate(m.end) || '-'
@@ -308,36 +263,86 @@ export function MapaInfoSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?:
   )
 }
 
-export function MapaTeamSection({ m, edit, open }: { m: Mapa; edit?: boolean; open?: OpenDialog }) {
+export function MapaTeamSection({ m, edit, dr }: { m: Mapa; edit?: boolean; dr?: MapaDraft }) {
   const d = useData()
   const nm = names(d)
   const user = (id: string) => d.users.find((u) => u.id === id)
+  const gaps = (
+    <>
+      <Gap ids={['M4-8']} note="BRI to confirm that the BRD's Divisi HOA is the SOP's WHA before the label changes." />
+      <Gap
+        ids={['BRD-MAPA-1']}
+        note="Design decision: Manning Analysis (BRD MAPA item q) is done outside the system. The MAPA records the resulting team only. PAT keeps its Manning Analysis."
+      />
+    </>
+  )
+  const team = m.team ?? []
+  if (edit && dr) {
+    const ktas = (dr.draft.ktas as string[] | undefined) ?? ktasOf(m)
+    const initNow = dr.get('ktaInisiator')
+    const inisiator = ktas.includes(initNow) ? initNow : ''
+    const period = { start: dr.get('start') ?? '', end: dr.get('end') ?? '' }
+    const setKtas = (next: string[]) => {
+      const init = next.length === 1 ? next[0] : next.includes(initNow) ? initNow : ''
+      dr.set('ktas', next)
+      dr.set('ktaInisiator', init)
+      dr.set('kta', init || next[0] || '')
+    }
+    const setTeam = (next: string[]) =>
+      updateMapa(m.id, (rec, data) => {
+        const added = next.filter((id) => !team.includes(id))
+        const removed = team.filter((id) => !next.includes(id))
+        rec.team = next
+        rec.teamUnit = { ...(rec.teamUnit ?? {}), ...Object.fromEntries(added.map((id) => [id, 'WHA'])) }
+        if (added.length) pushHistory(data, rec, 'Register Anggota Tim Audit', added.map((id) => names(data).user(id)).join(', '))
+        if (removed.length) pushHistory(data, rec, 'Remove Anggota Tim Audit', removed.map((id) => names(data).user(id)).join(', '))
+      })
+    const setUnit = (id: string, unit: string) =>
+      updateMapa(m.id, (rec) => {
+        rec.teamUnit = { ...(rec.teamUnit ?? {}), [id]: unit }
+      })
+    return (
+      <Section title="Tim Audit" actions={gaps}>
+        <MaList value={dr.get('ma')} onChange={(v) => dr.set('ma', v)} period={period} skipMapa={m.id} />
+        <KtaList
+          value={ktas}
+          inisiator={inisiator}
+          onChange={setKtas}
+          onInisiator={(v) => {
+            dr.set('ktaInisiator', v)
+            dr.set('kta', v)
+          }}
+          period={period}
+          skipMapa={m.id}
+        />
+        <SubHeading>Anggota Tim Audit (ATA)</SubHeading>
+        <AtaList
+          value={team}
+          onChange={setTeam}
+          period={period}
+          skipMapa={m.id}
+          roles={['ATA', 'ATA2', 'KONS']}
+          lockedNote={(id) => (m.controls.some((c) => c.auditor === id) ? 'Masih ditugaskan di kontrol' : undefined)}
+          extra={(u) => (
+            <span className="shrink-0 w-44 mr-3">
+              <Select
+                label={`Unit ${u.name}`}
+                labelHidden
+                size="md"
+                items={AREA_OPTIONS.map(([id, label]) => ({ id, label }))}
+                value={m.teamUnit?.[u.id] ?? 'WHA'}
+                onChange={(key) => setUnit(u.id, String(key))}
+              />
+            </span>
+          )}
+        />
+      </Section>
+    )
+  }
   const ktas = ktasOf(m)
   const initiator = ktas.length > 1 ? m.ktaInisiator : undefined
-  const team = m.team ?? []
-  const remove = (id: string) =>
-    updateMapa(m.id, (rec, data) => {
-      rec.team = (rec.team ?? []).filter((x) => x !== id)
-      pushHistory(data, rec, 'Remove Anggota Tim Audit', names(data).user(id))
-    })
   return (
-    <Section
-      title="Tim Audit"
-      actions={
-        <>
-          <Gap ids={['M4-8']} note="BRI to confirm that the BRD's Divisi HOA is the SOP's WHA before the label changes." />
-          <Gap
-            ids={['BRD-MAPA-1']}
-            note="Design decision: Manning Analysis (BRD MAPA item q) is done outside the system. The MAPA records the resulting team only. PAT keeps its Manning Analysis."
-          />
-          {edit && open && (
-            <Button {...SMALL_SECONDARY} icon={<Icon name="plus" size={16} />} onPress={() => open({ k: 'teamAdd' })}>
-              Register Anggota Tim Audit
-            </Button>
-          )}
-        </>
-      }
-    >
+    <Section title="Tim Audit" actions={gaps}>
       <SubHeading>Penanggung jawab</SubHeading>
       <TeamLeads
         list={[
@@ -349,7 +354,7 @@ export function MapaTeamSection({ m, edit, open }: { m: Mapa; edit?: boolean; op
         showUnit
         assigned={m.controls.filter((c) => c.auditor).length}
         total={m.controls.length}
-        empty={`Belum ada anggota tim.${edit ? ' Tambahkan lewat Register Anggota Tim Audit.' : ''}`}
+        empty="Belum ada anggota tim."
         list={team.map((id) => {
           const unit = m.teamUnit?.[id]
           return {
@@ -360,19 +365,6 @@ export function MapaTeamSection({ m, edit, open }: { m: Mapa; edit?: boolean; op
             controls: m.controls.filter((c) => c.auditor === id).length,
           }
         })}
-        actions={
-          edit
-            ? (e) => [
-                {
-                  id: 'rm',
-                  label: 'Remove from team',
-                  danger: true,
-                  disabledReason: e.controls ? 'Still assigned to a control. Reassign it first.' : undefined,
-                  onAction: () => remove(e.id),
-                },
-              ]
-            : undefined
-        }
       />
     </Section>
   )
@@ -405,7 +397,7 @@ export function MapaAssignmentSection({ m, edit, open }: { m: Mapa; edit?: boole
         searchText={(r) => `${r.id} ${r.name} ${r.sc} ${nm.user(r.auditor)}`}
         searchLabel="Search controls"
         noun={['control', 'controls']}
-        empty="Belum ada kontrol in scope. Tambahkan di langkah Kontrol."
+        empty="Belum ada kontrol in scope. Tambahkan di langkah Ruang Lingkup dan Kontrol."
         selection={canAssign ? { selected: picked, onChange: setPicked } : undefined}
         bulk={(keys) => (
           <Button

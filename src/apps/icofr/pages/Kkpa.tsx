@@ -33,8 +33,6 @@ import { saveDraft, useDraft } from '../../../lib/draft'
 import { formatDate, nowStamp } from '../../../lib/format'
 import { collection, currentRole, currentUser } from '../../../lib/store'
 import { canSubmit, pushHistory, transition, type WfRecord } from '../../../lib/workflow'
-import { statusLabel } from '../../../lib/tones'
-import { seleksiOf } from '../seleksi'
 
 type KkpaRecord = Kkpa & WfRecord
 
@@ -925,12 +923,6 @@ export function KkpaDetail() {
                     ? 'KKPA DCP: setiap working paper hanya berisi pengujian ToE (disclosure control).'
                     : 'Satu working paper per kontrol. ToD dikerjakan setelah kontrol siap uji; ToE terbuka otomatis setelah ToD disetujui dan efektif.'}
                 </p>
-                {!papers.length && !dcp && seleksiOf(d, k.mapa)?.status !== 'Approved' && (
-                  <Callout tone="warn">
-                    Working papers muncul setelah seleksi kontrol Lini 3 {seleksiOf(d, k.mapa)?.nomor ?? ''} disetujui. Status seleksi saat ini:{' '}
-                    <b>{statusLabel(seleksiOf(d, k.mapa)?.status ?? 'Belum dibuat')}</b>. <DocLink href="/icofr/kesiapan">Buka Kesiapan Uji</DocLink>
-                  </Callout>
-                )}
                 {!k.ktaReview && <Callout tone="warn">Working papers can be worked on once the KTA finishes the opening review.</Callout>}
                 {paperTable}
               </Section>
@@ -969,7 +961,7 @@ export function KkpaDetail() {
                   <Section title={`Belum selesai diuji (${untested.length})`}>
                     <p className="m-0 text-14 leading-[20px] text-ink">{untested.map((wp) => wp.ctl).join(', ')}</p>
                     <Callout tone="warn">
-                      SR 500 butir 10: kontrol yang belum diuji Lini 3 sampai akhir periode pelaporan dinyatakan Tidak Efektif dan dihitung tingkat defisiensinya di PTD.
+                      SR 500 butir 10: kontrol yang belum diuji sampai akhir periode pelaporan dinyatakan Tidak Efektif dan dihitung tingkat defisiensinya di PTD.
                     </Callout>
                   </Section>
                 )}

@@ -8,7 +8,7 @@ import { DataTable, RowMenu } from '../../../../components/ui/DataTable'
 import { DateField } from '../../../../components/ui/DateRangeField'
 import { DocLink, MutedText } from '../../../../components/ui/Detail'
 import { FormGrid, FormSection } from '../../../../components/ui/FormSection'
-import { Callout, Section } from '../../../../components/ui/Panels'
+import { Callout, KpiStrip, Section, type KpiTone } from '../../../../components/ui/Panels'
 import { StatusPill } from '../../../../components/ui/StatusPill'
 import { Meta } from '../../../../components/ui/Tag'
 import { TextField } from '../../../../components/ui/TextField'
@@ -19,13 +19,19 @@ import { pushHistory } from '../../../../lib/workflow'
 import { store, useData } from '../../data'
 import type { LiniData, Mapa } from '../../data/types'
 import { controlOf, isTester, syncWorkingPapers, TESTER_ONLY, workingPaperOf } from '../../kke'
-import { GAPS, GAP_FASE, HASIL, KESIAPAN_STATUSES, KLASIFIKASI, YES_NO, blankLini, kesiapan, liniDataOf, nextLiniId, retestProposals } from '../../kesiapan'
-import { inScopeOf, seleksiOf } from '../../seleksi'
+import { GAPS, GAP_FASE, HASIL, KESIAPAN_STATUSES, KLASIFIKASI, YES_NO, blankLini, inScopeOf, isSr500, kesiapan, liniDataOf, nextLiniId, retestProposals, type KesiapanStatus } from '../../kesiapan'
 import { UploadDialog } from '../au/UploadDialog'
 import { KesiapanBadge } from '../../KesiapanBadge'
 import { names } from '../../lookups'
 import { ChoiceSelect, StepDialog, reject } from './common'
 import { SortHead, sortRows, toggleSort, type SortState } from './Controls'
+
+const KPI_TONES: Record<KesiapanStatus, KpiTone> = {
+  'Siap TOD': 'brand',
+  'Siap TOE': 'green',
+  Ditunda: 'amber',
+  Kuantifikasi: 'red',
+}
 
 const done = (ya: string, hasil: string) => (ya === 'Ya' ? `Ya, ${hasil || '-'}` : ya || '-')
 
@@ -35,8 +41,7 @@ function LiniDialog({ m, ctl, onClose }: { m: Mapa; ctl: string; onClose: () => 
   const set = (key: keyof LiniData) => (value: string) => setForm({ ...form, [key]: value })
   const hasGap = form.gap !== 'Tidak ada'
   const save = () => {
-    if (!form.key) return reject('Key control is required.')
-    if (form.key === 'Ya' && !form.klasifikasi) return reject('Klasifikasi is required for a key control.')
+    if (!form.klasifikasi) return reject('Klasifikasi is required.')
     if (hasGap && (!form.gapFase || !form.remediasi)) return reject('A gap needs the phase it was found in and its remediation status.')
     store.update((x) => {
       const clean = hasGap ? form : { ...form, gapFase: '', kodeGap: '', remediasi: '', tooRemediasi: '', tooRemediasiHasil: '' }
@@ -51,17 +56,16 @@ function LiniDialog({ m, ctl, onClose }: { m: Mapa; ctl: string; onClose: () => 
       rec.verifiedBy = ''
       rec.verifiedAt = ''
       const mapa = x.mapa.find((r) => r.id === m.id)
-      if (mapa) pushHistory(x, mapa, `Data Lini 1 & 2 ${ctl}`, `${rec.klasifikasi || '-'}, key ${rec.key}`)
+      if (mapa) pushHistory(x, mapa, `Checklist kesiapan ${ctl}`, rec.klasifikasi)
     })
-    toast({ tone: 'ok', message: `Data Lini 1 & 2 ${ctl} saved. The KTA verifies it next.` })
+    toast({ tone: 'ok', message: `Checklist kesiapan ${ctl} saved. The KTA verifies it next.` })
   }
   return (
-    <StepDialog title={`Data Lini 1 & 2: ${ctl}`} wide onClose={onClose} action="Simpan" onAction={save}>
+    <StepDialog title={`Checklist kesiapan: ${ctl}`} wide onClose={onClose} action="Simpan" onAction={save}>
       <div className="@container/section flex flex-col min-w-0">
         <FormSection title="Klasifikasi kontrol">
           <FormGrid>
-            <ChoiceSelect label="Key control" value={form.key} onChange={set('key')} options={YES_NO} isRequired />
-            <ChoiceSelect label="Klasifikasi" value={form.klasifikasi} onChange={set('klasifikasi')} options={KLASIFIKASI} description="Wajib untuk key control." />
+            <ChoiceSelect label="Klasifikasi" value={form.klasifikasi} onChange={set('klasifikasi')} options={KLASIFIKASI} isRequired />
             <ChoiceSelect label="Siklus baru" value={form.siklusBaru} onChange={set('siklusBaru')} options={YES_NO} />
           </FormGrid>
         </FormSection>
@@ -169,9 +173,7 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
   const [ready, setReady] = useState(ALL)
   const [sort, setSort] = useState<SortState>()
   const [picked, setPicked] = useState<string[]>([])
-  const sel = seleksiOf(d, m.id)
-  const tested = new Set(sel?.approved ?? [])
-  const inScope = new Set(inScopeOf(m))
+  const inScope = inScopeOf(m)
   const rows = m.controls.map((c) => ({ c, l: liniDataOf(d, m.id, c.ctl), info: kesiapan(d, m.id, c.ctl), name: controlOf(d, c.ctl)?.name ?? '' }))
   const found = rows.filter(
     (r) =>
@@ -183,9 +185,11 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
   const sortValue = (r: (typeof rows)[number], key: string) =>
     key === 'ctl' ? r.c.ctl : key === 'kls' ? r.l?.klasifikasi || '-' : key === 'ready' ? r.info.status : verifyState(r.l)
   const filtered = sortRows(found, sort, sortValue)
+  const scoped = rows.filter((r) => inScope.includes(r.c.ctl))
+  const unverified = scoped.filter((r) => !r.l?.verifiedBy).length
   const onSort = (id: string) => setSort(toggleSort(sort, id))
   const verifyMany = (ctls: string[]) => {
-    if (role !== 'KTA') return reject('Only the KTA verifies Lini 1 & 2 data. Switch role in the top bar.')
+    if (role !== 'KTA') return reject('Only the KTA verifies the checklist kesiapan. Switch role in the top bar.')
     const todo = ctls.filter((c) => {
       const l = liniDataOf(d, m.id, c)
       return l && !l.verifiedBy
@@ -199,21 +203,21 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
         rec.verifiedAt = nowStamp()
       })
       const mapa = x.mapa.find((r) => r.id === m.id)
-      if (mapa) pushHistory(x, mapa, 'Verifikasi Data Lini 1 & 2', todo.length > 5 ? `${todo.length} kontrol` : todo.join(', '))
+      if (mapa) pushHistory(x, mapa, 'Verifikasi checklist kesiapan', todo.length > 5 ? `${todo.length} kontrol` : todo.join(', '))
       x.kkpa.filter((k) => k.mapa === m.id).forEach((k) => syncWorkingPapers(x, k))
     })
     setPicked([])
-    toast({ tone: 'ok', message: `Data Lini 1 & 2 verified for ${todo.length} control${todo.length > 1 ? 's' : ''}.` })
+    toast({ tone: 'ok', message: `Checklist kesiapan verified for ${todo.length} control${todo.length > 1 ? 's' : ''}.` })
   }
   const upload = (jenis: 'lini1' | 'lini2') => {
     let created = 0
     let updated = 0
     store.update((x) => {
       const file = jenis === 'lini1' ? `CSA_Lini1_${m.id}.xlsx` : `Hasil_Lini2_${m.id}.xlsx`
-      for (const ctl of inScopeOf(m)) {
+      for (const ctl of inScope) {
         let rec = liniDataOf(x, m.id, ctl)
         if (!rec) {
-          rec = { ...blankLini(m.id, ctl), id: nextLiniId(x), key: controlOf(x, ctl)?.key ?? 'Ya', klasifikasi: 'Tidak Berubah', siklusBaru: 'Tidak' }
+          rec = { ...blankLini(m.id, ctl), id: nextLiniId(x), klasifikasi: 'Tidak Berubah', siklusBaru: 'Tidak' }
           x.liniData.push(rec)
           created++
         } else if (jenis === 'lini1' ? rec.csa === 'Ya' : rec.tod === 'Ya') continue
@@ -229,7 +233,7 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
         file,
         by: currentUser(x).id,
         at: nowStamp(),
-        rows: inScopeOf(m).length,
+        rows: inScope.length,
         ok: created + updated,
         gagal: 0,
       })
@@ -244,8 +248,19 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
   const uploads = d.liniUploads.filter((u) => u.mapa === m.id).slice().reverse()
   return (
     <>
+      <KpiStrip
+        label="Kesiapan uji per status"
+        items={[
+          ...KESIAPAN_STATUSES.map((s) => ({
+            label: s,
+            value: scoped.filter((r) => r.info.status === s).length,
+            tone: KPI_TONES[s],
+          })),
+          { label: 'Belum diverifikasi KTA', value: unverified, tone: unverified ? 'amber' : 'green', foot: `dari ${scoped.length} kontrol` },
+        ]}
+      />
       <Section
-        title={`Data Lini 1 & 2 (${m.controls.length} kontrol)`}
+        title={`Checklist kesiapan (${m.controls.length} kontrol)`}
         actions={
           <>
             <Button size="sm" variant="secondary" icon={<Icon name="upload" size={16} />} onPress={() => (isTester(d) ? setUploading('lini1') : reject(TESTER_ONLY))}>
@@ -260,8 +275,11 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
         <MutedText>
           Lini 1 and Lini 2 work outside the system. The ATA uploads their results (or edits one control), the KTA verifies.
         </MutedText>
+        {isSr500(d) && (
+          <Callout>Mode SR 500: setiap key control diuji, jadi checklist ini tidak menentukan kesiapan uji. Admin BRISMA mengubah mode di Master Data.</Callout>
+        )}
         {!!m.carriedFindings?.length && <Callout tone="warn">Temuan terbuka terbawa dari project Interim: {m.carriedFindings.join(', ')}.</Callout>}
-        <div role="search" aria-label="Filter Data Lini 1 & 2" className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3 items-end">
+        <div role="search" aria-label="Filter checklist kesiapan" className="grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-3 items-end">
           <TextField label="Search" size="md" placeholder="Kode atau nama kontrol" value={q} onChange={setQ} />
           <Select label="Klasifikasi" size="md" items={[{ id: ALL, label: 'All' }, ...[...KLASIFIKASI, '-'].map((k) => ({ id: k, label: k === '-' ? 'Belum diisi' : k }))]} value={kls} onChange={(v) => setKls(String(v ?? ALL))} />
           <Select label="Verifikasi KTA" size="md" items={[{ id: ALL, label: 'All' }, ...['Menunggu KTA', 'Terverifikasi', 'Belum diinput'].map((k) => ({ id: k, label: k }))]} value={ver} onChange={(v) => setVer(String(v ?? ALL))} />
@@ -286,7 +304,7 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
           {(page, footer) => (
             <>
         <DataTable
-          label="Data Lini 1 dan Lini 2"
+          label="Checklist kesiapan"
           rows={page}
           rowKey={(r) => r.c.ctl}
           empty="No control matches the filters."
@@ -314,22 +332,11 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
               ),
             },
             { id: 'kls', header: <SortHead label="Klasifikasi" id="kls" sort={sort} onSort={onSort} />, cell: (r) => r.l?.klasifikasi || '-' },
-            { id: 'key', header: 'Key', cell: (r) => r.l?.key || '-' },
             { id: 'csa', header: 'CSA', cell: (r) => done(r.l?.csa ?? '', r.l?.csaHasil ?? '') },
             { id: 'too', header: 'TOO', cell: (r) => done(r.l?.too ?? '', r.l?.tooHasil ?? '') },
             { id: 'tod', header: 'TOD Lini 2', cell: (r) => done(r.l?.tod ?? '', r.l?.todHasil ?? '') },
             { id: 'gap', header: 'Gap', cell: (r) => (r.l?.gap && r.l.gap !== 'Tidak ada' ? `${r.l.gap}, ${r.l.remediasi || '-'}` : '-') },
             { id: 'ready', header: <SortHead label="Kesiapan uji" id="ready" sort={sort} onSort={onSort} />, nowrap: true, cell: (r) => <KesiapanBadge info={r.info} ctl={r.c.ctl} /> },
-            {
-              id: 'l3',
-              header: 'Uji Lini 3',
-              nowrap: true,
-              cell: (r) =>
-                !inScope.has(r.c.ctl) ? <MutedText>Out Scope</MutedText>
-                : !sel?.approved.length ? <MutedText>Belum dipilih</MutedText>
-                : tested.has(r.c.ctl) ? <StatusPill label="Diuji Lini 3" tone="blue" size="sm" />
-                : <StatusPill label="Mengandalkan Lini 2" tone="grey" size="sm" />,
-            },
             {
               id: 'wp',
               header: 'Working paper',
@@ -370,7 +377,7 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
       </Section>
       <Section title={`Riwayat upload (${uploads.length})`}>
         <DataTable
-          label="Riwayat upload Data Lini 1 & 2"
+          label="Riwayat upload checklist kesiapan"
           rows={uploads}
           rowKey={(u) => u.id}
           empty="No upload yet."
@@ -383,7 +390,6 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
           ]}
         />
       </Section>
-      <RetestProposals mapaId={m.id} />
       {editing && <LiniDialog m={m} ctl={editing} onClose={() => setEditing(null)} />}
       {uploading && (
         <UploadDialog
@@ -392,7 +398,7 @@ export function MapaLiniSection({ m }: { m: Mapa }) {
           onUpload={() => upload(uploading)}
           preview={() => (
             <p className="m-0 text-14 leading-[20px] text-ink">
-              {inScopeOf(m).length} kontrol In Scope di {m.nomor}. Baris yang berubah kembali berstatus Menunggu KTA.
+              {inScope.length} kontrol In Scope di {m.nomor}. Baris yang berubah kembali berstatus Menunggu KTA.
             </p>
           )}
         />
